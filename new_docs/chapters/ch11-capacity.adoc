@@ -130,7 +130,8 @@ $60 a MWh.
 . Type **3600** and press kbd:[Enter].
 . Do the two steps above for the rows *T02* to *T12*. Scroll the table
   to see T07 to T12. Do not change *Nominal Flow*: the 12 links are the
-  same, so it does not change the answer.
+  same, so it does not change the answer. When you click a row, the
+  canvas highlights that link and its turbine.
 +
 [[fig-windfarm5-farm-capacity]]
 .The farm node, with each turbine's link limited to 3,600 kW

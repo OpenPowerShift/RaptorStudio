@@ -12,9 +12,31 @@ object, so this seam is also the only place a widget-tree pass could run. Button
 """
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+
 from PySide6.QtWidgets import QMessageBox
 
 from raptor.gui.i18n import tr
+
+
+_open = 0
+
+
+def is_open() -> bool:
+    """Whether one of these boxes is waiting for its answer. The code that opened it has not returned yet, and
+    that can be a table cell committing its value: nothing may delete the cell's editor meanwhile."""
+    return _open > 0
+
+
+@contextmanager
+def _waiting() -> Iterator[None]:
+    global _open
+    _open += 1
+    try:
+        yield
+    finally:
+        _open -= 1
 
 
 def _translated(args, kwargs):
@@ -33,19 +55,23 @@ def _translated(args, kwargs):
 
 def warning(*args, **kwargs):
     args, kwargs = _translated(args, kwargs)
-    return QMessageBox.warning(*args, **kwargs)
+    with _waiting():
+        return QMessageBox.warning(*args, **kwargs)
 
 
 def critical(*args, **kwargs):
     args, kwargs = _translated(args, kwargs)
-    return QMessageBox.critical(*args, **kwargs)
+    with _waiting():
+        return QMessageBox.critical(*args, **kwargs)
 
 
 def information(*args, **kwargs):
     args, kwargs = _translated(args, kwargs)
-    return QMessageBox.information(*args, **kwargs)
+    with _waiting():
+        return QMessageBox.information(*args, **kwargs)
 
 
 def about(*args, **kwargs):
     args, kwargs = _translated(args, kwargs)
-    return QMessageBox.about(*args, **kwargs)
+    with _waiting():
+        return QMessageBox.about(*args, **kwargs)

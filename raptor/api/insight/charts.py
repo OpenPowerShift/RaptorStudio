@@ -1457,6 +1457,7 @@ def cost_categories(cost_runs: list[dict[str, Any]] | None,
         "the rest", "category", "cost a run", series=series,
         caption=caption,
         provenance={"runs": runs or 0, "format": "money",
+                    "row_kind": "category",
                     "capacity_related": capacity / whole if whole else 0.0})
 
 

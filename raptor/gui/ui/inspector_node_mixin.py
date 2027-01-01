@@ -14,17 +14,18 @@ from raptor.gui.ui.inspector_common import (
 from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import i18n
 from raptor.gui.ui.qtcompat import req
+from raptor.gui.ui.row_highlight import LinkTable, RowShows
 
-from PySide6.QtWidgets import QAbstractItemView
-from typing import TYPE_CHECKING, Any, cast
-from PySide6.QtCore import Qt
+from typing import TYPE_CHECKING, Any, NamedTuple, cast
+from PySide6.QtCore import QItemSelectionModel, Qt
 from PySide6.QtWidgets import (
-    QLayout, QScrollArea, QLabel, QComboBox, QRadioButton, QButtonGroup,
+    QAbstractItemView, QLayout, QLineEdit, QScrollArea, QLabel,
+    QComboBox, QRadioButton, QButtonGroup,
     QHBoxLayout, QPushButton, QSizePolicy, QTableWidget, QTableWidgetItem,
     QWidget,
 )
 
-from raptor.core.fileio.typed import system_config_from_row
+from raptor.core.fileio.typed import row_int, system_config_from_row
 from raptor.core.model import RBDNode
 
 if TYPE_CHECKING:
@@ -33,6 +34,16 @@ if TYPE_CHECKING:
     import PySide6.QtWidgets
 else:
     _Base = object
+
+
+class _LinkCell(NamedTuple):
+    """The cell of a link table that has the keyboard focus."""
+    table: str
+    link: int
+    column: int
+    editing: bool
+    #: What was typed so far in the open editor, or None.
+    draft: str | None = None
 
 
 class InspectorNodeMixin(_Base):
@@ -69,6 +80,8 @@ class InspectorNodeMixin(_Base):
         _scroll_repair: PySide6.QtWidgets.QScrollArea
         _tabs: PySide6.QtWidgets.QTabWidget
         dependency_master_pick_requested: PySide6.QtCore.SignalInstance
+        element_go_requested: PySide6.QtCore.SignalInstance
+        link_row_shown: PySide6.QtCore.SignalInstance
         flow_cell_changed: PySide6.QtCore.SignalInstance
         link_standby_cell_changed: PySide6.QtCore.SignalInstance
         node_any_path_changed: PySide6.QtCore.SignalInstance
@@ -86,6 +99,7 @@ class InspectorNodeMixin(_Base):
     def _populate_node(self, node: RBDNode):
         """Node properties across General/Capacity/Dependency/Advanced,
         matching the real Node Properties dialog."""
+        link_cell = self._focused_link_cell(node.id)
         self._begin_populate()
         self._configure_tabs("node")
         self._header.setText(f"Node: {node.node_name}  (ID {node.id})")
@@ -138,6 +152,91 @@ class InspectorNodeMixin(_Base):
         self._populate_node_dependency(node)
         self._populate_node_advanced(node)
         self._restore_tab()
+        self.mark_shown_link(self._shown_link)
+        self._restore_link_cell(link_cell)
+
+    #: The link highlighted on the canvas, whose row is the active one.
+    _shown_link: int | None = None
+
+    def mark_shown_link(self, link: int | None) -> None:
+        """Make `link`'s row the active one in the Capacity and Standby
+        tables, or no row when nothing is highlighted on the canvas."""
+        self._shown_link = link
+        for table in self.findChildren(LinkTable):
+            table.mark_link(link)
+
+    def _focused_link_cell(self, node_id: int) -> _LinkCell | None:
+        """The link-table cell with the focus, when the same node is about
+        to be shown again: every edit builds its tables anew.
+
+        By this window's own focus, which it keeps while another window is
+        the active one."""
+        focus = self.window().focusWidget()
+        table: QWidget | None = focus
+        while table is not None and not isinstance(table, LinkTable):
+            table = table.parentWidget()
+        if (focus is None or table is None or self._current_node_id != node_id
+                or not self.isAncestorOf(table)
+                or not 0 <= table.currentRow() < len(table.link_ids)):
+            return None
+        # A closed editor can still have the focus of an inactive window.
+        editing = table.state() == QAbstractItemView.State.EditingState
+        draft = None
+        if editing and isinstance(focus, QLineEdit) and focus.isModified():
+            # The draft goes on in the new editor. The old one would commit
+            # it, half typed, as it is taken down.
+            draft = focus.text()
+            table.blockSignals(True)
+        return _LinkCell(table.objectName(), table.link_ids[table.currentRow()],
+                         table.currentColumn(), editing, draft)
+
+    def _restore_link_cell(self, cell: _LinkCell | None) -> None:
+        """Give that cell the focus again, so that the arrow keys, or the
+        edit begun in it, go on in the new table."""
+        if cell is None:
+            return
+        table = self.findChild(LinkTable, cell.table)
+        if not isinstance(table, LinkTable) or cell.link not in table.link_ids:
+            return
+        row = table.link_ids.index(cell.link)
+        table.setCurrentCell(row, cell.column,
+                             QItemSelectionModel.SelectionFlag.NoUpdate)
+        table.setFocus()
+        item = table.item(row, cell.column)
+        if (not cell.editing or item is None or table.editTriggers()
+                == QAbstractItemView.EditTrigger.NoEditTriggers):
+            return
+        table.editItem(item)
+        editor = table.viewport().findChild(QLineEdit)
+        if cell.draft is not None and editor is not None:
+            # At the end and with nothing selected, or the next key typed
+            # would replace the draft.
+            editor.setText(cell.draft)
+            editor.setModified(True)
+
+    def _link_rows_shown(self, t: LinkTable, rows: list[dict],
+                         side: str) -> None:
+        """Make each row show its link, and the element at the link's
+        `side` ("From" or "To"), on the canvas. By id: names can repeat."""
+        t.link_ids = [row_int(row.get("ID"), 0) for row in rows]
+
+        def target(r: int) -> tuple[str, int, int] | None:
+            if not 0 <= r < len(rows):
+                return None
+            return (str(rows[r].get(f"{side}Type", "")).lower(),
+                    row_int(rows[r].get(f"{side}ID"), 0), t.link_ids[r])
+
+        for r in range(len(rows)):
+            item, end = t.item(r, 0), target(r)
+            if item is not None and end is not None:
+                # A table's cells are model data, which the window-wide
+                # translation leaves alone.
+                item.setToolTip(i18n.translate_source(
+                    f"{item.text()} (ID {end[1]}), link {end[2]}. Click to "
+                    "show both on the canvas. Right-click ▸ Go to element "
+                    "selects the element."))
+        RowShows(t, target, lambda end: self.link_row_shown.emit(*end),
+                 lambda end: self.element_go_requested.emit(end[0], end[1]))
 
     def _link_rows_for_node(self, node_id: int) -> tuple[list[dict], list[dict]]:
         """(incoming, outgoing) raw LINK_DATA rows touching this node --
@@ -204,7 +303,8 @@ class InspectorNodeMixin(_Base):
     def _flow_table(self, layout, rows: list[dict], *, incoming: bool):
         headers = (["Link From", "Type", "Nominal Flow", "Max Flow"]
                   if incoming else ["Link To", "Type", "Priority"])
-        t = QTableWidget(len(rows), len(headers))
+        t = LinkTable(len(rows), len(headers))
+        t.setObjectName("FlowInLinks" if incoming else "FlowOutLinks")
         t.setAccessibleName("Incoming link flows" if incoming
                             else "Outgoing link priorities")
         t.setHorizontalHeaderLabels(headers)
@@ -215,7 +315,6 @@ class InspectorNodeMixin(_Base):
         # links, Priority (CapPri) on outgoing links -- each commit routed
         # through the view's undoable IdCellCmd. The identity columns
         # stay read-only.
-        t.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         value_cols = {2, 3} if incoming else {2}
         for r, row in enumerate(rows):
             kind = row.get("FromType" if incoming else "ToType", "")
@@ -254,6 +353,7 @@ class InspectorNodeMixin(_Base):
                         "Capacity priority (CapPri): order this link is "
                         "served when flows compete; 1 first, 99 last.")
                 t.setItem(r, c, item)
+        self._link_rows_shown(t, rows, "From" if incoming else "To")
         t.cellChanged.connect(self._make_flow_commit(t, rows, incoming))
         t.resizeColumnsToContents()
         # Header names themselves must stay readable: content-hug alone
@@ -448,12 +548,12 @@ class InspectorNodeMixin(_Base):
     def _standby_table(self, form, rows: list[dict]):
         headers = ["Link From", "Priority", "Auto Prob", "Auto Time",
                    "Manual Time"]
-        t = QTableWidget(len(rows), len(headers))
+        t = LinkTable(len(rows), len(headers))
+        t.setObjectName("StandbyLinks")
         t.setAccessibleName("Standby switchover by incoming link")
         t.setHorizontalHeaderLabels(headers)
         align_number_columns(t, range(1, len(headers)))
         t.verticalHeader().setVisible(False)
-        t.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         for r, row in enumerate(rows):
             try:
                 oid_i = int(float(row.get("FromID", "0")))
@@ -469,6 +569,7 @@ class InspectorNodeMixin(_Base):
                 if c == 0:
                     item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 t.setItem(r, c, item)
+        self._link_rows_shown(t, rows, "From")
         t.cellChanged.connect(self._make_standby_commit(t, rows))
         t.resizeColumnsToContents()
         header = t.horizontalHeader()

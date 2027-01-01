@@ -160,6 +160,7 @@ class ChartsPage(QWidget):
     """The chart list, the chart, and the controls the chart uses."""
 
     locate_requested = Signal(str, str)
+    row_shown = Signal(str, str)
     #: the explicit comparison changed: hierarchy ids in series order
     #: (empty is the automatic top four); the canvas rings follow it
     compare_changed = Signal(list)
@@ -333,6 +334,7 @@ class ChartsPage(QWidget):
         self.stack = QStackedWidget()
         self.chart = ChartWidget()
         self.chart.locate_requested.connect(self.locate_requested)
+        self.chart.row_shown.connect(self.row_shown)
         self._clock = RevealClock(self.chart)
         self._jobs = ChartJobs(self)
         self._jobs.ready.connect(self._on_chart_built)

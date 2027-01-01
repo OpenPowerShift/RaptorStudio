@@ -1439,6 +1439,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             summary_provider=self._fev_text)
         self._fev_inspector.locate_requested.connect(
             self._on_fev_element_locate)
+        self._fev_inspector.row_shown.connect(self._show_on_canvas)
         fev_dock = QDockWidget("Failure Effects", self)
         self._set_dock_icon(fev_dock, "fev_panel_icon", "accent")
         fev_dock.setWidget(self._fev_inspector)
@@ -1503,10 +1504,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._data_tables = DataTablesDock()
         self._data_tables.model_edited.connect(self._on_tables_edited)
         self._data_tables.export_tables_requested.connect(self._export_tables)
-        self._data_tables.element_locate_requested.connect(
-            self._on_result_element_clicked)
         self._data_tables.element_locate_id_requested.connect(
-            self._on_fev_element_locate)
+            self._go_to_element)
+        self._data_tables.row_shown.connect(self._show_on_canvas)
         self._data_tables.status_message.connect(
             lambda text: self._statusbar.showMessage(text, 8000))
         self._data_tables.validation_failed.connect(
@@ -2038,21 +2038,21 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                     tr("Logpoint row — open Breakpoints to see its "
                        "condition"), 4000)
             return
+        found = self._find_result(kind, name)
         if kind == "hierarchy":
-            if name in {"(no hierarchy)", "Not in a hierarchy", "other"}:
-                return
-            target = name.split(" > ")[-1]
-            found = next((hid for hid, h in v.hiers.items()
-                          if h.name in (name, target)), None)
             if found is not None:
-                v.enter_level(found)
+                v.enter_level(found[1])
                 return
+            if self._is_remainder(name):
+                return
+            name = name.removeprefix(" > ")
             self._statusbar.showMessage(
                 f"Couldn't find hierarchy '{name}' in the model", 6000)
             return
-        if kind not in ("block", "node"):
+        if kind not in ("block", "node", "event", "hier"):
             return
-        if not v.locate_element(kind, name):
+        if found is None or not v.locate_id(*found):
+            name = name.removeprefix(" > ")
             self._statusbar.showMessage(
                 f"Couldn't find {kind} '{name}' in the model", 6000)
 
@@ -2150,6 +2150,19 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return
         super().keyReleaseEvent(event)
 
+    def _run_owns_escape(self) -> bool:
+        """Whether Esc pauses or stops a run now."""
+        if getattr(self, "_step_finalize_state", None) is not None:
+            return True
+        bg_state = getattr(self, "_bg_state", None)
+        # Run is also disabled with no model open or an invalid one: only a
+        # run that is really going has anything to pause or stop (Esc used
+        # to say "stop requested" with nothing running, and it stayed).
+        running = (bool(bg_state and not bg_state.get("done"))
+                   or getattr(self, "_run_in_progress", False))
+        action = getattr(self, "_run_action", None)
+        return running and action is not None and not action.isEnabled()
+
     def _handle_escape(self) -> bool:
         """Esc routing: first press pauses, second stops. Returns True
         when consumed. During a run: background runs pause on the first
@@ -2169,12 +2182,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return True
         bg_state = getattr(self, "_bg_state", None)
         bg_running = bool(bg_state and not bg_state.get("done"))
-        # Run is also disabled with no model open or an invalid one: only a
-        # run that is really going has anything to pause or stop (Esc used
-        # to say "stop requested" with nothing running, and it stayed).
-        running = bg_running or getattr(self, "_run_in_progress", False)
-        if running and getattr(self, "_run_action", None) is not None and \
-                not self._run_action.isEnabled():
+        if self._run_owns_escape():
             if bg_running:
                 resume_ev = req(bg_state).get("resume_ev")
                 already_paused = (resume_ev is not None
@@ -2221,6 +2229,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return
         if self._handle_escape():
             return
+        from raptor.gui.ui.row_highlight import edited_table
         focus = QApplication.focusWidget()
         # An armed canvas tool is cancelled directly, whatever has focus.
         # Forwarding the key press (below) never reached the canvas: Qt
@@ -2228,6 +2237,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         v = self._diagram_dock.view
         if v.has_armed():
             v.cancel_armed()
+            return
+        # A row's highlight goes next, unless a cell is being edited: that
+        # Esc belongs to the cell.
+        if edited_table(focus) is None and v.clear_highlight():
             return
         if focus is None:
             return
@@ -2545,6 +2558,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._inspector.flow_cell_changed.connect(
             lambda lid, col, old, new: self._link_cell_edit(
                 self._diagram_dock.view.set_link_flow_field, lid, col, old, new))
+        self._inspector.link_row_shown.connect(self._show_on_canvas)
+        self._inspector.element_go_requested.connect(self._go_to_element)
+        self._diagram_dock.view.highlight_changed.connect(
+            self._on_highlight_changed)
         # Node Standby tab's per-incoming-link switchover table (same
         # LINK_DATA/undo plumbing as the flow cells above).
         self._inspector.link_standby_cell_changed.connect(
@@ -2625,6 +2642,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # loaded model and select on the canvas (which also populates the
         # Inspector via the normal selection path).
         self._results.element_clicked.connect(self._on_result_element_clicked)
+        self._results.row_shown.connect(self._show_named_on_canvas)
         self._results.contents_changed.connect(self._sync_results_notice)
         self._results.phase_scope_changed.connect(self._mark_status_phases)
         self._results.contents_changed.connect(self._archive_results_diverged)
@@ -3238,7 +3256,14 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         a limit because a window system can swallow a release.
 
         After a click, the Explorer's rows also stay for the time of a
-        double-click: a second press on a rebuilt row would be a first one."""
+        double-click: a second press on a rebuilt row would be a first one.
+
+        Nor while a message box is open. A refused cell edit shows its box
+        from inside the editor's commit; a rebuild under the box deletes
+        that editor, and Qt goes on using it when the box closes."""
+        if msgbox.is_open():
+            QTimer.singleShot(15, self._refresh_views_when_released)
+            return
         if (QApplication.mouseButtons() != Qt.MouseButton.NoButton
                 and self._view_refresh_waited.elapsed()
                 < VIEW_REFRESH_MAX_WAIT_MS):
@@ -4070,7 +4095,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         """File ▸ Share-safe Copy: declassify a copy of the open model."""
         if self._rbd is None:
             return
-        self._inspector.flush_pending_comment()
+        self._commit_open_edits()
         self._diagram_dock.view.write_back_to_rbd(self._rbd)
         self._diagram_dock.view.write_back_annotations()
         from raptor.gui.ui.project_health_dialog import ShareSafeDialog
@@ -4235,6 +4260,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._tags_panel = TagsPanel()
         self._tags_panel.edit_requested.connect(self._on_tags_panel_edit)
         self._tags_panel.locate_requested.connect(self._on_tags_panel_locate)
+        self._tags_panel.row_shown.connect(self._show_on_canvas)
         dock = QDockWidget("Tags", self)
         dock.setWidget(self._tags_panel)
         dock.setMinimumSize(self._side_dock_min_width(), 1)
@@ -4630,7 +4656,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
     def closeEvent(self, event):
         """Confirm unsaved changes before closing."""
-        # Commit a Comment draft before the unsaved-change prompt/write
+        # Commit what is being typed before the unsaved-change prompt/write
         # path, so closing cannot silently discard the last few keystrokes.
         if getattr(self, "_save_in_progress", False):
             # Do not abandon a half-written archive: finish it, then close.
@@ -4646,7 +4672,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 i18n.tr("Loading results — wait for them to finish"), 6000)
             event.ignore()
             return
-        self._inspector.flush_pending_comment()
+        if not self._commit_open_edits():
+            event.ignore()               # refused: stay, to correct it
+            return
         if getattr(self, "_export_in_progress", False):
             self._statusbar.showMessage(
                 "Wait for the export to finish before closing", 6000)

@@ -133,7 +133,8 @@ def test_the_all_items_button_opens_the_table(page, monkeypatch):
     page.select("Who causes the downtime")
     opened = []
     monkeypatch.setattr(ranked_items_dialog, "show_ranked_items",
-                        lambda spec, parent=None: opened.append(spec) or True)
+                        lambda spec, parent=None, **_kw:
+                        opened.append(spec) or True)
     page.items_button.click()
     assert len(opened) == 1 and len(opened[0].series) == 10
 

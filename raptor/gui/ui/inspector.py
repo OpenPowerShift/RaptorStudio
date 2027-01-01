@@ -17,7 +17,7 @@ import os
 from typing import Any, cast
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QWidget, QLayout, QVBoxLayout, QScrollArea, QLabel, QFormLayout, QHBoxLayout, QTabWidget, QLineEdit,
+    QApplication, QWidget, QLayout, QVBoxLayout, QScrollArea, QLabel, QFormLayout, QHBoxLayout, QTabWidget, QLineEdit,
     QCheckBox, QSpinBox, QDoubleSpinBox, QComboBox, QPushButton,
     QRadioButton, QTableWidget,
     QFrame,
@@ -37,6 +37,7 @@ from raptor.gui.ui.inspector_block_mixin import InspectorBlockMixin
 from raptor.gui.ui.inspector_annotation_mixin import InspectorAnnotationMixin
 from raptor.gui.ui.inspector_node_mixin import InspectorNodeMixin
 
+from raptor.gui.ui.row_highlight import LinkTable
 from raptor.gui.ui.inspector_common import (  # noqa: F401  (names tests and callers import from here)
     RAPTOR7_UNITS,
     COMMENT_COMMIT_DELAY_MS,
@@ -189,6 +190,11 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
     #: routed through DiagramView.set_link_flow_field, one undoable
     #: IdCellCmd per commit.
     flow_cell_changed = Signal(int, str, str, str)
+    #: (element kind, element id, link id) -- a row of the Capacity or
+    #: Standby link tables was clicked or moved to: show both on the canvas.
+    link_row_shown = Signal(str, int, int)
+    #: (element kind, element id) -- *Go to element* in such a row's menu.
+    element_go_requested = Signal(str, int)
     #: (node_id, on) -- Advanced tab "Include node analysis information
     #: for this node in the output tables and reports" (repNA column).
     node_report_anal_changed = Signal(int, bool)
@@ -584,7 +590,19 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         # `_populating`, so a timer/focus-out that lands during a rebuild
         # cannot silently discard a real user edit either.
         self.flush_pending_comment()
+        self._drop_window_focus()
         self._populating = True
+
+    def _drop_window_focus(self) -> None:
+        """Take the focus from a widget here while another window is active.
+
+        This window remembers which widget gets the focus back. A table's
+        closed editor can be that widget, and the rebuild deletes it: Qt
+        would then crash as this window is activated again."""
+        focus = self.window().focusWidget()
+        if (focus is not None and focus is not QApplication.focusWidget()
+                and self.isAncestorOf(focus)):
+            focus.clearFocus()
 
     def _restore_tab(self):
         """End a populate: re-open the tab the USER had selected, not
@@ -1171,12 +1189,16 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
                 if page is None:
                     continue
                 for w in page.findChildren(QWidget):
-                    if isinstance(w, self._READ_ONLY_WIDGETS) \
+                    if isinstance(w, LinkTable):
+                        w.set_locked(True)   # its rows still show elements
+                    elif isinstance(w, self._READ_ONLY_WIDGETS) \
                             and w not in prior:
                         prior[w] = w.isEnabled()
                         w.setEnabled(False)
             self._ro_prior = prior
             return
+        for table in self.findChildren(LinkTable):
+            table.set_locked(False)
         if not prior:
             return
         dead = []

@@ -99,6 +99,17 @@ class EditGuardMixin(_Base):
         self._results_guard_pending = True
         QTimer.singleShot(0, self._confirm_edit_discarding_results)
 
+    def _settle_edit_questions(self) -> None:
+        """Ask now what an edit just made has queued to ask.
+
+        For code about to write the model or to ask about unsaved changes:
+        the answer can undo the edit or discard the results, and the file
+        must hold the outcome. The queued call then finds nothing to ask."""
+        if getattr(self, "_edit_during_run_guard", False):
+            self._confirm_edit_during_run()
+        if getattr(self, "_results_guard_pending", False):
+            self._confirm_edit_discarding_results()
+
     def _confirm_edit_discarding_results(self) -> None:
         self._results_guard_pending = False
         if getattr(self, "_results_guard_reentrancy", False):
