@@ -1,22 +1,17 @@
 """A run's report as print-ready HTML, and that HTML as a PDF.
 
-Export PDF and Print both come here, so a report looks the same on paper
-whichever way it is made. The caller gathers the content (the GUI renders
-the diagram and graph images); this module lays it out:
+Export PDF, Print, the command line and the MCP server all come here, so a
+report is the same whichever way it is made. The caller gathers the content
+(the window draws the diagrams and graphs); this module lays it out: a cover
+with the key figures, a contents page, then the chosen sections of
+`raptor.api.report_plan` in their order.
 
-* a cover with the title block, the run information and the key figures;
-* a contents page with page numbers;
-* one section per part the caller asked for -- diagrams, model data,
-  results grouped as on screen (Summary, Logistics, Sparing, Resources,
-  Cost, Capacity, Weak link), graphs, per-run figures, the event log and
-  the raw reports;
-* the model name, section and page number on every page.
-
-Tables are the ones the spreadsheet export writes (`raptor.api.tables`),
-shown with `raptor.api.presentation`'s labels and number formats. A table
-too wide for a portrait page gets a landscape page of its own. Long text
-(the End-of-Run report, the event log) is capped, with a note saying how
-much was left out and where the whole of it is.
+The tables are the ones that the spreadsheets have, with the same references
+(`raptor.api.model_record`); here a reference is a link, and the sections,
+levels, charts and tables are bookmarks. A table too wide for a portrait page
+turns its section to landscape. Long text (the End-of-Run report, the event
+log) is capped, with a note saying how much was left out and where the whole
+of it is.
 
 `weasyprint` renders the PDF. Nothing here imports Qt.
 """
@@ -30,14 +25,22 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from raptor.api.presentation import (OutageRate, RunInfo, display_rows, fmt, kind_of,
-                                     to_number)
+from raptor.api import report_model_html
+from raptor.api.presentation import OutageRate, RunInfo, fmt, kind_of, to_number
+from raptor.api.report_links import (
+    anchor, names_to_refs, printed, resolve, result_rows)
+from raptor.api.report_plan import (
+    SECTION_KEYS, SECTIONS, in_sections, model_tables)
 from raptor.api.tables import Table
 
 #: More columns than this and a table goes on a landscape page.
 PORTRAIT_MAX_COLS = 7
 #: Rows of the event log a report shows; the rest are counted, not shown.
 EVENT_LOG_ROWS = 2000
+#: Tables that rank every element, largest first, and how many rows of them
+#: the system results show.
+TOP_ONLY = ("results.downtime_drivers", "results.lost_capacity")
+TOP_ROWS = 15
 #: Lines of one raw report a report shows.
 RAW_LINES = 1500
 
@@ -78,6 +81,7 @@ class Figure:
     caption: str = ""
     part: int = 1                  # strip number, when a figure is cut
     of: int = 1                    # into this many strips (read in order)
+    level: int | None = None       # the hierarchy level a diagram shows
 
 
 @dataclass
@@ -98,18 +102,23 @@ class ReportContent:
     orientation: str = "portrait"            # the default page
     paper: str = "A4"                        # a name of `PAPERS`
     info: RunInfo | None = None
+    #: The sections to print (`raptor.api.report_plan.SECTION_KEYS`).
+    sections: Sequence[str] = SECTION_KEYS
+    #: The model as tables (`raptor.api.model_record.ModelRecord`).
+    record: Any = None
     diagrams: list[Figure] = field(default_factory=list)
-    inputs: list[Table] = field(default_factory=list)
+    #: Every result table of the run.
     results: list[Table] = field(default_factory=list)
     #: Shown under Summary: Raptor 7's censoring/sample notes.
     notes: list[str] = field(default_factory=list)
-    #: Shown in the Weak link section when it has no tables.
+    #: Shown with the results for each element when there was no weak link
+    #: analysis.
     weak_link_note: str = ""
-    want_weak_link: bool = False
     graphs: list[Figure] = field(default_factory=list)
-    per_run: Table | None = None
     event_log: Table | None = None
     raw: list[TextBlock] = field(default_factory=list)
+    #: The model file to put in the PDF, in the report's folder ("": none).
+    attachment: str = ""
     #: The Story, its charts and the model checks (`raptor.api.insight.report_section`).
     insight: Any = None
     #: The run's Summary table, for the cover's key figures when the result
@@ -156,18 +165,43 @@ def _column_groups(table: Table) -> list[Table]:
     return groups
 
 
+def _model_table_html(table: Table) -> str:
+    """A table of the model: its rows are what the report's links lead to."""
+    heads, rows, left, targets = printed(table)
+    ref = heads.index("Ref") if "Ref" in heads else 0
+    body = []
+    for shown, row in zip(rows, table.rows):
+        name = str(row[table.headers.index(heads[ref])])
+        kind = "data-ref" if table.key == "model.listing" else "id"
+        target = f' {kind}="{anchor(name)}"' if targets else ""
+        body.append(f"<tr{target}>" + "".join(
+            f'<td class="{"l" if i in left else "n"}">{c}</td>'
+            for i, c in enumerate(shown)) + "</tr>")
+    head = "".join(f'<th class="{"l" if i in left else "n"}">{_e(h)}</th>'
+                   for i, h in enumerate(heads))
+    two = table.key == "model.links" and len(heads) <= 5
+    level = "h4" if table.key == "model.listing" else "h3"
+    return (f'<div class="table-block"><{level}>{_e(table.title)}</{level}>'
+            + "".join(f"<p>{_e(n)}</p>" for n in table.notes)
+            + ('<div class="two">' if two else "<div>") +
+            f'<table class="{table.key.replace(".", "-")}"><thead><tr>{head}'
+            f'</tr></thead><tbody>{"".join(body)}</tbody></table></div></div>')
+
+
 def _table_html(table: Table, *, caption: str | None = None,
-                max_rows: int | None = None) -> str:
+                max_rows: int | None = None,
+                refs: dict[str, str] | None = None) -> str:
     groups = _column_groups(table)
     if len(groups) == 1:
-        return _one_table_html(table, caption=caption, max_rows=max_rows)
+        return _one_table_html(table, caption=caption, max_rows=max_rows,
+                               refs=refs)
     title = table.title if caption is None else caption
     out = []
     for n, g in enumerate(groups, 1):
         label = f"{title} ({n} of {len(groups)})" if title else \
             f"Part {n} of {len(groups)}"
         out.append(_one_table_html(g, caption=label, max_rows=max_rows,
-                                   notes=n == len(groups)))
+                                   notes=n == len(groups), refs=refs))
     return "".join(out)
 
 
@@ -176,8 +210,9 @@ def is_wide(table: Table) -> bool:
 
 
 def _one_table_html(table: Table, *, caption: str | None = None,
-                    max_rows: int | None = None, notes: bool = True) -> str:
-    rows = display_rows(table)
+                    max_rows: int | None = None, notes: bool = True,
+                    refs: dict[str, str] | None = None) -> str:
+    rows = result_rows(table, refs or {})
     shown = rows if max_rows is None else rows[:max_rows]
     numeric = [i > 0 and i not in table.text_cols for i in
                range(len(table.headers))]
@@ -188,9 +223,9 @@ def _one_table_html(table: Table, *, caption: str | None = None,
         cells = []
         for i, c in enumerate(row):
             cls = "n" if i < len(numeric) and numeric[i] else "l"
-            if c.startswith(">"):
+            if c.startswith("&gt;"):
                 cls += " censored"
-            cells.append(f'<td class="{cls}">{_e(c)}</td>')
+            cells.append(f'<td class="{cls}">{c}</td>')
         body.append("<tr>" + "".join(cells) + "</tr>")
     title = table.title if caption is None else caption
     parts = ['<div class="table-block">',
@@ -198,8 +233,10 @@ def _one_table_html(table: Table, *, caption: str | None = None,
              f'<table><thead><tr>{head}</tr></thead>'
              f'<tbody>{"".join(body)}</tbody></table>']
     if max_rows is not None and len(rows) > max_rows:
+        where = (" All of them are in Results for each element, and in the "
+                 "spreadsheets." if table.key in TOP_ONLY else "")
         parts.append(f'<p class="note">The first {max_rows:,} of '
-                     f'{len(rows):,} rows.</p>')
+                     f'{len(rows):,} rows.{where}</p>')
     if notes:
         parts += [f'<p class="note">{_e(n)}</p>' for n in table.notes]
     parts.append("</div>")
@@ -320,6 +357,14 @@ def _between_outages(rate: OutageRate, label: str, unit: str,
     return shown, under
 
 
+def _cover_rows(content: ReportContent) -> list[tuple[str, str]]:
+    """The run information, with the file's name but not its folder: a
+    report goes to other people, and the folder is this computer's."""
+    rows = content.info.rows() if content.info is not None else []
+    return [(k, v.replace("\\", "/").rsplit("/", 1)[-1] if k == "File" else v)
+            for k, v in rows]
+
+
 def _cover(content: ReportContent) -> str:
     meta = " · ".join(x for x in (
         f"Revision {content.revision}" if content.revision else "",
@@ -331,7 +376,7 @@ def _cover(content: ReportContent) -> str:
     parts += [f'<p class="warning">{_e(w)}</p>' for w in content.warnings]
     if content.info is not None:
         rows = "".join(f"<tr><th>{_e(k)}</th><td>{_e(v)}</td></tr>"
-                       for k, v in content.info.rows())
+                       for k, v in _cover_rows(content))
         parts.append(f'<table class="info">{rows}</table>')
     parts.append(_key_figures(content))
     parts.append("</section>")
@@ -374,27 +419,30 @@ def _figures(figs: Sequence[Figure]) -> str:
     return "".join(out)
 
 
-def _results_html(content: ReportContent, *, weak: bool) -> str:
+def _results_html(content: ReportContent, tables: Sequence[Table],
+                  refs: dict[str, str], *, top: bool = False) -> str:
+    """Result tables grouped as on screen, each group with what it is. With
+    *top*, a table that ranks every element shows the first of them."""
     by_section: dict[str, list[Table]] = {}
-    for t in content.results:
+    for t in tables:
         by_section.setdefault(t.section or "Other", []).append(t)
+    about = dict(RESULT_SECTIONS)
+    order = [*(n for n in about if n in by_section),
+             *(n for n in by_section if n not in about)]
     out = []
-    for name, blurb in RESULT_SECTIONS:
-        if (name == "Weak link") != weak:
-            continue
-        tables = by_section.get(name, [])
-        if not tables:
-            continue
-        out.append(f"<h3>{_e(name)}</h3><p>{_e(blurb)}</p>")
-        for t in tables:
-            caption = "" if len(tables) == 1 and t.title == name else None
-            out.append(_table_html(t, caption=caption))
+    for name in order:
+        out.append(f"<h3>{_e(name)}</h3>")
+        if name in about:
+            out.append(f"<p>{_e(about[name])}</p>")
+        group = by_section[name]
+        for t in group:
+            caption = "" if len(group) == 1 and t.title == name else None
+            most = TOP_ROWS if t.key in TOP_ONLY and top else None
+            out.append(_table_html(t, caption=caption, refs=refs,
+                                   max_rows=most))
         if name == "Summary" and content.notes:
             out += [f'<p class="note">{_e(n)}</p>'
                     for n in dict.fromkeys(content.notes)]
-    if not weak:
-        other = by_section.get("Other", [])
-        out += [_table_html(t) for t in other]
     return "".join(out)
 
 
@@ -498,7 +546,7 @@ def _charts_html(insight: Any) -> str:
             continue
         # the SVG draws its own title, subtitle and caption; repeating them
         # around it printed each twice.  Each chart's pattern ids are its own.
-        out.append(f'<div class="chart">{render(spec, id_prefix=f"c{i}-")}</div>')
+        out.append(f'<div class="chart" data-title="{_e(spec.title)}">{render(spec, id_prefix=f"c{i}-")}</div>')
     return "".join(out)
 
 
@@ -545,70 +593,114 @@ def _checks_html(insight: Any) -> str:
     return "".join(out)
 
 
-def _insight_chapters(content: ReportContent
-                      ) -> list[tuple[str, str, str, bool]]:
-    """The Report's front matter: the Story, its figures and the measures."""
-    if content.insight is None:
-        return []
-    ch: list[tuple[str, str, str, bool]] = []
-    story = _story_html(content.insight) + _measures_html(content.insight)
-    charts = _charts_html(content.insight)
-    if story:
-        ch.append(("story", "Story", story, False))
-    if charts:
-        ch.append(("charts", "Charts", charts, True))
-    return ch
+def _figures_by_level(figures: Sequence[Figure]) -> dict[int, str]:
+    by_level: dict[int, list[Figure]] = {}
+    for f in figures:
+        if f.level is not None:
+            by_level.setdefault(f.level, []).append(f)
+    return {k: _figures(v) for k, v in by_level.items()}
 
 
-def _checks_chapter(content: ReportContent
-                    ) -> list[tuple[str, str, str, bool]]:
-    """The checks close the report: what was known, and what was set aside."""
-    if content.insight is None:
-        return []
-    if not (content.insight.findings or content.insight.suppressed):
-        return []
-    return [("checks", "Model checks", _checks_html(content.insight), False)]
+def _reproduce_html(content: ReportContent) -> str:
+    """What a second run needs, and the figures it should give."""
+    info = content.info
+    if info is None:
+        return ""
+    model = (f"Open <b>{_e(content.attachment)}</b>, which is attached to this "
+             "report." if content.attachment else
+             "Open the model file named on the first page, or build the model "
+             "from the chapters Basis of the study and Model inputs.")
+    steps = [model,
+             f"Set {info.runs:,} runs{', ' + _e(info.termination) + ' each' if info.termination else ''}"
+             + (f", with statistics from {_e(info.stats_start)}"
+                if info.stats_start else "") + ".",
+             f"Random numbers: {_e(info.seed)}." if info.seed else
+             "Use the random numbers of the model's settings.",
+             f"Run it in {_e(info.software)}. Another version may use the "
+             "random numbers in another order: the figures then agree within "
+             "their standard error (SEM), not digit for digit."]
+    out = ["<ol>", *(f"<li>{x}</li>" for x in steps), "</ol>"]
+    if info.result_set:
+        out.append(f"<p>These results are {_e(info.result_set)}. The first "
+                   "code is made from the model's contents, so a model with "
+                   "the same code is the same model.</p>")
+    if content.summary is not None:
+        out.append(_table_html(content.summary, caption="Figures to expect"))
+    return "".join(out)
 
 
 def _chapters(content: ReportContent
               ) -> list[tuple[str, str, str, bool]]:
-    """``[(id, title, html, landscape)]`` for every section that has
+    """``[(id, title, html, landscape)]`` for every chosen section that has
     something. A section is landscape as a whole when it holds a figure,
     report text or a table too wide for a portrait page, so the pages of
     one section do not turn back and forth."""
-    ch: list[tuple[str, str, str, bool]] = _insight_chapters(content)
-    if content.diagrams:
-        ch.append(("diagram", "Diagram", _figures(content.diagrams), True))
-    if content.inputs:
-        ch.append(("model", "Model data",
-                   "".join(_table_html(t) for t in content.inputs),
-                   any(is_wide(t) for t in content.inputs)))
-    results = _results_html(content, weak=False)
-    wide = any(is_wide(t) for t in content.results
-               if t.section != "Weak link")
-    if content.per_run is not None:
-        results += ("<h3>Each run</h3>"
-                    + _table_html(content.per_run, caption=""))
-        wide = wide or is_wide(content.per_run)
-    if results:
-        ch.append(("results", "Results", results, wide))
-    if content.want_weak_link:
-        weak = _results_html(content, weak=True) or (
-            f'<p>{_e(content.weak_link_note or "Weak link analysis was not run for these results.")}</p>')
-        ch.append(("weak", "Weak link analysis", weak,
-                   any(is_wide(t) for t in content.results
-                       if t.section == "Weak link")))
-    if content.graphs:
-        ch.append(("graphs", "Graphs", _figures(content.graphs), True))
-    if content.event_log is not None:
-        ch.append(("events", "Event log",
-                   _table_html(content.event_log, caption="",
-                               max_rows=EVENT_LOG_ROWS),
-                   is_wide(content.event_log)))
-    if content.raw:
-        ch.append(("raw", "Raw reports", _raw_html(content.raw), True))
-    ch.extend(_checks_chapter(content))
+    ch: list[tuple[str, str, str, bool]] = []
+    refs = names_to_refs(content.record)
+    for section in SECTIONS:
+        if section.key not in content.sections:
+            continue
+        html_text, wide = _chapter(section.key, content, refs)
+        if html_text:
+            ch.append((section.key, section.title, html_text, wide))
     return ch
+
+
+def _chapter(key: str, content: ReportContent,
+             refs: dict[str, str]) -> tuple[str, bool]:
+    """``(html, landscape)`` of one section."""
+    insight = content.insight
+    if key == "summary" and insight is not None:
+        return _story_html(insight) + _measures_html(insight), False
+    if key == "charts":
+        return ((_charts_html(insight) if insight is not None else "")
+                + _figures(content.graphs)), True
+    if key == "checks" and insight is not None:
+        return _checks_html(insight), False
+    if key in ("basis", "inputs", "model"):
+        return _model_chapter(key, content)
+    if key == "reproduce":
+        return _reproduce_html(content), False
+    if key == "event_log" and content.event_log is not None:
+        return _table_html(content.event_log, caption="",
+                           max_rows=EVENT_LOG_ROWS, refs=refs), \
+            is_wide(content.event_log)
+    if key == "raw" and content.raw:
+        return _raw_html(content.raw), True
+    if key in ("results", "element_results", "per_run"):
+        return _tables_chapter(key, content, refs)
+    return "", False
+
+
+def _tables_chapter(key: str, content: ReportContent,
+                    refs: dict[str, str]) -> tuple[str, bool]:
+    tables = in_sections(content.results, [key])
+    if key == "per_run":
+        text = "".join(_table_html(t) for t in tables)
+    else:
+        if key == "element_results":    # the whole of what Results cuts
+            tables = [*(t for t in content.results if t.key in TOP_ONLY
+                        and len(t.rows) > TOP_ROWS), *tables]
+        text = _results_html(content, tables, refs, top=key == "results")
+    if key == "element_results" and content.weak_link_note and not any(
+            t.section == "Weak link" for t in tables):
+        text += f"<p>{_e(content.weak_link_note)}</p>"
+    return text, any(is_wide(t) for t in tables)
+
+
+def _model_chapter(key: str, content: ReportContent) -> tuple[str, bool]:
+    record = content.record
+    if record is None:
+        return "", False
+    tables = {t.key: t for t in model_tables(record, content.results)}
+    if key == "basis":
+        return report_model_html.basis(tables, _model_table_html), False
+    if key == "inputs":
+        return report_model_html.inputs(record, tables,
+                                        _model_table_html), True
+    return report_model_html.levels(
+        record, tables, _figures_by_level(content.diagrams),
+        _model_table_html), True
 
 
 # --------------------------------------------------------------------------
@@ -658,6 +750,37 @@ table.checks { width: 100%%; border-collapse: collapse; font-size: 8pt; }
 table.checks th, table.checks td { border-bottom: 1px solid #e5e7eb;
   padding: 1mm; vertical-align: top; text-align: left; }
 table.checks td.nw { white-space: nowrap; }
+/* The PDF's bookmarks: sections, then levels (as deep as they are nested),
+   charts and groups of tables, then single tables. */
+h1 { bookmark-level: none; }
+h2 { bookmark-level: 1; bookmark-state: closed; }
+h3 { bookmark-level: 2; bookmark-state: closed; }
+h4 { bookmark-level: 3; }
+.chart { bookmark-level: 2; bookmark-label: attr(data-title); }
+figcaption { bookmark-level: 2; }
+.level figcaption { bookmark-level: none; display: none; }
+h3.depth1 { bookmark-level: 3; } h3.depth2 { bookmark-level: 4; }
+h3.depth3 { bookmark-level: 5; } h3.depth4 { bookmark-level: 6; }
+.level h4, .set h4 { bookmark-level: none; }
+a { color: #1d4f91; text-decoration: none; }
+.level { margin-bottom: 6mm; }
+.level .path { color: #6f7c8a; font-size: 8pt; margin: 0 0 2mm 0; }
+.level figure { break-after: avoid; margin-bottom: 2mm; }
+.level figure + figure { break-before: auto; }
+table.model-links, table.model-elements { font-size: 7pt; }
+.model-links td, .model-elements td { padding: 0.5mm 2mm; }
+.two { columns: 2; column-gap: 8mm; }
+.sets { columns: 2; column-gap: 8mm; }
+.set { break-inside: avoid; margin-bottom: 4mm; }
+.set h4 { margin: 0; } .members { font-size: 7.5pt; color: #6f7c8a; }
+table.pairs { width: 100%%; }
+table.pairs th { background: none; text-align: left; font-weight: 400;
+  color: #535e68; border-bottom: 1px solid #edeef0; padding: 0.6mm 2mm 0.6mm 0;
+  width: 46%%; vertical-align: top; }
+table.pairs td { padding: 0.6mm 0; }
+.source { font-size: 7pt; color: #6f7c8a; }
+table.notes td.text { white-space: pre-wrap; }
+table.notes td:first-child { width: 32%%; vertical-align: top; }
 .note { font-size: 8pt; color: #6f7c8a; margin: 1mm 0 2mm 0; }
 
 .cover { padding-top: 30mm; }
@@ -717,6 +840,7 @@ figcaption { font-size: 11pt; font-weight: 600; color: #475569;
              margin-bottom: 2mm; }
 figure img { max-width: 100%%; max-height: 150mm; object-fit: contain;
              border: 1px solid #edeef0; }
+.level figure img { max-height: 105mm; }
 
 .rawblock + .rawblock { break-before: page; }
 pre.raw { font-family: "DejaVu Sans Mono", "Cascadia Mono", Consolas,
@@ -753,8 +877,11 @@ def build_html(content: ReportContent) -> str:
         body.append(f'<section{cls}><h2 id="{cid}">{_e(title)}</h2>{inner}'
                     f"</section>")
     body.append(f'<p class="colophon">{_copyright_notice()}</p>')
-    return ("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+    return resolve("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">"
             f"<title>{_e(content.title)}</title>"
+            + (f'<link rel="attachment" href="{_e(content.attachment)}" '
+               f'title="{_e(content.attachment)}: the model of this report">'
+               if content.attachment else "") +
             f"<style>{_CSS % {'orientation': orientation, 'paper': paper}}</style>"
             "</head><body>" + "".join(body) + "</body></html>")
 
