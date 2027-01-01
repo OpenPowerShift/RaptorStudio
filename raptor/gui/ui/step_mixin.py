@@ -106,6 +106,15 @@ def _advance_session(session, *, plan=None, runtime=None, max_steps=None,
             return "budget", prev_statuses, prev_lines, []
 
 
+def _flow_shown(session: Any) -> tuple[dict, dict] | None:
+    """The flow and capacity of each node now, for the canvas; None when the
+    model has no capacity analysis. Copies: the engine writes to its own."""
+    state = getattr(session, "capacity_state", None)
+    if state is None:
+        return None
+    return dict(state.node_flow), dict(state.node_capacity)
+
+
 class StepMixin(_Base):
     """The stepping debugger: step, run-to, breakpoints, jump, finish and terminate."""
 
@@ -520,7 +529,8 @@ class StepMixin(_Base):
         # cache them for level traversal) even with Animate off. Finishing
         # and terminating clear them explicitly.
         self._diagram_dock.view.update_live_states(
-            session.blocks, model=session.model,
+            session.blocks, cap_data=_flow_shown(session),
+            model=session.model,
             phase=getattr(getattr(session.cascade, "system_state", None),
                           "current_phase", None))
         # Status-bar system square and active-phase chip track stepping
@@ -1118,7 +1128,7 @@ class StepMixin(_Base):
                     policy = AdvancePolicy(
                         plan=plan, runtime=runtime, stop_event=stop_ev,
                         max_entries=remaining, max_time=max_time,
-                        pace=pace)
+                        pace=pace, finish_instant=True)
                     result = advance(session, policy, on_step=on_step)
                     total_entries += result.entries
                     if result.reason != "end" or not cross_runs \
@@ -1270,7 +1280,8 @@ class StepMixin(_Base):
                 frames.draw(
                     session.blocks, model=session.model,
                     system_state=getattr(getattr(session, "cascade", None),
-                                         "system_state", None))
+                                         "system_state", None),
+                    cap_data=_flow_shown(session))
 
     def _show_continue_clock(self, state: dict, session: Any) -> None:
         """Where the run stands, as a background run shows it: the run and

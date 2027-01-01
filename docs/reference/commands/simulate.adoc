@@ -99,7 +99,7 @@ Where:: *Simulate ▸ Control*
 Shortcut:: *F9*
 Available:: While a run is in progress.
 
-Pauses the run after the event in hand, and frees the processor. Select it again, now named *Resume*, to carry on. Pausing does not change the results.
+Pauses the run, and frees the processor. An animated run first finishes everything due at the current moment, so hierarchies, nodes, blocks and flow all agree. Select it again, now named *Resume*, to carry on. Pausing does not change the results.
 
 With *Animate* on, the diagram, the Inspector and the Live Log keep that moment, and you can debug from there: see <<debug-animated-run>>.
 

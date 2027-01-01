@@ -124,8 +124,8 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-view-library-toggle,Part Library>> |*View ▸ Panels ▸ Left* |Shows or hides the <<panel-part-library,Part Library>>: part types and groups of elements that you can reuse.
 |<<cmd-home-paste,Paste>> |*Model ▸ Clipboard* |Inserts what was last copied: elements, the links between them, and annotations.
 |<<cmd-home-paste-data,Paste Special…>> |The canvas right-click menu, *Paste Special* |Copies chosen parts of a copied element onto the elements you select next: its failure law, repair law, logistics delays, spares, repair crews, preventive maintenance, costs, dependency, phasing, tags or comment.
-|<<cmd-sim-pause,Pause>> |*Simulate ▸ Control* |Pauses the run after the event in hand, and frees the processor.
-|<<cmd-sim-step-pause,Pause>> |*Debug ▸ Step* |Pauses *Continue* or *Continue Runs* after the event in hand.
+|<<cmd-sim-pause,Pause>> |*Simulate ▸ Control* |Pauses the run, and frees the processor.
+|<<cmd-sim-step-pause,Pause>> |*Debug ▸ Step* |Pauses *Continue* or *Continue Runs* once everything due at the current moment is done.
 |<<cmd-help-pdf,PDF Manual>> |*Help ▸ Documentation* |Opens the User Guide, this Reference Manual and the formulas as one PDF file, for printing or reading away from the program.
 |<<cmd-data-phases,Phases…>> |*Data ▸ Reliability Data* |Opens the <<dialog-phases,Phases>> dialog.
 |<<cmd-view-prefs,Preferences…>> |*View ▸ Appearance* |Opens <<dialog-preferences,Preferences>>: what a new model starts with, the look and size of the interface, how files open, and options for advanced users.

@@ -41,7 +41,8 @@ def _script(win, *steps):
             if run._latest is not None:
                 left.pop(0)
                 win._pause_action.trigger()
-                assert run.paused
+                # Paused at once, or after the rest of this instant.
+                assert run.paused or run.pausing
                 win._set_speed(speed)
             return
         step = left.pop(0)
@@ -376,3 +377,48 @@ def test_the_debug_tabs_pause_holds_and_resumes_the_run(win):
     assert seen == [(True, "Resume")]
     assert win._step_pause_action.text() == "Pause"
     _whole(win)
+
+
+# -- a pause never lands half-way through an instant ---------------------------
+SOLAR = "new_docs/models/SolarFarm1.rbds"
+
+
+def _unexplained(model, blocks):
+    """Hierarchies that are degraded with every block inside running."""
+    busy = {b.parent_id for b in blocks if b.op_status.value != "Running"}
+    return [h.name for h in model.hiers_by_id.values()
+            if h.status.value == "Degraded" and h.id not in busy]
+
+
+def test_a_paused_hierarchy_is_never_degraded_with_nothing_wrong_inside(
+        win, monkeypatch):
+    from raptor.core.debug.context import at_instant_end
+    from raptor.core.fileio.rbds import load_rbds
+    from raptor.gui.ui.foreground_run import ForegroundRun
+    win._load_into_app(load_rbds(SOLAR), SOLAR)
+    win._set_exp_field("trials", 1)
+    win._dirty = False
+    real, seen = ForegroundRun.on_event, {}
+
+    def press_pause_half_way(run, sched, system, blocks, cap=None, model=None):
+        if "half" not in seen and _unexplained(model, blocks):
+            seen["half"] = _unexplained(model, blocks)
+            run.pausing = True
+            run.gate.pause()
+        real(run, sched, system, blocks, cap, model)
+
+    def look(run):
+        seen["end"] = at_instant_end(run.session)
+        seen["paused"] = _unexplained(run.session.model, run.session.blocks)
+        cached = win._diagram_dock.view._live_state_cache
+        seen["flow"] = cached[1] and dict(cached[1][0])
+        seen["engine flow"] = dict(run.session.capacity_state.node_flow)
+        run.request_stop()
+
+    monkeypatch.setattr(ForegroundRun, "on_event", press_pause_half_way)
+    _watch = _During(win, look, _paused)
+    win._set_speed(None)
+    win._on_run()
+    assert seen["half"] and seen["end"] and seen["paused"] == []
+    # The canvas keeps its flow labels, and they are this instant's.
+    assert any(seen["flow"].values()) and seen["flow"] == seen["engine flow"]

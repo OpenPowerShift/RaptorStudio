@@ -117,12 +117,14 @@ class ForegroundRun:
         if self.session.stepping:
             return          # a debugger's step: the worker is parked below
         self.session.count_entry()
+        following = scheduler.next_time()
+        settled = following is None or following > scheduler.time
         if self.gate.delay and self._steps.shows(
                 scheduler.time, blocks, model=model,
                 system_state=system_state, cap_data=cap_data):
-            self.gate.pace()
+            self.gate.pace(settled)
         else:
-            self.gate.checkpoint()
+            self.gate.checkpoint(settled)
         self._go_on()
 
     def on_run_start(self, driver: Any) -> None:

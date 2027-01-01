@@ -128,7 +128,7 @@ Where:: *Debug ▸ Step*
 Shortcut:: *Esc*
 Available:: While *Continue* or *Continue Runs* is running, or a run with *Animate* on.
 
-Pauses *Continue* or *Continue Runs* after the event in hand. At a slow animation speed it does not wait for the next event. The run stays open: step on, or continue. In a run with *Animate* on it does the same as <<cmd-sim-pause,Pause on the *Simulate* tab>>, and is named *Resume* while that run is paused.
+Pauses *Continue* or *Continue Runs* once everything due at the current moment is done. At a slow animation speed it does not wait for the next event. The run stays open: step on, or continue. In a run with *Animate* on it does the same as <<cmd-sim-pause,Pause on the *Simulate* tab>>, and is named *Resume* while that run is paused.
 
 *See also:* <<cmd-sim-step-continue>>.
 

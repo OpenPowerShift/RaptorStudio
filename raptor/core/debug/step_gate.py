@@ -14,6 +14,11 @@ when the last hold ends.
 The animation speed is a delay between steps (`pace`), waited out on the
 worker. The worker counts as parked for all of it, so a hold never waits
 for the delay, and a stop or a new speed ends or changes it at once.
+
+One instant of the simulation can take several steps: a repair ends, then
+the nodes after it follow, one by one. A hold may come between them, but a
+pause waits for the last one (`settled`), without the delay. Otherwise a
+paused model could show a hierarchy still degraded with nothing wrong in it.
 """
 from __future__ import annotations
 
@@ -48,6 +53,7 @@ class StepGate:
         self._holds = 0
         self._parked = False
         self._paused = False
+        self._settled = True
         self._active = True
         self._delay = 0.0
         #: Ask the worker to stop. The worker reads it between steps.
@@ -71,8 +77,8 @@ class StepGate:
             self._cond.notify_all()
 
     def pause(self) -> None:
-        """Park the worker at its next step boundary until `resume`, or until
-        it is asked to stop. Either thread may call it."""
+        """Park the worker at the end of the instant in hand until `resume`,
+        or until it is asked to stop. Either thread may call it."""
         with self._cond:
             self._paused = True
             self._cond.notify_all()
@@ -83,7 +89,7 @@ class StepGate:
             self._cond.notify_all()
 
     def _kept_waiting(self) -> bool:
-        return bool(self._holds) or (self._paused
+        return bool(self._holds) or (self._paused and self._settled
                                      and not self.stop_event.is_set())
 
     def wait_paused(self, timeout: float) -> bool:
@@ -91,13 +97,16 @@ class StepGate:
         seconds."""
         with self._cond:
             return self._cond.wait_for(
-                lambda: (self._paused and self._parked) or not self._active,
+                lambda: (self._paused and self._parked and self._settled)
+                or not self._active,
                 timeout)
 
-    def pace(self) -> None:
+    def pace(self, settled: bool = True) -> None:
         """Worker thread, between steps: wait out the delay, parked. Also
         parks while the GUI holds the gate, as `checkpoint` does; that
-        does not lengthen the delay."""
+        does not lengthen the delay. A pause ends the delay of a step that
+        is not the last of its instant (`settled` False)."""
+        self._settled = settled
         if not self._delay and not self._kept_waiting():
             return
         started = time.monotonic()
@@ -109,14 +118,16 @@ class StepGate:
                     self._cond.wait()
                     continue
                 left = started + self._delay - time.monotonic()
-                if left <= 0 or self.stop_event.is_set():
+                if left <= 0 or self.stop_event.is_set() \
+                        or (self._paused and not settled):
                     break
                 self._cond.wait(left)
             self._parked = False
 
-    def checkpoint(self) -> None:
+    def checkpoint(self, settled: bool = True) -> None:
         """Worker thread, between steps: park while the GUI holds the gate
-        or the run is paused."""
+        or, at the end of an instant (`settled`), the run is paused."""
+        self._settled = settled
         if not self._holds and not self._paused:    # fast path, every step
             return
         with self._cond:
