@@ -1129,6 +1129,18 @@ COMMANDS: tuple[CommandSpec, ...] = (
         handler="_open_optimise_crews",
         enabled_when="can_start_batch"),
     CommandSpec(
+        id="model.patterns",
+        attr="_patterns_action",
+        text="Patterns…",
+        icon="patterns_icon:accent",
+        tooltip=(
+            "Build a common arrangement from ordinary blocks: fault isolation, or "
+            "a common cause that stops units that back each other up. Uses the "
+            "selected blocks, or makes new ones. With a placed pattern selected, "
+            "changes its answers."),
+        handler="_on_patterns",
+        enabled_when="can_use_patterns"),
+    CommandSpec(
         id="sim.extract_hierarchy",
         attr="_extract_hierarchy_action",
         text="Extract Hierarchy…",
@@ -1877,6 +1889,7 @@ LAYOUT: tuple[Page, ...] = (
                        Btn("model.add_node", True),
                        Btn("model.add_event", True),
                        Btn("model.add_hier", True),
+                       Btn("model.patterns", True),
                        # one column of three small buttons; alone between
                        # the large ones Quick Add left a gap
                        Btn("model.quick_add"),

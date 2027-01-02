@@ -1006,6 +1006,14 @@
       <translation>Wie viele Einheiten jedes Reparaturteams oder Werkzeugs nötig sind, um ein Verfügbarkeitsziel mit 95 % Konfidenz zu erreichen, mit gepaarten Läufen ermittelt. Arbeitet mit Kopien; „Anwenden“ schreibt die Anzahl.</translation>
     </message>
     <message>
+      <source>Patterns…</source>
+      <translation>Muster…</translation>
+    </message>
+    <message>
+      <source>Build a common arrangement from ordinary blocks: fault isolation, or a common cause that stops units that back each other up. Uses the selected blocks, or makes new ones. With a placed pattern selected, changes its answers.</source>
+      <translation>Eine häufige Anordnung aus gewöhnlichen Blöcken aufbauen: Fehlerisolierung oder eine gemeinsame Ursache, die sich gegenseitig ersetzende Einheiten zugleich anhält. Verwendet die ausgewählten Blöcke oder erstellt neue. Ist ein platziertes Muster ausgewählt, ändert der Befehl dessen Angaben.</translation>
+    </message>
+    <message>
       <source>Extract Hierarchy…</source>
       <translation>Hierarchie extrahieren…</translation>
     </message>
@@ -1931,6 +1939,10 @@
     <message>
       <source>Crews…</source>
       <translation>Teams…</translation>
+    </message>
+    <message>
+      <source>Patterns…</source>
+      <translation>Muster…</translation>
     </message>
     <message>
       <source>Extract Hierarchy…</source>
@@ -5465,6 +5477,14 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>Übergeordnete Ebene</translation>
     </message>
     <message>
+      <source>Edit Pattern…</source>
+      <translation>Muster bearbeiten…</translation>
+    </message>
+    <message>
+      <source>Change the answers this pattern was built from</source>
+      <translation>Die Angaben ändern, aus denen dieses Muster aufgebaut wurde</translation>
+    </message>
+    <message>
       <source>Open Hierarchy</source>
       <translation>Hierarchie öffnen</translation>
     </message>
@@ -7257,6 +7277,14 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
       <translation>Die Komponenten-Tags können im .rbd-Format nicht gespeichert werden und GEHEN VERLOREN. Sie dienen nur der Navigation; das Modell und seine Ergebnisse sind nicht betroffen. Speichern Sie als .rbds oder .rbdz, um sie zu behalten.</translation>
     </message>
     <message>
+      <source>Pattern answers not supported in the .rbd format</source>
+      <translation>Musterangaben werden im .rbd-Format nicht unterstützt</translation>
+    </message>
+    <message>
+      <source>The blocks of each pattern are saved, but the answers they were built from will be DROPPED: Edit Pattern will not be available when this .rbd file is reopened. The model and its results are unaffected. Save as .rbds to keep them.</source>
+      <translation>Die Blöcke jedes Musters werden gespeichert, aber die Angaben, aus denen sie aufgebaut wurden, GEHEN VERLOREN: „Muster bearbeiten“ ist nicht verfügbar, wenn diese .rbd-Datei wieder geöffnet wird. Das Modell und seine Ergebnisse ändern sich nicht. Speichern Sie als .rbds, um die Angaben zu behalten.</translation>
+    </message>
+    <message>
       <source>Display unit not supported in the .rbd format</source>
       <translation>Die Anzeigeeinheit wird im .rbd-Format nicht unterstützt</translation>
     </message>
@@ -8863,6 +8891,10 @@ Asymptotisch: Die mittlere Lebensdauer bewegt sich vom Anfangswert zum Grenzwert
       <translation>Eine gespeicherte Rate verwenden oder eine Formel eingeben (z. B. "0.00015 * 20000 / 8760  # 0.00015 Ausfälle/km, 20000 km/Jahr")</translation>
     </message>
     <message>
+      <source>Pattern:</source>
+      <translation>Muster:</translation>
+    </message>
+    <message>
       <source>Define Phases…</source>
       <translation>Phasen festlegen…</translation>
     </message>
@@ -9613,6 +9645,494 @@ Fortfahren?</translation>
     <message>
       <source>Replace tags</source>
       <translation>Tags ersetzen</translation>
+    </message>
+    <message>
+      <source>Pattern diagram</source>
+      <translation>Musterdiagramm</translation>
+    </message>
+    <message>
+      <source>In</source>
+      <translation>In</translation>
+    </message>
+    <message>
+      <source>Isolation</source>
+      <translation>Isolierung</translation>
+    </message>
+    <message>
+      <source>flow to each load</source>
+      <translation>Fluss zu jedem Abnehmer</translation>
+    </message>
+    <message>
+      <source>One ordinary block for each section. It fails with its section, and its repair time is the time to isolate.</source>
+      <translation>Ein gewöhnlicher Block für jeden Abschnitt. Er fällt mit seinem Abschnitt aus, und seine Reparaturzeit ist die Zeit bis zur Isolierung.</translation>
+    </message>
+    <message>
+      <source>line off</source>
+      <translation>Strang aus</translation>
+    </message>
+    <message>
+      <source>Click to stop all units at once</source>
+      <translation>Klicken, um alle Einheiten zugleich anzuhalten</translation>
+    </message>
+    <message>
+      <source>failed</source>
+      <translation>ausgefallen</translation>
+    </message>
+    <message>
+      <source>Click to go to {name}</source>
+      <translation>Klicken, um zu {name} zu gehen</translation>
+    </message>
+    <message>
+      <source>{name}, {number} of {count}: click to make it fail</source>
+      <translation>{name}, {number} von {count}: klicken, um ihn ausfallen zu lassen</translation>
+    </message>
+    <message>
+      <source>{count} blocks</source>
+      <translation>{count} Blöcke</translation>
+    </message>
+    <message>
+      <source>{count} more</source>
+      <translation>{count} weitere</translation>
+    </message>
+    <message>
+      <source>{first} to {last}</source>
+      <translation>{first} bis {last}</translation>
+    </message>
+    <message>
+      <source>no flow</source>
+      <translation>kein Fluss</translation>
+    </message>
+    <message>
+      <source>flow {flow}</source>
+      <translation>Fluss {flow}</translation>
+    </message>
+    <message>
+      <source>stopped</source>
+      <translation>angehalten</translation>
+    </message>
+    <message>
+      <source>{name} loses {flow} on average</source>
+      <translation>{name} verliert im Mittel {flow}</translation>
+    </message>
+    <message>
+      <source>Units needed</source>
+      <translation>Benötigte Einheiten</translation>
+    </message>
+    <message>
+      <source>Upstream flow</source>
+      <translation>Zufluss</translation>
+    </message>
+    <message>
+      <source>The common cause takes {amount} off the mean flow</source>
+      <translation>Die gemeinsame Ursache verringert den mittleren Fluss um {amount}</translation>
+    </message>
+    <message>
+      <source>Make new blocks instead</source>
+      <translation>Stattdessen neue Blöcke erstellen</translation>
+    </message>
+    <message>
+      <source>Standard deviation. 0 makes the time fixed.</source>
+      <translation>Standardabweichung. Mit 0 ist die Zeit fest.</translation>
+    </message>
+    <message>
+      <source>You can then run it on its own and open it as one shape. Dissolving the hierarchy keeps the blocks and forgets the pattern.</source>
+      <translation>Sie können es dann allein simulieren und als eine Form öffnen. Beim Auflösen der Hierarchie bleiben die Blöcke, das Muster wird vergessen.</translation>
+    </message>
+    <message>
+      <source>Time until units run again</source>
+      <translation>Zeit, bis die Einheiten wieder laufen</translation>
+    </message>
+    <message>
+      <source>How many</source>
+      <translation>Anzahl</translation>
+    </message>
+    <message>
+      <source>Blocks of the pattern</source>
+      <translation>Blöcke des Musters</translation>
+    </message>
+    <message>
+      <source>Failure law</source>
+      <translation>Ausfallverteilung</translation>
+    </message>
+    <message>
+      <source>Enter failure as</source>
+      <translation>Ausfall eingeben als</translation>
+    </message>
+    <message>
+      <source>Enter repair as</source>
+      <translation>Reparatur eingeben als</translation>
+    </message>
+    <message>
+      <source>Repair time</source>
+      <translation>Reparaturzeit</translation>
+    </message>
+    <message>
+      <source>Repair time, standard deviation</source>
+      <translation>Reparaturzeit, Standardabweichung</translation>
+    </message>
+    <message>
+      <source>Standard deviation, a time. 0 makes the repair time fixed.</source>
+      <translation>Standardabweichung, eine Zeit. Mit 0 ist die Reparaturzeit fest.</translation>
+    </message>
+    <message>
+      <source>Planned maintenance</source>
+      <translation>Geplante Instandhaltung</translation>
+    </message>
+    <message>
+      <source>Flow amounts</source>
+      <translation>Flussmengen</translation>
+    </message>
+    <message>
+      <source>% of the upstream flow</source>
+      <translation>% des Zuflusses</translation>
+    </message>
+    <message>
+      <source>Flow entered as</source>
+      <translation>Fluss eingegeben als</translation>
+    </message>
+    <message>
+      <source>Previous block</source>
+      <translation>Vorheriger Block</translation>
+    </message>
+    <message>
+      <source>Next block</source>
+      <translation>Nächster Block</translation>
+    </message>
+    <message>
+      <source>Go to block number</source>
+      <translation>Zu Block Nummer gehen</translation>
+    </message>
+    <message>
+      <source>More Runs</source>
+      <translation>Mehr Läufe</translation>
+    </message>
+    <message>
+      <source>Run it again for longer, for a narrower interval</source>
+      <translation>Länger simulieren, für ein engeres Intervall</translation>
+    </message>
+    <message>
+      <source>Choose Another Pattern</source>
+      <translation>Anderes Muster wählen</translation>
+    </message>
+    <message>
+      <source>All units stop</source>
+      <translation>Alle Einheiten halten an</translation>
+    </message>
+    <message>
+      <source>Isolated: the loads beyond it wait</source>
+      <translation>Isoliert: die Abnehmer dahinter warten</translation>
+    </message>
+    <message>
+      <source>The second feed is on</source>
+      <translation>Die zweite Einspeisung ist ein</translation>
+    </message>
+    <message>
+      <source>Repaired</source>
+      <translation>Repariert</translation>
+    </message>
+    <message>
+      <source>Back in service</source>
+      <translation>Wieder in Betrieb</translation>
+    </message>
+    <message>
+      <source>The isolation time takes {amount} off the mean flow</source>
+      <translation>Die Isolierzeit verringert den mittleren Fluss um {amount}</translation>
+    </message>
+    <message>
+      <source>Edit Pattern</source>
+      <translation>Muster bearbeiten</translation>
+    </message>
+    <message>
+      <source>Patterns</source>
+      <translation>Muster</translation>
+    </message>
+    <message>
+      <source>What happens in your system?</source>
+      <translation>Was geschieht in Ihrem System?</translation>
+    </message>
+    <message>
+      <source>Fault isolation</source>
+      <translation>Fehlerisolierung</translation>
+    </message>
+    <message>
+      <source>A fault stops a whole line until switches isolate it. Then only the loads beyond it wait for the repair.</source>
+      <translation>Ein Fehler hält einen ganzen Strang an, bis Schalter ihn isolieren. Danach warten nur die Abnehmer dahinter auf die Reparatur.</translation>
+    </message>
+    <message>
+      <source>Common cause</source>
+      <translation>Gemeinsame Ursache</translation>
+    </message>
+    <message>
+      <source>Units back each other up, but one event or a shared weakness can stop all of them at once.</source>
+      <translation>Einheiten ersetzen sich gegenseitig, aber ein Ereignis oder eine gemeinsame Schwachstelle kann alle zugleich anhalten.</translation>
+    </message>
+    <message>
+      <source>Time to isolate a fault</source>
+      <translation>Zeit bis zur Isolierung eines Fehlers</translation>
+    </message>
+    <message>
+      <source>Then, time to the second feed</source>
+      <translation>Danach Zeit bis zur zweiten Einspeisung</translation>
+    </message>
+    <message>
+      <source>Counted from the isolation. 0 if it is on at once.</source>
+      <translation>Ab der Isolierung gezählt. 0, wenn sie sofort ein ist.</translation>
+    </message>
+    <message>
+      <source>Put the pattern in its own hierarchy</source>
+      <translation>Muster in eine eigene Hierarchie legen</translation>
+    </message>
+    <message>
+      <source>A field takes a number, a saved rate (@name) or a formula.</source>
+      <translation>Ein Feld nimmt eine Zahl, eine gespeicherte Rate (@name) oder eine Formel an.</translation>
+    </message>
+    <message>
+      <source>What can stop all units at once?</source>
+      <translation>Was kann alle Einheiten zugleich anhalten?</translation>
+    </message>
+    <message>
+      <source>These are the blocks you selected. You can add more after the pattern is placed.</source>
+      <translation>Dies sind die ausgewählten Blöcke. Weitere können Sie hinzufügen, nachdem das Muster platziert ist.</translation>
+    </message>
+    <message>
+      <source>Fails every</source>
+      <translation>Ausfall alle</translation>
+    </message>
+    <message>
+      <source>Select several rows to change them together.</source>
+      <translation>Wählen Sie mehrere Zeilen aus, um sie gemeinsam zu ändern.</translation>
+    </message>
+    <message>
+      <source>Green: has flow. Brown: no flow, but not broken. Red: failed.</source>
+      <translation>Grün: hat Fluss. Braun: kein Fluss, aber nicht defekt. Rot: ausgefallen.</translation>
+    </message>
+    <message>
+      <source>Quick simulation</source>
+      <translation>Schnellsimulation</translation>
+    </message>
+    <message>
+      <source>Simulate for the first</source>
+      <translation>Simulierte Zeit ab Beginn</translation>
+    </message>
+    <message>
+      <source>Length of each quick run</source>
+      <translation>Länge jedes Schnelllaufs</translation>
+    </message>
+    <message>
+      <source>What changes in the model</source>
+      <translation>Was sich im Modell ändert</translation>
+    </message>
+    <message>
+      <source>Assumes switches that always work and a crew for every fault.</source>
+      <translation>Annahme: Die Schalter funktionieren immer, und für jeden Fehler gibt es ein Team.</translation>
+    </message>
+    <message>
+      <source>The units themselves do not fail when the cause does: they stop, and run again when it ends.</source>
+      <translation>Die Einheiten selbst fallen mit der Ursache nicht aus: Sie halten an und laufen weiter, wenn sie endet.</translation>
+    </message>
+    <message>
+      <source>Place in Model</source>
+      <translation>Im Modell platzieren</translation>
+    </message>
+    <message>
+      <source>Failure rate</source>
+      <translation>Ausfallrate</translation>
+    </message>
+    <message>
+      <source>Mean time to failure</source>
+      <translation>Mittlere Zeit bis zum Ausfall</translation>
+    </message>
+    <message>
+      <source>The whole line is off</source>
+      <translation>Der ganze Strang ist aus</translation>
+    </message>
+    <message>
+      <source>It fails alone</source>
+      <translation>Er fällt allein aus</translation>
+    </message>
+    <message>
+      <source>By hand, in the long run: {lost} of {full} lost.</source>
+      <translation>Von Hand gerechnet, auf lange Sicht: {lost} von {full} verloren.</translation>
+    </message>
+    <message>
+      <source>The two agree.</source>
+      <translation>Beide stimmen überein.</translation>
+    </message>
+    <message>
+      <source>The simulation differs: it starts with new blocks and covers only the time you gave.</source>
+      <translation>Die Simulation weicht ab: Sie beginnt mit neuen Blöcken und umfasst nur die angegebene Zeit.</translation>
+    </message>
+    <message>
+      <source>No blocks are selected, so the pattern makes new ones. To use blocks you already have, close this window and select them first.</source>
+      <translation>Es sind keine Blöcke ausgewählt, daher erstellt das Muster neue. Um vorhandene Blöcke zu verwenden, schließen Sie dieses Fenster und wählen Sie sie zuerst aus.</translation>
+    </message>
+    <message>
+      <source>A fault stops the whole line until it is isolated. Then only the loads beyond it wait.</source>
+      <translation>Ein Fehler hält den ganzen Strang an, bis er isoliert ist. Danach warten nur die Abnehmer dahinter.</translation>
+    </message>
+    <message>
+      <source>The units back each other up, but one cause can stop them all.</source>
+      <translation>Die Einheiten ersetzen sich gegenseitig, aber eine Ursache kann alle anhalten.</translation>
+    </message>
+    <message>
+      <source>The far end can be fed another way</source>
+      <translation>Das ferne Ende kann anders versorgt werden</translation>
+    </message>
+    <message>
+      <source>An outside event, such as a flood or a lost shared supply</source>
+      <translation>Ein äußeres Ereignis, etwa Hochwasser oder der Ausfall einer gemeinsamen Versorgung</translation>
+    </message>
+    <message>
+      <source>The same weakness in every unit (beta factor)</source>
+      <translation>Dieselbe Schwachstelle in jeder Einheit (Betafaktor)</translation>
+    </message>
+    <message>
+      <source>Mean time between events</source>
+      <translation>Mittlere Zeit zwischen Ereignissen</translation>
+    </message>
+    <message>
+      <source>Beta factor</source>
+      <translation>Betafaktor</translation>
+    </message>
+    <message>
+      <source>The share of a unit's failures that stop all units together. The common cause gets β × the geometric mean of the unit rates, and each exponential unit keeps the rest of its own.</source>
+      <translation>Der Anteil der Ausfälle einer Einheit, die alle Einheiten zugleich anhalten. Die gemeinsame Ursache erhält β × das geometrische Mittel der Raten der Einheiten, und jede exponentielle Einheit behält den Rest ihrer eigenen Rate.</translation>
+    </message>
+    <message>
+      <source>Sections</source>
+      <translation>Abschnitte</translation>
+    </message>
+    <message>
+      <source>Every</source>
+      <translation>Alle</translation>
+    </message>
+    <message>
+      <source>For</source>
+      <translation>Dauer</translation>
+    </message>
+    <message>
+      <source>Mean time ({units})</source>
+      <translation>Mittlere Zeit ({units})</translation>
+    </message>
+    <message>
+      <source>Rate (per {units})</source>
+      <translation>Rate (pro {units})</translation>
+    </message>
+    <message>
+      <source>Click a section to see what its failure does</source>
+      <translation>Klicken Sie auf einen Abschnitt, um die Folgen seines Ausfalls zu sehen</translation>
+    </message>
+    <message>
+      <source>Click a unit, or the common cause, to make it fail</source>
+      <translation>Klicken Sie auf eine Einheit oder die gemeinsame Ursache, um sie ausfallen zu lassen</translation>
+    </message>
+    <message>
+      <source>of {count}</source>
+      <translation>von {count}</translation>
+    </message>
+    <message>
+      <source>Flow, % of upstream</source>
+      <translation>Fluss, % des Zuflusses</translation>
+    </message>
+    <message>
+      <source>This block's maintenance is set up in the Inspector and is kept.</source>
+      <translation>Die Instandhaltung dieses Blocks ist im Inspektor eingerichtet und bleibt erhalten.</translation>
+    </message>
+    <message>
+      <source>Repair rate</source>
+      <translation>Reparaturrate</translation>
+    </message>
+    <message>
+      <source>Mean time to repair</source>
+      <translation>Mittlere Reparaturzeit</translation>
+    </message>
+    <message>
+      <source>Flow {flow} of {full}</source>
+      <translation>Fluss {flow} von {full}</translation>
+    </message>
+    <message>
+      <source>Simulating…</source>
+      <translation>Simulation läuft…</translation>
+    </message>
+    <message>
+      <source>The second feed adds {amount} to the mean flow, isolation time included</source>
+      <translation>Die zweite Einspeisung erhöht den mittleren Fluss um {amount}, Isolierzeit eingerechnet</translation>
+    </message>
+    <message>
+      <source>Isolation takes {amount} off the mean flow, even with the second feed</source>
+      <translation>Die Isolierung verringert den mittleren Fluss um {amount}, auch mit der zweiten Einspeisung</translation>
+    </message>
+    <message>
+      <source>No figure by hand: {why}. The simulation covers it.</source>
+      <translation>Kein von Hand gerechneter Wert: {why}. Die Simulation berücksichtigt es.</translation>
+    </message>
+    <message>
+      <source>Changed by hand since the pattern set them: {cells}. Apply puts the pattern's own values back.</source>
+      <translation>Von Hand geändert, seit das Muster sie gesetzt hat: {cells}. „Anwenden“ stellt die Werte des Musters wieder her.</translation>
+    </message>
+    <message>
+      <source>{what}, standard deviation</source>
+      <translation>{what}, Standardabweichung</translation>
+    </message>
+    <message>
+      <source>{law} (kept as it is)</source>
+      <translation>{law} (bleibt unverändert)</translation>
+    </message>
+    <message>
+      <source>Repair: {law} (kept as it is)</source>
+      <translation>Reparatur: {law} (bleibt unverändert)</translation>
+    </message>
+    <message>
+      <source>{name} fails</source>
+      <translation>{name} fällt aus</translation>
+    </message>
+    <message>
+      <source>After {time} {units}</source>
+      <translation>Nach {time} {units}</translation>
+    </message>
+    <message>
+      <source>No failures in these runs</source>
+      <translation>Keine Ausfälle in diesen Läufen</translation>
+    </message>
+    <message>
+      <source>Simulate for longer, or use more runs.</source>
+      <translation>Simulieren Sie länger oder mit mehr Läufen.</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks will be used.</source>
+      <translation>{count} ausgewählte Blöcke werden verwendet.</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks (showing {name})</source>
+      <translation>{count} ausgewählte Blöcke ({name} wird gezeigt)</translation>
+    </message>
+    <message>
+      <source>Mean flow {flow} of {full} ({percent} %), ± {ci}</source>
+      <translation>Mittlerer Fluss {flow} von {full} ({percent} %), ± {ci}</translation>
+    </message>
+    <message>
+      <source>Without it: {flow}, ± {ci}</source>
+      <translation>Ohne das Muster: {flow}, ± {ci}</translation>
+    </message>
+    <message>
+      <source>{runs} runs of the pattern alone, all blocks new at the start, seed {seed}. ± is the 95 % interval.</source>
+      <translation>{runs} Läufe nur des Musters, alle Blöcke zu Beginn neu, Startwert {seed}. ± ist das 95-%-Intervall.</translation>
+    </message>
+    <message>
+      <source>Pattern placed. Undo takes all of it out. To change it, select it and choose Patterns…</source>
+      <translation>Muster platziert. „Rückgängig“ entfernt es vollständig. Um es zu ändern, wählen Sie es aus und wählen Sie „Muster…“.</translation>
+    </message>
+    <message>
+      <source>Pattern placed. Connect it into the diagram.</source>
+      <translation>Muster platziert. Verbinden Sie es mit dem Diagramm.</translation>
+    </message>
+    <message>
+      <source>Place pattern</source>
+      <translation>Muster platzieren</translation>
+    </message>
+    <message>
+      <source>Edit pattern</source>
+      <translation>Muster bearbeiten</translation>
     </message>
     <message>
       <source>Phases:</source>
@@ -15603,10 +16123,6 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Logistische Verzögerung</translation>
     </message>
     <message>
-      <source>Planned maintenance</source>
-      <translation>Geplante Instandhaltung</translation>
-    </message>
-    <message>
       <source>Waiting to start maintenance</source>
       <translation>Warten auf Beginn der Instandhaltung</translation>
     </message>
@@ -19849,6 +20365,10 @@ Phase</translation>
       <translation>Wie viele Einheiten jedes Reparaturteams oder Werkzeugs nötig sind, um ein Verfügbarkeitsziel mit 95 % Konfidenz zu erreichen, mit gepaarten Läufen ermittelt. Arbeitet mit Kopien; „Anwenden“ schreibt die Anzahl.</translation>
     </message>
     <message>
+      <source>Build a common arrangement from ordinary blocks: fault isolation, or a common cause that stops units that back each other up. Uses the selected blocks, or makes new ones. With a placed pattern selected, changes its answers.</source>
+      <translation>Eine häufige Anordnung aus gewöhnlichen Blöcken aufbauen: Fehlerisolierung oder eine gemeinsame Ursache, die sich gegenseitig ersetzende Einheiten zugleich anhält. Verwendet die ausgewählten Blöcke oder erstellt neue. Ist ein platziertes Muster ausgewählt, ändert der Befehl dessen Angaben.</translation>
+    </message>
+    <message>
       <source>Save the selected hierarchy as a standalone model (its input always available) and open it to run on its own. Shows what crosses the hierarchy's boundary and how each crossing is treated.</source>
       <translation>Die ausgewählte Hierarchie als eigenständiges Modell speichern (ihr Eingang ist immer verfügbar) und öffnen, um sie einzeln auszuführen. Zeigt, was die Hierarchiegrenze überschreitet und wie jede Überschreitung behandelt wird.</translation>
     </message>
@@ -20905,10 +21425,6 @@ Leerzeichen = UND, | oder , = ODER.   Beispiel:  &gt;5 &lt;10 | blank</translati
     <message>
       <source>Mean ± σ</source>
       <translation>Mittelwert ± σ</translation>
-    </message>
-    <message>
-      <source>Failure rate</source>
-      <translation>Ausfallrate</translation>
     </message>
     <message>
       <source>cut in this phase</source>
@@ -25059,8 +25575,164 @@ Der Befehl `raptor set` in der Befehlszeile versteht denselben Text.</translatio
       <translation>ihr Anker nennt kein Ziel, sie folgt also nichts; entfernen Sie den Anker oder legen Sie ein Ziel fest</translation>
     </message>
     <message>
-      <source>In</source>
-      <translation>In</translation>
+      <source>Beta factor is not available: a unit with planned maintenance has a life that is not exponential. Its failure rate in service is not 1/mean life. Enter the mean time between common cause events.</source>
+      <translation>Der Betafaktor ist nicht verfügbar: Eine Einheit mit geplanter Instandhaltung hat eine nicht exponentielle Lebensdauer. Ihre Ausfallrate im Betrieb ist nicht 1/mittlere Lebensdauer. Geben Sie die mittlere Zeit zwischen Ereignissen mit gemeinsamer Ursache ein.</translation>
+    </message>
+    <message>
+      <source>Beta factor is not available: the unit failure rates are too different. Enter the mean time between common cause events.</source>
+      <translation>Der Betafaktor ist nicht verfügbar: Die Ausfallraten der Einheiten sind zu verschieden. Geben Sie die mittlere Zeit zwischen Ereignissen mit gemeinsamer Ursache ein.</translation>
+    </message>
+    <message>
+      <source>Beta factor is not available: every unit needs a life that varies and has a mean. Enter the mean time between common cause events.</source>
+      <translation>Der Betafaktor ist nicht verfügbar: Jede Einheit braucht eine Lebensdauer, die streut und einen Mittelwert hat. Geben Sie die mittlere Zeit zwischen Ereignissen mit gemeinsamer Ursache ein.</translation>
+    </message>
+    <message>
+      <source>Approximate. The units have different failure rates. The common cause uses β × the geometric mean rate. Each unit keeps its total failure rate. If the units are of different makes, use a lower β.</source>
+      <translation>Näherung. Die Einheiten haben verschiedene Ausfallraten. Die gemeinsame Ursache verwendet β × das geometrische Mittel der Raten. Jede Einheit behält ihre gesamte Ausfallrate. Sind die Einheiten von verschiedener Bauart, verwenden Sie ein kleineres β.</translation>
+    </message>
+    <message>
+      <source>Approximate. Some lives are not exponential. The common cause has a constant rate, β × the geometric mean of 1/mean life. Unit lives are not changed, so failures are slightly over-counted. For wear-out lives, a run shorter than the mean life can show far too many common cause failures. If you know the time between events, enter it instead.</source>
+      <translation>Näherung. Einige Lebensdauern sind nicht exponentiell. Die gemeinsame Ursache hat eine konstante Rate, β × das geometrische Mittel von 1/mittlere Lebensdauer. Die Lebensdauern der Einheiten bleiben unverändert, daher werden etwas zu viele Ausfälle gezählt. Bei Verschleiß kann ein Lauf, der kürzer als die mittlere Lebensdauer ist, viel zu viele Ausfälle mit gemeinsamer Ursache zeigen. Wenn Sie die Zeit zwischen den Ereignissen kennen, geben Sie stattdessen diese ein.</translation>
+    </message>
+    <message>
+      <source>β is outside the usual range of 0.5% to 10%. Check its source.</source>
+      <translation>β liegt außerhalb des üblichen Bereichs von 0,5 % bis 10 %. Prüfen Sie die Quelle.</translation>
+    </message>
+    <message>
+      <source>The upstream flow</source>
+      <translation>Der Zufluss</translation>
+    </message>
+    <message>
+      <source>The time to simulate</source>
+      <translation>Die zu simulierende Zeit</translation>
+    </message>
+    <message>
+      <source>The time to isolate</source>
+      <translation>Die Zeit bis zur Isolierung</translation>
+    </message>
+    <message>
+      <source>The ± of the time to isolate</source>
+      <translation>Das ± der Zeit bis zur Isolierung</translation>
+    </message>
+    <message>
+      <source>The time until units run again</source>
+      <translation>Die Zeit, bis die Einheiten wieder laufen</translation>
+    </message>
+    <message>
+      <source>The ± of the time until units run again</source>
+      <translation>Das ± der Zeit, bis die Einheiten wieder laufen</translation>
+    </message>
+    <message>
+      <source>The upstream flow must be a whole number</source>
+      <translation>Der Zufluss muss eine ganze Zahl sein</translation>
+    </message>
+    <message>
+      <source>At least one block must carry some flow</source>
+      <translation>Mindestens ein Block muss Fluss führen</translation>
+    </message>
+    <message>
+      <source>The time to the second feed</source>
+      <translation>Die Zeit bis zur zweiten Einspeisung</translation>
+    </message>
+    <message>
+      <source>The ± of the time to the second feed</source>
+      <translation>Das ± der Zeit bis zur zweiten Einspeisung</translation>
+    </message>
+    <message>
+      <source>A common cause needs at least two units</source>
+      <translation>Eine gemeinsame Ursache braucht mindestens zwei Einheiten</translation>
+    </message>
+    <message>
+      <source>The mean time between events</source>
+      <translation>Die mittlere Zeit zwischen Ereignissen</translation>
+    </message>
+    <message>
+      <source>there are too many different flows</source>
+      <translation>es gibt zu viele verschiedene Flüsse</translation>
+    </message>
+    <message>
+      <source>The beta factor must be between 0 and 100 %</source>
+      <translation>Der Betafaktor muss zwischen 0 und 100 % liegen</translation>
+    </message>
+    <message>
+      <source>changes with the phase</source>
+      <translation>ändert sich mit der Phase</translation>
+    </message>
+    <message>
+      <source>repair crews or other resources</source>
+      <translation>Reparaturteams oder andere Ressourcen</translation>
+    </message>
+    <message>
+      <source>Some of this pattern's blocks were deleted, so it can no longer be edited as a pattern. Its blocks still work as they are</source>
+      <translation>Einige Blöcke dieses Musters wurden gelöscht, daher kann es nicht mehr als Muster bearbeitet werden. Seine Blöcke funktionieren weiter wie bisher</translation>
+    </message>
+    <message>
+      <source>Adds one ordinary block, Common_Cause, in series after the units.</source>
+      <translation>Fügt einen gewöhnlichen Block, Common_Cause, in Reihe nach den Einheiten hinzu.</translation>
+    </message>
+    <message>
+      <source>Only blocks that the pattern made can be taken out of it. Delete the others on the canvas</source>
+      <translation>Nur Blöcke, die das Muster erstellt hat, können herausgenommen werden. Löschen Sie die anderen auf der Zeichenfläche</translation>
+    </message>
+    <message>
+      <source>New blocks go at the end</source>
+      <translation>Neue Blöcke kommen ans Ende</translation>
+    </message>
+    <message>
+      <source>Each unit keeps the rest of its own failure rate, so its mean life in the model is longer than the one you entered.</source>
+      <translation>Jede Einheit behält den Rest ihrer eigenen Ausfallrate, daher ist ihre mittlere Lebensdauer im Modell länger als die eingegebene.</translation>
+    </message>
+    <message>
+      <source>The quick simulation was stopped before a run ended</source>
+      <translation>Die Schnellsimulation wurde angehalten, bevor ein Lauf endete</translation>
+    </message>
+    <message>
+      <source>Select at least two blocks</source>
+      <translation>Wählen Sie mindestens zwei Blöcke aus</translation>
+    </message>
+    <message>
+      <source>The blocks must be on one level of the diagram</source>
+      <translation>Die Blöcke müssen auf einer Ebene des Diagramms liegen</translation>
+    </message>
+    <message>
+      <source>Fault isolation needs blocks in one line: each must feed the next</source>
+      <translation>Die Fehlerisolierung braucht Blöcke in einem Strang: Jeder muss den nächsten versorgen</translation>
+    </message>
+    <message>
+      <source>The loads of these blocks do not meet at one node or at the end of the level</source>
+      <translation>Die Abnehmer dieser Blöcke treffen sich nicht an einem Knoten oder am Ende der Ebene</translation>
+    </message>
+    <message>
+      <source>Fault isolation needs a load between the sections. Put a node after each block, with a link from it to the place where the flows meet</source>
+      <translation>Die Fehlerisolierung braucht einen Abnehmer zwischen den Abschnitten. Setzen Sie nach jedem Block einen Knoten mit einer Verbindung zu der Stelle, an der sich die Flüsse treffen</translation>
+    </message>
+    <message>
+      <source>A common cause needs units side by side: all of them must feed the same node</source>
+      <translation>Eine gemeinsame Ursache braucht parallele Einheiten: Alle müssen denselben Knoten versorgen</translation>
+    </message>
+    <message>
+      <source>The units must feed a node</source>
+      <translation>Die Einheiten müssen einen Knoten versorgen</translation>
+    </message>
+    <message>
+      <source>The links between these blocks go round in a loop</source>
+      <translation>Die Verbindungen zwischen diesen Blöcken bilden eine Schleife</translation>
+    </message>
+    <message>
+      <source>Outlet</source>
+      <translation>Auslass</translation>
+    </message>
+    <message>
+      <source>The last section needs a node after it before the line can be made longer</source>
+      <translation>Nach dem letzten Abschnitt muss ein Knoten stehen, bevor der Strang verlängert werden kann</translation>
+    </message>
+    <message>
+      <source>The units must start from one place before one can be added</source>
+      <translation>Die Einheiten müssen an einer Stelle beginnen, bevor eine hinzugefügt werden kann</translation>
+    </message>
+    <message>
+      <source>Only the last blocks can be taken out</source>
+      <translation>Nur die letzten Blöcke können herausgenommen werden</translation>
     </message>
     <message>
       <source>RAPTOR Studio %1</source>
@@ -29673,6 +30345,158 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
     <message>
       <source>dependency target %1 %2 does not exist</source>
       <translation>Abhängigkeitsziel %1 %2 ist nicht vorhanden</translation>
+    </message>
+    <message>
+      <source>%1 must be a number above 0</source>
+      <translation>%1 muss eine Zahl über 0 sein</translation>
+    </message>
+    <message>
+      <source>%1 must be 0 or more</source>
+      <translation>%1 muss 0 oder mehr sein</translation>
+    </message>
+    <message>
+      <source>%1: the flow</source>
+      <translation>%1: der Fluss</translation>
+    </message>
+    <message>
+      <source>%1 has planned maintenance</source>
+      <translation>%1 hat geplante Instandhaltung</translation>
+    </message>
+    <message>
+      <source>The units needed must be a whole number from 1 to %1</source>
+      <translation>Die Zahl der benötigten Einheiten muss eine ganze Zahl von 1 bis %1 sein</translation>
+    </message>
+    <message>
+      <source>One event stops all %1 units. This is usually pessimistic if one working unit is enough. It can be optimistic if most units must work and β came from data for pairs.</source>
+      <translation>Ein Ereignis hält alle %1 Einheiten an. Das ist meist pessimistisch, wenn eine laufende Einheit genügt. Es kann optimistisch sein, wenn die meisten Einheiten laufen müssen und β aus Daten für Paare stammt.</translation>
+    </message>
+    <message>
+      <source>%1: a flow must be a whole number, and %2 is not. Use a smaller flow unit, or change the values</source>
+      <translation>%1: Ein Fluss muss eine ganze Zahl sein, und %2 ist keine. Verwenden Sie eine kleinere Flusseinheit oder ändern Sie die Werte</translation>
+    </message>
+    <message>
+      <source>%1: enter a failure law with a mean above 0</source>
+      <translation>%1: Geben Sie eine Ausfallverteilung mit einem Mittelwert über 0 ein</translation>
+    </message>
+    <message>
+      <source>%1: the repair time</source>
+      <translation>%1: die Reparaturzeit</translation>
+    </message>
+    <message>
+      <source>%1: the maintenance interval</source>
+      <translation>%1: das Instandhaltungsintervall</translation>
+    </message>
+    <message>
+      <source>%1: the maintenance time</source>
+      <translation>%1: die Instandhaltungszeit</translation>
+    </message>
+    <message>
+      <source>Beta factor is not available: %1 %2, so the common cause and the unit would not see the same exposure. Enter the mean time between common cause events.</source>
+      <translation>Der Betafaktor ist nicht verfügbar: %1 %2, daher wären die gemeinsame Ursache und die Einheit nicht gleich lange belastet. Geben Sie die mittlere Zeit zwischen Ereignissen mit gemeinsamer Ursache ein.</translation>
+    </message>
+    <message>
+      <source>%1 has a chance of failure instead of a life</source>
+      <translation>%1 hat eine Ausfallwahrscheinlichkeit statt einer Lebensdauer</translation>
+    </message>
+    <message>
+      <source>%1: isolation must take less time than the repair</source>
+      <translation>%1: Die Isolierung muss kürzer dauern als die Reparatur</translation>
+    </message>
+    <message>
+      <source>%1 is not a pattern</source>
+      <translation>%1 ist kein Muster</translation>
+    </message>
+    <message>
+      <source>New values for %1.</source>
+      <translation>Neue Werte für %1.</translation>
+    </message>
+    <message>
+      <source>%1 adds up the flows that reach it.</source>
+      <translation>%1 addiert die ankommenden Flüsse.</translation>
+    </message>
+    <message>
+      <source>Turns capacity analysis on, with %1 as the flow generated.</source>
+      <translation>Schaltet die Kapazitätsanalyse ein, mit %1 als erzeugtem Fluss.</translation>
+    </message>
+    <message>
+      <source>Adds %1 new blocks with their links.</source>
+      <translation>Fügt %1 neue Blöcke mit ihren Verbindungen hinzu.</translation>
+    </message>
+    <message>
+      <source>Adds the hierarchy %1: one ordinary block for each section (%2). Each stops the whole line while its section is isolated.</source>
+      <translation>Fügt die Hierarchie %1 hinzu: ein gewöhnlicher Block für jeden Abschnitt (%2). Jeder hält den ganzen Strang an, solange sein Abschnitt isoliert wird.</translation>
+    </message>
+    <message>
+      <source>All of it is in the hierarchy %1.</source>
+      <translation>Alles liegt in der Hierarchie %1.</translation>
+    </message>
+    <message>
+      <source>Takes out %1 block(s) at the end.</source>
+      <translation>Nimmt %1 Block/Blöcke am Ende heraus.</translation>
+    </message>
+    <message>
+      <source>Adds %1 block(s) at the end: %2.</source>
+      <translation>Fügt %1 Block/Blöcke am Ende hinzu: %2.</translation>
+    </message>
+    <message>
+      <source>RAPTOR's input rules refuse this: %1</source>
+      <translation>Die Eingaberegeln von RAPTOR lehnen dies ab: %1</translation>
+    </message>
+    <message>
+      <source>These blocks are already in a pattern. Use Edit Pattern instead (%1)</source>
+      <translation>Diese Blöcke gehören schon zu einem Muster. Verwenden Sie stattdessen „Muster bearbeiten“ (%1)</translation>
+    </message>
+    <message>
+      <source>%1: %2 is %3, the pattern set %4</source>
+      <translation>%1: %2 ist %3, das Muster setzte %4</translation>
+    </message>
+    <message>
+      <source>%1 now needs %2 of %3.</source>
+      <translation>%1 braucht jetzt %2 von %3.</translation>
+    </message>
+    <message>
+      <source>The flow generated is now %1.</source>
+      <translation>Der erzeugte Fluss ist jetzt %1.</translation>
+    </message>
+    <message>
+      <source>Replaces the starting block %1.</source>
+      <translation>Ersetzt den Startblock %1.</translation>
+    </message>
+    <message>
+      <source>The pattern cannot be run on its own: %1</source>
+      <translation>Das Muster kann nicht allein laufen: %1</translation>
+    </message>
+    <message>
+      <source>%1 %2 is not in the model</source>
+      <translation>%1 %2 ist nicht im Modell</translation>
+    </message>
+    <message>
+      <source>%1 must have one link in</source>
+      <translation>%1 muss genau eine eingehende Verbindung haben</translation>
+    </message>
+    <message>
+      <source>%1 also feeds %2. Select all the %3 that meet there</source>
+      <translation>%1 versorgt auch %2. Wählen Sie alle %3 aus, die dort zusammentreffen</translation>
+    </message>
+    <message>
+      <source>%1 must have one link out</source>
+      <translation>%1 muss genau eine ausgehende Verbindung haben</translation>
+    </message>
+    <message>
+      <source>The pattern cannot have a hierarchy of its own here: %1 You can place it without one</source>
+      <translation>Das Muster kann hier keine eigene Hierarchie haben: %1 Sie können es ohne eine platzieren</translation>
+    </message>
+    <message>
+      <source>The pattern cannot have a hierarchy of its own here: %1</source>
+      <translation>Das Muster kann hier keine eigene Hierarchie haben: %1</translation>
+    </message>
+    <message>
+      <source>Fault isolation needs blocks in one line: %1 does not feed %2</source>
+      <translation>Die Fehlerisolierung braucht Blöcke in einem Strang: %1 versorgt %2 nicht</translation>
+    </message>
+    <message>
+      <source>%1 must have one link in and one out</source>
+      <translation>%1 muss genau eine eingehende und eine ausgehende Verbindung haben</translation>
     </message>
   </context>
   <context>

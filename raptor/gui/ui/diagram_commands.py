@@ -16,6 +16,7 @@ from raptor.gui.ui.diagram_common import (  # noqa: I001
     _safe_int,
 )
 from raptor.core import rate_links
+from raptor.core import patterns
 from raptor.core.fileio import out_of_service
 from raptor.core.fileio.comments import is_legacy_comment_row, names_agree
 from raptor.gui.ui.diagram_items import (
@@ -855,6 +856,7 @@ class DeleteCmd(_ViewCmd):
         rbd = getattr(view, "_rbd_ref", None)
         self._tags_before = copy.deepcopy(getattr(rbd, "tags", None) or {})
         self._oos_before = dict(getattr(rbd, "out_of_service", None) or {})
+        self._patterns_before = copy.deepcopy(getattr(rbd, "patterns", None) or {})
 
     def _drop_comments(self) -> None:
         _drop_comment_rows(self._v, self.comment_rows,
@@ -893,6 +895,7 @@ class DeleteCmd(_ViewCmd):
             from raptor.core import tags
             tags.prune(rbd, tags.valid_refs_from_model(rbd))
             out_of_service.prune(rbd)
+            patterns.prune(rbd)
             self._links_before = dict(rbd.formulas or {})
             rate_links.prune_missing(rbd)
         self._done()
@@ -903,6 +906,7 @@ class DeleteCmd(_ViewCmd):
         if rbd is not None:
             rbd.tags = copy.deepcopy(self._tags_before)
             rbd.out_of_service = dict(self._oos_before)
+            rbd.patterns = copy.deepcopy(self._patterns_before)
             self._relink()
         self._restore_comments()
         at = getattr(self, "_at", {})
@@ -1125,6 +1129,7 @@ class DissolveCmd(_ViewCmd):
         rbd = getattr(view, "_rbd_ref", None)
         self._tags_before = copy.deepcopy(getattr(rbd, "tags", None) or {})
         self._oos_before = dict(getattr(rbd, "out_of_service", None) or {})
+        self._patterns_before = copy.deepcopy(getattr(rbd, "patterns", None) or {})
 
     @staticmethod
     def _row_by_id(section, oid):
@@ -1168,9 +1173,11 @@ class DissolveCmd(_ViewCmd):
             from raptor.core import tags
             tags.prune(rbd, tags.valid_refs_from_model(rbd))
             out_of_service.prune(rbd)
+            patterns.prune(rbd)
         else:
             rbd.tags = copy.deepcopy(self._tags_before)
             rbd.out_of_service = dict(self._oos_before)
+            rbd.patterns = copy.deepcopy(self._patterns_before)
             _restore_comment_rows(v, self.comment_rows)
             hier_section.rows.append(dict(self.hier_row))
             node_section = rbd.sections["NODE_DATA"]

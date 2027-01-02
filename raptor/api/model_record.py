@@ -47,7 +47,7 @@ _IDENTITY = frozenset({"id", "name", "parent", "x", "y", "in_id", "out_id",
 #: Model file entries that only say how the diagram looks.
 DRAWING_KEYS = ("annotations", "link_grips", "flow_directions", "view",
                 "view_transform", "images", "x_layout", "tag_info", "advisor",
-                "debug", "part_links")
+                "debug", "part_links", "patterns")
 #: The same, and bookkeeping, among the columns of an element.
 _DRAWN = frozenset(f"legacy.{c}" for c in (
     "zoom", "xCenter", "yCenter", "xOrigin", "yOrigin", "myDepth", "isCNd",

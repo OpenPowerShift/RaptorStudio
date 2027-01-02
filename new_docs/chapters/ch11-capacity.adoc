@@ -643,8 +643,18 @@ water main with section valves, a factory's power ring or a compressed-air
 main.
 
 First split the line into its sections: one block for each length between
-two switches, with a node after it for the load that it feeds. Then, for
-each section:
+two switches, with a node after it for the load that it feeds, and a link
+from each node to the place where the flows meet.
+
+The quick way is *Model ▸ Build ▸ Patterns…*. Select the sections, choose
+*Fault isolation*, and enter the time to isolate a fault. If the far end
+has a second feed, tick *The far end can be fed another way*. The dialog
+counts the time to the second feed from the *isolation*, not from the
+fault: for FeederRing, 4 hours to isolate and then 4 more. Click a section
+to see what its fault stops. The pattern adds the switching blocks and
+their dependencies, and puts them in a hierarchy.
+
+To build it yourself, do this for each section:
 
 . Give the section its real failure law. As its repair, give the time
   until the things *beyond it* work again.

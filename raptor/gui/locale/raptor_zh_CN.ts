@@ -1006,6 +1006,14 @@
       <translation>要以 95% 置信度达到可用性目标，每种修复班组或工具各需要多少个，通过配对运行确定。在副本上运行；“应用”会写入数量。</translation>
     </message>
     <message>
+      <source>Patterns…</source>
+      <translation>模式…</translation>
+    </message>
+    <message>
+      <source>Build a common arrangement from ordinary blocks: fault isolation, or a common cause that stops units that back each other up. Uses the selected blocks, or makes new ones. With a placed pattern selected, changes its answers.</source>
+      <translation>用普通的块搭建常见结构：故障隔离，或使互为备用的单元同时停止的共因。使用所选的块，或新建块。如果选中了已放置的模式，则修改它的设置。</translation>
+    </message>
+    <message>
       <source>Extract Hierarchy…</source>
       <translation>提取层级…</translation>
     </message>
@@ -1931,6 +1939,10 @@
     <message>
       <source>Crews…</source>
       <translation>班组…</translation>
+    </message>
+    <message>
+      <source>Patterns…</source>
+      <translation>模式…</translation>
     </message>
     <message>
       <source>Extract Hierarchy…</source>
@@ -5465,6 +5477,14 @@ A logpoint shows Logged/Matched.</source>
       <translation>上一级</translation>
     </message>
     <message>
+      <source>Edit Pattern…</source>
+      <translation>编辑模式…</translation>
+    </message>
+    <message>
+      <source>Change the answers this pattern was built from</source>
+      <translation>修改搭建此模式时所用的设置</translation>
+    </message>
+    <message>
       <source>Open Hierarchy</source>
       <translation>打开层次</translation>
     </message>
@@ -7257,6 +7277,14 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>部件标签无法存储在 .rbd 格式中，将会被丢弃。它们只是导航元数据；模型及其结果不受影响。另存为 .rbds 或 .rbdz 以保留它们。</translation>
     </message>
     <message>
+      <source>Pattern answers not supported in the .rbd format</source>
+      <translation>.rbd 格式不支持模式设置</translation>
+    </message>
+    <message>
+      <source>The blocks of each pattern are saved, but the answers they were built from will be DROPPED: Edit Pattern will not be available when this .rbd file is reopened. The model and its results are unaffected. Save as .rbds to keep them.</source>
+      <translation>每个模式的块都会保存，但搭建它们所用的设置将会丢失：重新打开此 .rbd 文件后，“编辑模式”将不可用。模型及其结果不受影响。要保留设置，请另存为 .rbds。</translation>
+    </message>
+    <message>
       <source>Display unit not supported in the .rbd format</source>
       <translation>.rbd 格式不支持显示单位</translation>
     </message>
@@ -8863,6 +8891,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>使用已保存的速率，或输入公式（例如“0.00015 * 20000 / 8760  # 0.00015 故障/km, 20000 km/年”）</translation>
     </message>
     <message>
+      <source>Pattern:</source>
+      <translation>模式：</translation>
+    </message>
+    <message>
       <source>Define Phases…</source>
       <translation>定义阶段…</translation>
     </message>
@@ -9613,6 +9645,494 @@ Continue?</source>
     <message>
       <source>Replace tags</source>
       <translation>替换标签</translation>
+    </message>
+    <message>
+      <source>Pattern diagram</source>
+      <translation>模式图</translation>
+    </message>
+    <message>
+      <source>In</source>
+      <translation>入口</translation>
+    </message>
+    <message>
+      <source>Isolation</source>
+      <translation>隔离</translation>
+    </message>
+    <message>
+      <source>flow to each load</source>
+      <translation>流向各负荷的流量</translation>
+    </message>
+    <message>
+      <source>One ordinary block for each section. It fails with its section, and its repair time is the time to isolate.</source>
+      <translation>每个区段对应一个普通块。它与所属区段同时故障，其修复时间就是隔离时间。</translation>
+    </message>
+    <message>
+      <source>line off</source>
+      <translation>全线停止</translation>
+    </message>
+    <message>
+      <source>Click to stop all units at once</source>
+      <translation>单击可使所有单元同时停止</translation>
+    </message>
+    <message>
+      <source>failed</source>
+      <translation>故障</translation>
+    </message>
+    <message>
+      <source>Click to go to {name}</source>
+      <translation>单击转到 {name}</translation>
+    </message>
+    <message>
+      <source>{name}, {number} of {count}: click to make it fail</source>
+      <translation>{name}，第 {number} 个，共 {count} 个：单击使其故障</translation>
+    </message>
+    <message>
+      <source>{count} blocks</source>
+      <translation>{count} 个块</translation>
+    </message>
+    <message>
+      <source>{count} more</source>
+      <translation>另有 {count} 个</translation>
+    </message>
+    <message>
+      <source>{first} to {last}</source>
+      <translation>{first} 至 {last}</translation>
+    </message>
+    <message>
+      <source>no flow</source>
+      <translation>无流量</translation>
+    </message>
+    <message>
+      <source>flow {flow}</source>
+      <translation>流量 {flow}</translation>
+    </message>
+    <message>
+      <source>stopped</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>{name} loses {flow} on average</source>
+      <translation>{name} 平均损失 {flow}</translation>
+    </message>
+    <message>
+      <source>Units needed</source>
+      <translation>所需单元数</translation>
+    </message>
+    <message>
+      <source>Upstream flow</source>
+      <translation>上游流量</translation>
+    </message>
+    <message>
+      <source>The common cause takes {amount} off the mean flow</source>
+      <translation>共因使平均流量减少 {amount}</translation>
+    </message>
+    <message>
+      <source>Make new blocks instead</source>
+      <translation>改为新建块</translation>
+    </message>
+    <message>
+      <source>Standard deviation. 0 makes the time fixed.</source>
+      <translation>标准差。设为 0 则时间固定。</translation>
+    </message>
+    <message>
+      <source>You can then run it on its own and open it as one shape. Dissolving the hierarchy keeps the blocks and forgets the pattern.</source>
+      <translation>这样可以单独运行它，并作为一个图形打开。解散该层级会保留块，但不再记住模式。</translation>
+    </message>
+    <message>
+      <source>Time until units run again</source>
+      <translation>单元恢复运行前的时间</translation>
+    </message>
+    <message>
+      <source>How many</source>
+      <translation>数量</translation>
+    </message>
+    <message>
+      <source>Blocks of the pattern</source>
+      <translation>模式中的块</translation>
+    </message>
+    <message>
+      <source>Failure law</source>
+      <translation>故障分布</translation>
+    </message>
+    <message>
+      <source>Enter failure as</source>
+      <translation>故障输入方式</translation>
+    </message>
+    <message>
+      <source>Enter repair as</source>
+      <translation>修复输入方式</translation>
+    </message>
+    <message>
+      <source>Repair time</source>
+      <translation>修复时间</translation>
+    </message>
+    <message>
+      <source>Repair time, standard deviation</source>
+      <translation>修复时间，标准差</translation>
+    </message>
+    <message>
+      <source>Standard deviation, a time. 0 makes the repair time fixed.</source>
+      <translation>标准差，为时间值。设为 0 则修复时间固定。</translation>
+    </message>
+    <message>
+      <source>Planned maintenance</source>
+      <translation>计划维修</translation>
+    </message>
+    <message>
+      <source>Flow amounts</source>
+      <translation>流量值</translation>
+    </message>
+    <message>
+      <source>% of the upstream flow</source>
+      <translation>上游流量的百分比</translation>
+    </message>
+    <message>
+      <source>Flow entered as</source>
+      <translation>流量输入方式</translation>
+    </message>
+    <message>
+      <source>Previous block</source>
+      <translation>上一个块</translation>
+    </message>
+    <message>
+      <source>Next block</source>
+      <translation>下一个块</translation>
+    </message>
+    <message>
+      <source>Go to block number</source>
+      <translation>转到指定编号的块</translation>
+    </message>
+    <message>
+      <source>More Runs</source>
+      <translation>更多运行</translation>
+    </message>
+    <message>
+      <source>Run it again for longer, for a narrower interval</source>
+      <translation>延长运行以缩小区间</translation>
+    </message>
+    <message>
+      <source>Choose Another Pattern</source>
+      <translation>选择其他模式</translation>
+    </message>
+    <message>
+      <source>All units stop</source>
+      <translation>所有单元停止</translation>
+    </message>
+    <message>
+      <source>Isolated: the loads beyond it wait</source>
+      <translation>已隔离：其后的负荷等待</translation>
+    </message>
+    <message>
+      <source>The second feed is on</source>
+      <translation>第二路供给已接通</translation>
+    </message>
+    <message>
+      <source>Repaired</source>
+      <translation>已修复</translation>
+    </message>
+    <message>
+      <source>Back in service</source>
+      <translation>恢复运行</translation>
+    </message>
+    <message>
+      <source>The isolation time takes {amount} off the mean flow</source>
+      <translation>隔离时间使平均流量减少 {amount}</translation>
+    </message>
+    <message>
+      <source>Edit Pattern</source>
+      <translation>编辑模式</translation>
+    </message>
+    <message>
+      <source>Patterns</source>
+      <translation>模式</translation>
+    </message>
+    <message>
+      <source>What happens in your system?</source>
+      <translation>您的系统中会发生什么？</translation>
+    </message>
+    <message>
+      <source>Fault isolation</source>
+      <translation>故障隔离</translation>
+    </message>
+    <message>
+      <source>A fault stops a whole line until switches isolate it. Then only the loads beyond it wait for the repair.</source>
+      <translation>一处故障会使整条线路停止，直到开关将其隔离。之后只有其后的负荷等待修复。</translation>
+    </message>
+    <message>
+      <source>Common cause</source>
+      <translation>共因</translation>
+    </message>
+    <message>
+      <source>Units back each other up, but one event or a shared weakness can stop all of them at once.</source>
+      <translation>各单元互为备用，但一个事件或共同的弱点可能使它们全部同时停止。</translation>
+    </message>
+    <message>
+      <source>Time to isolate a fault</source>
+      <translation>隔离故障所需时间</translation>
+    </message>
+    <message>
+      <source>Then, time to the second feed</source>
+      <translation>随后，到第二路供给的时间</translation>
+    </message>
+    <message>
+      <source>Counted from the isolation. 0 if it is on at once.</source>
+      <translation>从隔离时开始计算。若立即接通则为 0。</translation>
+    </message>
+    <message>
+      <source>Put the pattern in its own hierarchy</source>
+      <translation>将模式放入自己的层级</translation>
+    </message>
+    <message>
+      <source>A field takes a number, a saved rate (@name) or a formula.</source>
+      <translation>字段可输入数字、已保存的速率（@name）或公式。</translation>
+    </message>
+    <message>
+      <source>What can stop all units at once?</source>
+      <translation>什么会使所有单元同时停止？</translation>
+    </message>
+    <message>
+      <source>These are the blocks you selected. You can add more after the pattern is placed.</source>
+      <translation>这些是您选中的块。放置模式后可以再添加。</translation>
+    </message>
+    <message>
+      <source>Fails every</source>
+      <translation>故障间隔</translation>
+    </message>
+    <message>
+      <source>Select several rows to change them together.</source>
+      <translation>选择多行可一起修改。</translation>
+    </message>
+    <message>
+      <source>Green: has flow. Brown: no flow, but not broken. Red: failed.</source>
+      <translation>绿色：有流量。棕色：无流量但未损坏。红色：故障。</translation>
+    </message>
+    <message>
+      <source>Quick simulation</source>
+      <translation>快速仿真</translation>
+    </message>
+    <message>
+      <source>Simulate for the first</source>
+      <translation>仿真最初的</translation>
+    </message>
+    <message>
+      <source>Length of each quick run</source>
+      <translation>每次快速运行的长度</translation>
+    </message>
+    <message>
+      <source>What changes in the model</source>
+      <translation>模型中的更改</translation>
+    </message>
+    <message>
+      <source>Assumes switches that always work and a crew for every fault.</source>
+      <translation>假设开关始终有效，且每处故障都有维修队。</translation>
+    </message>
+    <message>
+      <source>The units themselves do not fail when the cause does: they stop, and run again when it ends.</source>
+      <translation>共因发生时单元本身并不故障：它们停止，并在共因结束后恢复运行。</translation>
+    </message>
+    <message>
+      <source>Place in Model</source>
+      <translation>放入模型</translation>
+    </message>
+    <message>
+      <source>Failure rate</source>
+      <translation>故障率</translation>
+    </message>
+    <message>
+      <source>Mean time to failure</source>
+      <translation>平均故障前时间</translation>
+    </message>
+    <message>
+      <source>The whole line is off</source>
+      <translation>全线停止</translation>
+    </message>
+    <message>
+      <source>It fails alone</source>
+      <translation>它单独故障</translation>
+    </message>
+    <message>
+      <source>By hand, in the long run: {lost} of {full} lost.</source>
+      <translation>手工计算的长期值：在 {full} 中损失 {lost}。</translation>
+    </message>
+    <message>
+      <source>The two agree.</source>
+      <translation>两者一致。</translation>
+    </message>
+    <message>
+      <source>The simulation differs: it starts with new blocks and covers only the time you gave.</source>
+      <translation>仿真结果不同：仿真从全新的块开始，并且只覆盖所给的时间。</translation>
+    </message>
+    <message>
+      <source>No blocks are selected, so the pattern makes new ones. To use blocks you already have, close this window and select them first.</source>
+      <translation>未选择任何块，因此模式会新建块。要使用已有的块，请关闭此窗口并先选中它们。</translation>
+    </message>
+    <message>
+      <source>A fault stops the whole line until it is isolated. Then only the loads beyond it wait.</source>
+      <translation>一处故障会使整条线路停止，直到被隔离。之后只有其后的负荷等待。</translation>
+    </message>
+    <message>
+      <source>The units back each other up, but one cause can stop them all.</source>
+      <translation>各单元互为备用，但一个原因可能使它们全部停止。</translation>
+    </message>
+    <message>
+      <source>The far end can be fed another way</source>
+      <translation>远端可由另一路供给</translation>
+    </message>
+    <message>
+      <source>An outside event, such as a flood or a lost shared supply</source>
+      <translation>外部事件，例如洪水或共用供给中断</translation>
+    </message>
+    <message>
+      <source>The same weakness in every unit (beta factor)</source>
+      <translation>每个单元都有相同的弱点（β 因子）</translation>
+    </message>
+    <message>
+      <source>Mean time between events</source>
+      <translation>事件之间的平均时间</translation>
+    </message>
+    <message>
+      <source>Beta factor</source>
+      <translation>β 因子</translation>
+    </message>
+    <message>
+      <source>The share of a unit's failures that stop all units together. The common cause gets β × the geometric mean of the unit rates, and each exponential unit keeps the rest of its own.</source>
+      <translation>单元故障中使所有单元同时停止的比例。共因的速率为 β × 各单元速率的几何平均值，每个指数分布单元保留其余的速率。</translation>
+    </message>
+    <message>
+      <source>Sections</source>
+      <translation>区段</translation>
+    </message>
+    <message>
+      <source>Every</source>
+      <translation>每隔</translation>
+    </message>
+    <message>
+      <source>For</source>
+      <translation>持续</translation>
+    </message>
+    <message>
+      <source>Mean time ({units})</source>
+      <translation>平均时间（{units}）</translation>
+    </message>
+    <message>
+      <source>Rate (per {units})</source>
+      <translation>速率（每 {units}）</translation>
+    </message>
+    <message>
+      <source>Click a section to see what its failure does</source>
+      <translation>单击一个区段，查看其故障的影响</translation>
+    </message>
+    <message>
+      <source>Click a unit, or the common cause, to make it fail</source>
+      <translation>单击一个单元或共因，使其故障</translation>
+    </message>
+    <message>
+      <source>of {count}</source>
+      <translation>共 {count}</translation>
+    </message>
+    <message>
+      <source>Flow, % of upstream</source>
+      <translation>流量，上游的百分比</translation>
+    </message>
+    <message>
+      <source>This block's maintenance is set up in the Inspector and is kept.</source>
+      <translation>此块的维修在检查器中设置，并会保留。</translation>
+    </message>
+    <message>
+      <source>Repair rate</source>
+      <translation>修复率</translation>
+    </message>
+    <message>
+      <source>Mean time to repair</source>
+      <translation>平均修复时间</translation>
+    </message>
+    <message>
+      <source>Flow {flow} of {full}</source>
+      <translation>流量 {flow}，共 {full}</translation>
+    </message>
+    <message>
+      <source>Simulating…</source>
+      <translation>正在仿真…</translation>
+    </message>
+    <message>
+      <source>The second feed adds {amount} to the mean flow, isolation time included</source>
+      <translation>第二路供给使平均流量增加 {amount}，已计入隔离时间</translation>
+    </message>
+    <message>
+      <source>Isolation takes {amount} off the mean flow, even with the second feed</source>
+      <translation>即使有第二路供给，隔离仍使平均流量减少 {amount}</translation>
+    </message>
+    <message>
+      <source>No figure by hand: {why}. The simulation covers it.</source>
+      <translation>没有手工计算值：{why}。仿真已将其计入。</translation>
+    </message>
+    <message>
+      <source>Changed by hand since the pattern set them: {cells}. Apply puts the pattern's own values back.</source>
+      <translation>模式设置之后被手动修改：{cells}。“应用”会恢复模式自己的值。</translation>
+    </message>
+    <message>
+      <source>{what}, standard deviation</source>
+      <translation>{what}，标准差</translation>
+    </message>
+    <message>
+      <source>{law} (kept as it is)</source>
+      <translation>{law}（保持不变）</translation>
+    </message>
+    <message>
+      <source>Repair: {law} (kept as it is)</source>
+      <translation>修复：{law}（保持不变）</translation>
+    </message>
+    <message>
+      <source>{name} fails</source>
+      <translation>{name} 故障</translation>
+    </message>
+    <message>
+      <source>After {time} {units}</source>
+      <translation>{time} {units} 之后</translation>
+    </message>
+    <message>
+      <source>No failures in these runs</source>
+      <translation>这些运行中没有故障</translation>
+    </message>
+    <message>
+      <source>Simulate for longer, or use more runs.</source>
+      <translation>请延长仿真时间或增加运行次数。</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks will be used.</source>
+      <translation>将使用 {count} 个所选的块。</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks (showing {name})</source>
+      <translation>已选 {count} 个块（显示 {name}）</translation>
+    </message>
+    <message>
+      <source>Mean flow {flow} of {full} ({percent} %), ± {ci}</source>
+      <translation>平均流量 {flow}，共 {full}（{percent} %），± {ci}</translation>
+    </message>
+    <message>
+      <source>Without it: {flow}, ± {ci}</source>
+      <translation>没有该模式时：{flow}，± {ci}</translation>
+    </message>
+    <message>
+      <source>{runs} runs of the pattern alone, all blocks new at the start, seed {seed}. ± is the 95 % interval.</source>
+      <translation>仅对该模式运行 {runs} 次，开始时所有块均为全新，种子 {seed}。± 为 95 % 区间。</translation>
+    </message>
+    <message>
+      <source>Pattern placed. Undo takes all of it out. To change it, select it and choose Patterns…</source>
+      <translation>模式已放置。撤销可将其全部移除。要修改它，请选中后选择“模式…”。</translation>
+    </message>
+    <message>
+      <source>Pattern placed. Connect it into the diagram.</source>
+      <translation>模式已放置。请将其连接到图中。</translation>
+    </message>
+    <message>
+      <source>Place pattern</source>
+      <translation>放置模式</translation>
+    </message>
+    <message>
+      <source>Edit pattern</source>
+      <translation>编辑模式</translation>
     </message>
     <message>
       <source>Phases:</source>
@@ -15603,10 +16123,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>后勤保障延迟</translation>
     </message>
     <message>
-      <source>Planned maintenance</source>
-      <translation>计划维修</translation>
-    </message>
-    <message>
       <source>Waiting to start maintenance</source>
       <translation>等待开始维修</translation>
     </message>
@@ -19849,6 +20365,10 @@ k</translation>
       <translation>要以 95% 置信度达到可用性目标，每种修复班组或工具各需要多少个，通过配对运行确定。在副本上运行；“应用”会写入数量。</translation>
     </message>
     <message>
+      <source>Build a common arrangement from ordinary blocks: fault isolation, or a common cause that stops units that back each other up. Uses the selected blocks, or makes new ones. With a placed pattern selected, changes its answers.</source>
+      <translation>用普通的块搭建常见结构：故障隔离，或使互为备用的单元同时停止的共因。使用所选的块，或新建块。如果选中了已放置的模式，则修改它的设置。</translation>
+    </message>
+    <message>
       <source>Save the selected hierarchy as a standalone model (its input always available) and open it to run on its own. Shows what crosses the hierarchy's boundary and how each crossing is treated.</source>
       <translation>将选中的层级保存为独立模型（其输入始终可用），并打开它以单独运行。显示跨越层级边界的内容以及每种跨越的处理方式。</translation>
     </message>
@@ -20905,10 +21425,6 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
     <message>
       <source>Mean ± σ</source>
       <translation>均值 ± σ</translation>
-    </message>
-    <message>
-      <source>Failure rate</source>
-      <translation>故障率</translation>
     </message>
     <message>
       <source>cut in this phase</source>
@@ -25059,8 +25575,164 @@ The command line's `raptor set` takes the same text.</source>
       <translation>其锚点未指定目标，因此不跟随任何对象；请移除锚点或设置目标</translation>
     </message>
     <message>
-      <source>In</source>
-      <translation>入口</translation>
+      <source>Beta factor is not available: a unit with planned maintenance has a life that is not exponential. Its failure rate in service is not 1/mean life. Enter the mean time between common cause events.</source>
+      <translation>β 因子不可用：有计划维修的单元其寿命不是指数分布，其使用中的故障率不等于 1/平均寿命。请输入共因事件之间的平均时间。</translation>
+    </message>
+    <message>
+      <source>Beta factor is not available: the unit failure rates are too different. Enter the mean time between common cause events.</source>
+      <translation>β 因子不可用：各单元的故障率相差太大。请输入共因事件之间的平均时间。</translation>
+    </message>
+    <message>
+      <source>Beta factor is not available: every unit needs a life that varies and has a mean. Enter the mean time between common cause events.</source>
+      <translation>β 因子不可用：每个单元的寿命都必须是变化的并且有均值。请输入共因事件之间的平均时间。</translation>
+    </message>
+    <message>
+      <source>Approximate. The units have different failure rates. The common cause uses β × the geometric mean rate. Each unit keeps its total failure rate. If the units are of different makes, use a lower β.</source>
+      <translation>近似值。各单元的故障率不同。共因使用 β × 速率的几何平均值。每个单元的总故障率保持不变。如果单元来自不同厂家，请使用较小的 β。</translation>
+    </message>
+    <message>
+      <source>Approximate. Some lives are not exponential. The common cause has a constant rate, β × the geometric mean of 1/mean life. Unit lives are not changed, so failures are slightly over-counted. For wear-out lives, a run shorter than the mean life can show far too many common cause failures. If you know the time between events, enter it instead.</source>
+      <translation>近似值。有些寿命不是指数分布。共因的速率恒定，为 β × 1/平均寿命的几何平均值。单元寿命不变，因此故障数会略微偏多。对于磨损型寿命，比平均寿命短的运行可能显示过多的共因故障。如果您知道事件之间的时间，请改为输入该值。</translation>
+    </message>
+    <message>
+      <source>β is outside the usual range of 0.5% to 10%. Check its source.</source>
+      <translation>β 超出 0.5% 至 10% 的常见范围。请核对其来源。</translation>
+    </message>
+    <message>
+      <source>The upstream flow</source>
+      <translation>上游流量</translation>
+    </message>
+    <message>
+      <source>The time to simulate</source>
+      <translation>仿真时间</translation>
+    </message>
+    <message>
+      <source>The time to isolate</source>
+      <translation>隔离时间</translation>
+    </message>
+    <message>
+      <source>The ± of the time to isolate</source>
+      <translation>隔离时间的 ±</translation>
+    </message>
+    <message>
+      <source>The time until units run again</source>
+      <translation>单元恢复运行前的时间</translation>
+    </message>
+    <message>
+      <source>The ± of the time until units run again</source>
+      <translation>单元恢复运行前时间的 ±</translation>
+    </message>
+    <message>
+      <source>The upstream flow must be a whole number</source>
+      <translation>上游流量必须是整数</translation>
+    </message>
+    <message>
+      <source>At least one block must carry some flow</source>
+      <translation>至少一个块必须有流量</translation>
+    </message>
+    <message>
+      <source>The time to the second feed</source>
+      <translation>到第二路供给的时间</translation>
+    </message>
+    <message>
+      <source>The ± of the time to the second feed</source>
+      <translation>到第二路供给时间的 ±</translation>
+    </message>
+    <message>
+      <source>A common cause needs at least two units</source>
+      <translation>共因至少需要两个单元</translation>
+    </message>
+    <message>
+      <source>The mean time between events</source>
+      <translation>事件之间的平均时间</translation>
+    </message>
+    <message>
+      <source>there are too many different flows</source>
+      <translation>不同的流量太多</translation>
+    </message>
+    <message>
+      <source>The beta factor must be between 0 and 100 %</source>
+      <translation>β 因子必须在 0 到 100 % 之间</translation>
+    </message>
+    <message>
+      <source>changes with the phase</source>
+      <translation>随阶段变化</translation>
+    </message>
+    <message>
+      <source>repair crews or other resources</source>
+      <translation>维修队或其他资源</translation>
+    </message>
+    <message>
+      <source>Some of this pattern's blocks were deleted, so it can no longer be edited as a pattern. Its blocks still work as they are</source>
+      <translation>此模式的部分块已被删除，因此不能再作为模式编辑。其余的块仍照常工作</translation>
+    </message>
+    <message>
+      <source>Adds one ordinary block, Common_Cause, in series after the units.</source>
+      <translation>在各单元之后串联添加一个普通块 Common_Cause。</translation>
+    </message>
+    <message>
+      <source>Only blocks that the pattern made can be taken out of it. Delete the others on the canvas</source>
+      <translation>只能移除由模式创建的块。其他的请在画布上删除</translation>
+    </message>
+    <message>
+      <source>New blocks go at the end</source>
+      <translation>新块放在末尾</translation>
+    </message>
+    <message>
+      <source>Each unit keeps the rest of its own failure rate, so its mean life in the model is longer than the one you entered.</source>
+      <translation>每个单元保留其余的故障率，因此它在模型中的平均寿命比您输入的更长。</translation>
+    </message>
+    <message>
+      <source>The quick simulation was stopped before a run ended</source>
+      <translation>快速仿真在任何一次运行结束前被停止</translation>
+    </message>
+    <message>
+      <source>Select at least two blocks</source>
+      <translation>请至少选择两个块</translation>
+    </message>
+    <message>
+      <source>The blocks must be on one level of the diagram</source>
+      <translation>这些块必须位于图的同一层</translation>
+    </message>
+    <message>
+      <source>Fault isolation needs blocks in one line: each must feed the next</source>
+      <translation>故障隔离需要排成一条线的块：每个块必须供给下一个</translation>
+    </message>
+    <message>
+      <source>The loads of these blocks do not meet at one node or at the end of the level</source>
+      <translation>这些块的负荷没有汇集到一个节点或该层的终点</translation>
+    </message>
+    <message>
+      <source>Fault isolation needs a load between the sections. Put a node after each block, with a link from it to the place where the flows meet</source>
+      <translation>故障隔离需要在区段之间有负荷。请在每个块之后放置一个节点，并将其连接到流量汇集处</translation>
+    </message>
+    <message>
+      <source>A common cause needs units side by side: all of them must feed the same node</source>
+      <translation>共因需要并列的单元：它们必须都供给同一个节点</translation>
+    </message>
+    <message>
+      <source>The units must feed a node</source>
+      <translation>各单元必须供给一个节点</translation>
+    </message>
+    <message>
+      <source>The links between these blocks go round in a loop</source>
+      <translation>这些块之间的连接形成了回路</translation>
+    </message>
+    <message>
+      <source>Outlet</source>
+      <translation>出口</translation>
+    </message>
+    <message>
+      <source>The last section needs a node after it before the line can be made longer</source>
+      <translation>最后一个区段之后需要有节点，才能延长线路</translation>
+    </message>
+    <message>
+      <source>The units must start from one place before one can be added</source>
+      <translation>各单元必须从同一处开始，才能再添加</translation>
+    </message>
+    <message>
+      <source>Only the last blocks can be taken out</source>
+      <translation>只能移除末尾的块</translation>
     </message>
     <message>
       <source>RAPTOR Studio %1</source>
@@ -29673,6 +30345,158 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>dependency target %1 %2 does not exist</source>
       <translation>依赖目标 %1 %2 不存在</translation>
+    </message>
+    <message>
+      <source>%1 must be a number above 0</source>
+      <translation>%1必须是大于 0 的数</translation>
+    </message>
+    <message>
+      <source>%1 must be 0 or more</source>
+      <translation>%1必须大于或等于 0</translation>
+    </message>
+    <message>
+      <source>%1: the flow</source>
+      <translation>%1：流量</translation>
+    </message>
+    <message>
+      <source>%1 has planned maintenance</source>
+      <translation>%1 有计划维修</translation>
+    </message>
+    <message>
+      <source>The units needed must be a whole number from 1 to %1</source>
+      <translation>所需单元数必须是 1 到 %1 的整数</translation>
+    </message>
+    <message>
+      <source>One event stops all %1 units. This is usually pessimistic if one working unit is enough. It can be optimistic if most units must work and β came from data for pairs.</source>
+      <translation>一个事件会使全部 %1 个单元停止。如果一个单元工作就足够，这通常偏悲观。如果大多数单元必须工作，且 β 来自成对单元的数据，则可能偏乐观。</translation>
+    </message>
+    <message>
+      <source>%1: a flow must be a whole number, and %2 is not. Use a smaller flow unit, or change the values</source>
+      <translation>%1：流量必须是整数，而 %2 不是。请使用更小的流量单位，或修改数值</translation>
+    </message>
+    <message>
+      <source>%1: enter a failure law with a mean above 0</source>
+      <translation>%1：请输入均值大于 0 的故障分布</translation>
+    </message>
+    <message>
+      <source>%1: the repair time</source>
+      <translation>%1：修复时间</translation>
+    </message>
+    <message>
+      <source>%1: the maintenance interval</source>
+      <translation>%1：维修间隔</translation>
+    </message>
+    <message>
+      <source>%1: the maintenance time</source>
+      <translation>%1：维修时间</translation>
+    </message>
+    <message>
+      <source>Beta factor is not available: %1 %2, so the common cause and the unit would not see the same exposure. Enter the mean time between common cause events.</source>
+      <translation>β 因子不可用：%1 %2，因此共因与该单元的暴露时间不同。请输入共因事件之间的平均时间。</translation>
+    </message>
+    <message>
+      <source>%1 has a chance of failure instead of a life</source>
+      <translation>%1 只有故障概率而没有寿命</translation>
+    </message>
+    <message>
+      <source>%1: isolation must take less time than the repair</source>
+      <translation>%1：隔离所需时间必须短于修复时间</translation>
+    </message>
+    <message>
+      <source>%1 is not a pattern</source>
+      <translation>%1 不是模式</translation>
+    </message>
+    <message>
+      <source>New values for %1.</source>
+      <translation>%1 有新的数值。</translation>
+    </message>
+    <message>
+      <source>%1 adds up the flows that reach it.</source>
+      <translation>%1 将流入的流量相加。</translation>
+    </message>
+    <message>
+      <source>Turns capacity analysis on, with %1 as the flow generated.</source>
+      <translation>启用容量分析，生成流量为 %1。</translation>
+    </message>
+    <message>
+      <source>Adds %1 new blocks with their links.</source>
+      <translation>添加 %1 个新块及其连接。</translation>
+    </message>
+    <message>
+      <source>Adds the hierarchy %1: one ordinary block for each section (%2). Each stops the whole line while its section is isolated.</source>
+      <translation>添加层级 %1：每个区段一个普通块（%2 个）。在其区段被隔离期间，每个块都会使整条线路停止。</translation>
+    </message>
+    <message>
+      <source>All of it is in the hierarchy %1.</source>
+      <translation>全部位于层级 %1 中。</translation>
+    </message>
+    <message>
+      <source>Takes out %1 block(s) at the end.</source>
+      <translation>移除末尾的 %1 个块。</translation>
+    </message>
+    <message>
+      <source>Adds %1 block(s) at the end: %2.</source>
+      <translation>在末尾添加 %1 个块：%2。</translation>
+    </message>
+    <message>
+      <source>RAPTOR's input rules refuse this: %1</source>
+      <translation>RAPTOR 的输入规则不允许：%1</translation>
+    </message>
+    <message>
+      <source>These blocks are already in a pattern. Use Edit Pattern instead (%1)</source>
+      <translation>这些块已经在一个模式中。请改用“编辑模式”（%1）</translation>
+    </message>
+    <message>
+      <source>%1: %2 is %3, the pattern set %4</source>
+      <translation>%1：%2 为 %3，模式设置为 %4</translation>
+    </message>
+    <message>
+      <source>%1 now needs %2 of %3.</source>
+      <translation>%1 现在需要 %3 个中的 %2 个。</translation>
+    </message>
+    <message>
+      <source>The flow generated is now %1.</source>
+      <translation>生成流量现在为 %1。</translation>
+    </message>
+    <message>
+      <source>Replaces the starting block %1.</source>
+      <translation>替换起始块 %1。</translation>
+    </message>
+    <message>
+      <source>The pattern cannot be run on its own: %1</source>
+      <translation>该模式无法单独运行：%1</translation>
+    </message>
+    <message>
+      <source>%1 %2 is not in the model</source>
+      <translation>%1 %2 不在模型中</translation>
+    </message>
+    <message>
+      <source>%1 must have one link in</source>
+      <translation>%1 必须只有一个输入连接</translation>
+    </message>
+    <message>
+      <source>%1 also feeds %2. Select all the %3 that meet there</source>
+      <translation>%1 也供给 %2。请选中在那里汇集的所有%3</translation>
+    </message>
+    <message>
+      <source>%1 must have one link out</source>
+      <translation>%1 必须只有一个输出连接</translation>
+    </message>
+    <message>
+      <source>The pattern cannot have a hierarchy of its own here: %1 You can place it without one</source>
+      <translation>该模式在此处不能有自己的层级：%1 可以不带层级放置</translation>
+    </message>
+    <message>
+      <source>The pattern cannot have a hierarchy of its own here: %1</source>
+      <translation>该模式在此处不能有自己的层级：%1</translation>
+    </message>
+    <message>
+      <source>Fault isolation needs blocks in one line: %1 does not feed %2</source>
+      <translation>故障隔离需要排成一条线的块：%1 没有供给 %2</translation>
+    </message>
+    <message>
+      <source>%1 must have one link in and one out</source>
+      <translation>%1 必须只有一个输入连接和一个输出连接</translation>
     </message>
   </context>
   <context>

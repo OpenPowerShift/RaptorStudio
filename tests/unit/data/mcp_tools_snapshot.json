@@ -494,6 +494,22 @@
    "model_id"
   ]
  },
+ "edit_pattern": {
+  "params": [
+   "model_id",
+   "overwrite",
+   "pattern",
+   "preview",
+   "runs",
+   "seed",
+   "settings"
+  ],
+  "required": [
+   "model_id",
+   "pattern",
+   "settings"
+  ]
+ },
  "estimate_runtime": {
   "params": [
    "collect_events",
@@ -773,6 +789,14 @@
   ],
   "required": []
  },
+ "list_patterns": {
+  "params": [
+   "model_id"
+  ],
+  "required": [
+   "model_id"
+  ]
+ },
  "list_tables": {
   "params": [
    "model_id",
@@ -934,6 +958,22 @@
  "ping": {
   "params": [],
   "required": []
+ },
+ "place_pattern": {
+  "params": [
+   "blocks",
+   "kind",
+   "level",
+   "model_id",
+   "preview",
+   "runs",
+   "seed",
+   "settings"
+  ],
+  "required": [
+   "kind",
+   "model_id"
+  ]
  },
  "preview_table_import": {
   "params": [

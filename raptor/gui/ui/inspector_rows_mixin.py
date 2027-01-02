@@ -57,6 +57,7 @@ class InspectorRowsMixin(_Base):
         element_comment_changed: PySide6.QtCore.SignalInstance
         element_tags_changed: PySide6.QtCore.SignalInstance
         manage_pool_requested: PySide6.QtCore.SignalInstance
+        pattern_requested: PySide6.QtCore.SignalInstance
         phasing_changed: PySide6.QtCore.SignalInstance
         rates_changed: PySide6.QtCore.SignalInstance
         validation_failed: PySide6.QtCore.SignalInstance
@@ -964,6 +965,13 @@ class InspectorRowsMixin(_Base):
         self._tag_chips = chips
         self._tag_chips_ref = ref
         form.addRow("Tags:", chips)
+        from raptor.core import patterns
+        if kind in ("block", "hier") and patterns.of_element(rbd, kind, oid):
+            button = QPushButton("Edit Pattern…")
+            button.setToolTip("Change the answers this pattern was built from")
+            button.clicked.connect(
+                lambda _=False: self.pattern_requested.emit(kind, oid))
+            form.addRow("Pattern:", button)
 
     def refresh_tag_chips(self, rbd) -> bool:
         """Show the model's current tags on the live chips, in place.

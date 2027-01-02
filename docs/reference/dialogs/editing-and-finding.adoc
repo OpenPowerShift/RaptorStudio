@@ -244,6 +244,59 @@ NOTE: Warnings do not stop a run. Only the problem entries do, and the status-ba
 
 *See also:* <<panel-status-bar,Status bar>>, <<dialog-project-health>>.
 
+[[dialog-patterns]]
+== Patterns
+
+*Model ▸ Build ▸ Patterns…* opens this dialog. Its title is *Edit Pattern* when
+you open it for a pattern that the model already has. What each pattern places
+is in <<patterns-what>>.
+
+First choose *Fault isolation* or *Common cause*. The pattern uses the blocks
+that were selected when you opened the dialog. If they do not fit, the dialog
+says why and offers *Make new blocks instead*.
+
+A field takes a number, a saved rate (`@Name`) or a formula. Times are in the
+model's own time unit and flows in its own flow unit. In each pair of fields,
+the field after ± is the standard deviation; 0 makes the time fixed.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Time to isolate a fault* |field pair |Fault isolation. How long the whole line is off.
+|*The far end can be fed another way* |tick box |Fault isolation. The loads beyond the fault wait for a second feed and not for the repair.
+|*Then, time to the second feed* |field pair |The time from the isolation until the second feed is on. Enter 0 if it is on at once.
+|*Units needed* |field |Common cause. How many units must work.
+|*What can stop all units at once?* |choice |Common cause. *An outside event* takes *Mean time between events*. *The same weakness in every unit* takes a *Beta factor* (<<beta-factor>>).
+|*Time until units run again* |field pair |Common cause. How long all units are stopped.
+|*How many* |number |2 to 200 blocks. More or fewer are added or taken out at the end. Not available while you place a pattern on existing blocks.
+|Block table |table |One row for each block. Select one row, or several, to change them in the fields below the table. *Select All* selects every row.
+|*Failure law* |choice |Exponential, Weibull or Lognormal. Another law stays as it is. A new law starts with the same mean life.
+|*Enter failure as*, *Enter repair as* |choice |*Mean time* or *Rate*. A rate is 1 ÷ the mean time. They start with the setting in *Preferences*.
+|*Flow* |field |What the block's load takes, or what the unit delivers. The model stores whole numbers.
+|*Planned maintenance* |tick box |Shows *Every* and *For*: the interval and the mean time of the maintenance.
+|*Flow entered as* |choice |*Flow amounts* or *% of the upstream flow*.
+|*Upstream flow* |field |The flow that reaches the pattern.
+|*Put the pattern in its own hierarchy* |tick box |Ticked by default. Fixed once the pattern is placed.
+|Diagram |picture |Click a block to make it fail. A dashed box stands for the blocks that do not fit; click it to go there. With more than five sections, a strip of bars shows how much flow each section loses. The left and right arrow keys move from block to block.
+|◂, number, ▸ |buttons and number |Go to the block before, a block by its number, or the block after.
+|Time buttons |buttons |What the flow is when the block fails, after the isolation and after the repair. Click one to see the diagram at that time.
+|*Simulate for the first* |field |The length of each quick run. It starts with the run length of the model.
+|*More Runs* |button |Runs the quick simulation again for five times as long.
+|*What changes in the model* |read-only |Everything that *Place in Model* or *Apply* does.
+|*Choose Another Pattern* |button |Goes back to the choice of pattern.
+|*Place in Model*, *Apply* |button |Changes the model in one undo step. Not available until every answer can be used; the reason is above the figures.
+|*Cancel* |button |Closes the dialog and changes nothing.
+|===
+
+The quick simulation starts again each time you change an answer. It runs for a
+few seconds on the pattern alone (<<pattern-figures>>).
+
+If somebody changed a value that the pattern had set, the dialog names it when
+you edit the pattern. *Apply* puts the pattern's own value back.
+
+*See also:* <<cmd-model-patterns>>, <<patterns-rules>>, <<patterns-limits>>.
+
 [[dialog-extract-hierarchy]]
 == Extract Hierarchy
 

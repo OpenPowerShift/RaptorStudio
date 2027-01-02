@@ -354,6 +354,8 @@ def declassify(rbd: Any, options: RedactOptions | None = None  # noqa: C901, PLR
         if report.rates:
             out.rates = []
             out.formulas = {}
+    if opts.rates or opts.names:       # its answers can name a rate; the blocks stay
+        out.patterns = {}
 
     report.notes.append(
         "IDs, links, distributions, costs and simulation data are unchanged; "

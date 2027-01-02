@@ -1185,6 +1185,16 @@
    "text": "Paste Special\u2026",
    "tooltip": "Copy chosen parts of the copied element (failure, repair, spares, PM, costs, tags, comment...) onto the selected elements (Ctrl+Shift+V)\n\nUnavailable: open or create a model first."
   },
+  "_patterns_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Patterns\u2026",
+   "tooltip": "Build a common arrangement from ordinary blocks: fault isolation, or a common cause that stops units that back each other up. Uses the selected blocks, or makes new ones. With a placed pattern selected, changes its answers.\n\nUnavailable: open or create a model first."
+  },
   "_pause_action": {
    "checkable": false,
    "checked": false,
@@ -2154,6 +2164,7 @@
    "_own_streams_action": false,
    "_paste_action": false,
    "_paste_data_action": false,
+   "_patterns_action": false,
    "_pause_action": false,
    "_pdf_manual_action": true,
    "_phases_action": false,
@@ -2348,6 +2359,7 @@
    "_own_streams_action": true,
    "_paste_action": false,
    "_paste_data_action": false,
+   "_patterns_action": true,
    "_pause_action": false,
    "_pdf_manual_action": true,
    "_phases_action": true,
@@ -2542,6 +2554,7 @@
    "_own_streams_action": false,
    "_paste_action": false,
    "_paste_data_action": false,
+   "_patterns_action": false,
    "_pause_action": false,
    "_pdf_manual_action": true,
    "_phases_action": false,
@@ -2693,6 +2706,11 @@
        "kind": "action",
        "large": true,
        "text": "Add Hierarchy"
+      },
+      {
+       "kind": "action",
+       "large": true,
+       "text": "Patterns\u2026"
       },
       {
        "kind": "action",

@@ -240,7 +240,7 @@ TOP_LEVEL_KEYS = frozenset({
     "format", "version", "meta", "system", "experiment", "elements", "links",
     "defaults", "spare_pools", "resources", "triggers", "phases",
     "annotations", "images", "link_grips", "flow_directions", "view", "rates", "formulas",
-    "tags", "tag_info",
+    "tags", "tag_info", "patterns",
     "display_unit", "advisor", "debug", "out_of_service", "targets", "currency",
     "project_meta", "view_transform", "comments",
     # the saved results and the setting that keeps them (read by
@@ -844,6 +844,9 @@ def render_rbds(rbd: RbdFile, meta: dict | None = None) -> str:
     # Tags are navigation metadata. Sorted and cleaned here so a hand edit
     # that adds a stale id or duplicates a tag still writes a canonical
     # document (and so two saves of the same model match).
+    from raptor.core import patterns as _patterns
+    if patterns := _patterns.clean(getattr(rbd, "patterns", None)):
+        doc["patterns"] = patterns
     from raptor.core import tags as _tags
     tags = _tags.clean_tags(getattr(rbd, "tags", None))
     if tags:
@@ -1287,6 +1290,7 @@ def parse_rbds(text: str, default_name: str = "model.rbds") -> RbdFile:
             "not a RAPTOR Studio .rbds model: "
             + (f'its "format" is {fmt!r}, not "{FORMAT_ID}"' if fmt is not None
                else f'it has no "format": "{FORMAT_ID}" entry'))
+    from raptor.core import patterns as _patterns
     from raptor.core import tags as _tags
     from raptor.core.images import used_images
     version = doc.get("version", 1)
@@ -1376,6 +1380,7 @@ def parse_rbds(text: str, default_name: str = "model.rbds") -> RbdFile:
                        (doc.get("formulas") or {}).items()}),
                   tags=_tags.clean_tags(doc.get("tags")),
                   tag_info=_tags.clean_tag_info(doc.get("tag_info")),
+                  patterns=_patterns.clean(doc.get("patterns")),
                   display_unit=doc.get("display_unit") or None,
                   view_transform=doc.get("view_transform") or None,
                   project_meta=_read_project_meta(doc),
@@ -1391,6 +1396,7 @@ def parse_rbds(text: str, default_name: str = "model.rbds") -> RbdFile:
     _tags.prune(out, _tags.valid_refs_from_model(out))
     from raptor.core.fileio import out_of_service as _oos
     _oos.prune(out)
+    _patterns.prune(out)
     if out.rates or out.formulas:
         # Rate values from their expressions, linked fields from their
         # rates: the file stores neither number.

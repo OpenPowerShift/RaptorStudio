@@ -37,7 +37,7 @@ KEY_TIPS: dict[str, dict[str, str]] = {
         "model.import_rbd": "M",
         "sim.extract_hierarchy": "U", "model.hier_up": "J",
         "model.hier_home": "F", "model.quick_add": "Q",
-        "home.duplicate": "G",
+        "home.duplicate": "G", "model.patterns": "Z",
     },
     "Arrange": {
         "model.auto_layout": "L", "view.snap": "G", "arrange.order_front": "F",

@@ -255,6 +255,21 @@ Hierarchies can nest at most eight levels deep. Below that, the command is unava
 
 *See also:* <<nesting>>, <<cmd-model-collapse>>, <<cmd-model-hier-up>>.
 
+[[cmd-model-patterns]]
+=== Patterns…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Build*
+Available:: When a model is open and no run is in progress.
+Undo:: One undo step for everything that it places or changes.
+Terminal:: `raptor pattern MODEL fault-isolation`, `raptor pattern MODEL common-cause`
+
+Builds a common arrangement from ordinary blocks: a line where a fault stops everything until it is isolated, or units that one common cause can stop together. Select the blocks first to use them, or select nothing to make new ones. The <<dialog-patterns,Patterns>> dialog shows what each failure does before you place anything.
+
+With a block or hierarchy of a placed pattern selected, the command opens that pattern so that you can change it. *Edit Pattern…* in the canvas menu and in the *Inspector* does the same.
+
+*See also:* <<patterns-what>>, <<beta-factor>>, <<cmd-model-collapse>>.
+
 [[cmd-model-quick-add]]
 === Quick Add
 

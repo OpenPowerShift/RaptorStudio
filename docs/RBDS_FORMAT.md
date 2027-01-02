@@ -813,6 +813,37 @@ application is given the first palette colour no other tag shows (see
 most 400 characters. An entry with no elements carrying the tag (`"spares":
 {}` above) is a tag created on purpose and kept.
 
+## Patterns (.rbds only)
+
+`patterns` holds the answers that a pattern was built from, so that *Edit
+Pattern…* can show them again. The pattern itself is ordinary blocks, nodes,
+links and hierarchies: the engine never reads this key, and a `.rbd` export
+loses only the answers.
+
+```json
+"patterns": {
+  "hier:38": {
+    "kind": "fault_isolation",
+    "answers": {"isolate": "4", "isolate_sd": "1", "second_feed": false,
+                "upstream": "@Line_flow", "flow_as": "flow", "span": "87600"},
+    "members": [4, 8, 13, 18], "created": [4, 8, 13, 18],
+    "added": [20, 21, 22, 23], "isolation": 30,
+    "base": {}, "placed": {"block:20:RParam1": "4.000000"}
+  }
+}
+```
+
+The key is the pattern's anchor: the hierarchy that holds it, or what it added
+when it has no hierarchy of its own. `kind` is `fault_isolation` or
+`common_cause`. Every number in `answers` is the text that was typed, so a
+saved rate or a formula stays linked. `members` are the sections or units in
+order, `created` those that the pattern made, and `added` its isolation blocks
+or its common cause block. `base` keeps the laws of a unit that a beta factor or
+a second feed replaced. `placed` is what the pattern wrote, to find later edits.
+
+A record that cannot be read, or whose anchor is not in the model, is dropped
+on load. It is never an error.
+
 ## Part Library (`part_links`, `part_libraries`)
 
 The Part Library is saved in two optional top-level keys. Both are

@@ -210,6 +210,8 @@ complete -c raptor -n '__fish_seen_subcommand_from library' -l help
 complete -c raptor -n '__fish_use_subcommand' -a mcp
 complete -c raptor -n '__fish_use_subcommand' -a optimise
 complete -c raptor -n '__fish_seen_subcommand_from optimise' -l help
+complete -c raptor -n '__fish_use_subcommand' -a pattern
+complete -c raptor -n '__fish_seen_subcommand_from pattern' -l help
 complete -c raptor -n '__fish_use_subcommand' -a recommend
 complete -c raptor -n '__fish_seen_subcommand_from recommend' -l format
 complete -c raptor -n '__fish_seen_subcommand_from recommend' -l help

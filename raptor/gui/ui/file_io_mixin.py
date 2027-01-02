@@ -987,6 +987,13 @@ class FileIoMixin(_Base):
                 "and will be DROPPED. They are navigation metadata only; "
                 "the model and its results are unaffected. Save as .rbds "
                 "or .rbdz to keep them.")
+        if getattr(self._rbd, "patterns", None):
+            msgbox.warning(
+                self, "Pattern answers not supported in the .rbd format",
+                "The blocks of each pattern are saved, but the answers they "
+                "were built from will be DROPPED: Edit Pattern will not be "
+                "available when this .rbd file is reopened. The model and its "
+                "results are unaffected. Save as .rbds to keep them.")
         if getattr(self._rbd, "display_unit", None):
             msgbox.warning(
                 self, "Display unit not supported in the .rbd format",

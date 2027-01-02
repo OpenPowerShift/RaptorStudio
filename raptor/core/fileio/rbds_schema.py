@@ -387,6 +387,14 @@ def build_schema() -> dict[str, Any]:
                                      "value": {"type": "number"},
                                      "description": {"type": "string"}}}},
             "formulas": {"type": "object", "additionalProperties": {"type": "object"}},
+            "patterns": {
+                "type": "object",
+                "description": "What each placed pattern was built from, keyed "
+                               "by its hierarchy or block ('hier:38'). Only "
+                               "Edit Pattern reads it, and a record it cannot "
+                               "read is dropped, so its fields are not checked "
+                               "here. docs/RBDS_FORMAT.md describes them.",
+                "additionalProperties": {"type": "object"}},
             "tags": {
                 "type": "object",
                 "description": "Free-form labels for navigation, keyed by "

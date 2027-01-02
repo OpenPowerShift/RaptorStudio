@@ -250,6 +250,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     properties_requested = Signal()
     #: Right-click > Tags: edit the selection's tags.
     tags_requested = Signal()
+    #: Edit Pattern… on an element of a placed pattern (kind, id)
+    pattern_requested = Signal(str, int)
     #: the tag stripes were redrawn (colour by tag, a level change, a tag edit)
     tag_colours_changed = Signal()
     #: Emitted after ANY selection change, with no payload -- the one

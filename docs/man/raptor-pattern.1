@@ -1,0 +1,260 @@
+.TH "RAPTOR-PATTERN" 1 "2026-10" "RAPTOR Studio" "RAPTOR Studio Manual"
+.SH NAME
+raptor\-pattern \- place, edit and list patterns (fault isolation, common cause)
+.SH SYNOPSIS
+\fBraptor pattern\fR [\-h] MODEL ACTION ...
+.SH DESCRIPTION
+A pattern is an arrangement of ordinary blocks that is built in one step. fault\-isolation: a fault stops a whole line until it is isolated, then only the loads beyond it wait. common\-cause: units that back each other up can all be stopped at once. Times are in the model's own time unit and flows in its own flow unit. A value can be a number, a saved rate (@Name) or a formula. The model file changes only with \-\-in\-place.
+.SH COMMANDS
+.TP
+\fBfault\-isolation\fR
+place a fault isolation pattern
+.TP
+\fBcommon\-cause\fR
+place a common cause pattern
+.TP
+\fBedit\fR
+change the answers of a pattern in the model
+.TP
+\fBlist\fR
+list the patterns in the model
+.SH RAPTOR PATTERN FAULT\-ISOLATION
+\fBraptor pattern fault\-isolation\fR lation [\-h] [\-\-isolate T] [\-\-isolate\-sd T] [\-\-second\-feed] [\-\-no\-second\-feed] [\-\-extra T] [\-\-extra\-sd T] [\-\-count N] [\-\-name TEXT] [\-\-level HIER_ID] [\-\-no\-hierarchy] [\-\-upstream FLOW] [\-\-flows LIST] [\-\-flow\-as {flow,share}] [\-\-failure\-mean T] [\-\-failure\-rate R] [\-\-repair\-mean T] [\-\-repair\-rate R] [\-\-repair\-sd T] [\-\-simulate N] [\-\-span T] [\-\-seed N] [\-\-in\-place] [\-f {text,json}] [BLOCK ...]
+.SS Options
+.TP
+\fB\-\-in\-place\fR
+write the result back to MODEL
+.TP
+\fB\-f\fR, \fB\-\-format\fR \fI{text|json}\fR
+output format (default text)
+.SS Fault isolation
+.TP
+\fB\-\-isolate\fR \fIT\fR
+time to isolate a fault
+.TP
+\fB\-\-isolate\-sd\fR \fIT\fR
+its standard deviation
+.TP
+\fB\-\-second\-feed\fR
+the far end can be fed another way
+.TP
+\fB\-\-no\-second\-feed\fR
+it cannot
+.TP
+\fB\-\-extra\fR \fIT\fR
+time from the isolation until the second feed is on (0: at once)
+.TP
+\fB\-\-extra\-sd\fR \fIT\fR
+its standard deviation
+.SS Blocks and flow
+.TP
+\fB\-\-count\fR \fIN\fR
+how many blocks; more or fewer are added or taken out at the end
+.TP
+\fB\-\-name\fR \fITEXT\fR
+name for new blocks (default Section or Unit)
+.TP
+\fB\-\-level\fR \fIHIER_ID\fR
+the hierarchy to put new blocks in (default: top level)
+.TP
+\fB\-\-no\-hierarchy\fR
+do not put the pattern in a hierarchy of its own
+.TP
+\fB\-\-upstream\fR \fIFLOW\fR
+flow that reaches the pattern
+.TP
+\fB\-\-flows\fR \fILIST\fR
+comma list: each block's flow, or one for all
+.TP
+\fB\-\-flow\-as\fR \fI{flow|share}\fR
+\-\-flows are amounts, or per cent of \-\-upstream
+.TP
+\fB\-\-failure\-mean\fR \fIT\fR
+mean life of every block (exponential)
+.TP
+\fB\-\-failure\-rate\fR \fIR\fR
+or its failure rate
+.TP
+\fB\-\-repair\-mean\fR \fIT\fR
+mean repair time of every block
+.TP
+\fB\-\-repair\-rate\fR \fIR\fR
+or its repair rate
+.TP
+\fB\-\-repair\-sd\fR \fIT\fR
+standard deviation of the repair time
+.SS Quick simulation
+.TP
+\fB\-\-simulate\fR \fIN\fR
+run the pattern on its own N times, with and without its effect
+.TP
+\fB\-\-span\fR \fIT\fR
+length of each of those runs
+.TP
+\fB\-\-seed\fR \fIN\fR
+random seed, or 'new' (default 1)
+.SH RAPTOR PATTERN COMMON\-CAUSE
+\fBraptor pattern common\-cause\fR \-cause [\-h] [\-\-needed K] [\-\-between T] [\-\-beta PERCENT] [\-\-restore T] [\-\-restore\-sd T] [\-\-count N] [\-\-name TEXT] [\-\-level HIER_ID] [\-\-no\-hierarchy] [\-\-upstream FLOW] [\-\-flows LIST] [\-\-flow\-as {flow,share}] [\-\-failure\-mean T] [\-\-failure\-rate R] [\-\-repair\-mean T] [\-\-repair\-rate R] [\-\-repair\-sd T] [\-\-simulate N] [\-\-span T] [\-\-seed N] [\-\-in\-place] [\-f {text,json}] [BLOCK ...]
+.SS Options
+.TP
+\fB\-\-in\-place\fR
+write the result back to MODEL
+.TP
+\fB\-f\fR, \fB\-\-format\fR \fI{text|json}\fR
+output format (default text)
+.SS Common cause
+.TP
+\fB\-\-needed\fR \fIK\fR
+units needed
+.TP
+\fB\-\-between\fR \fIT\fR
+mean time between events that stop all units
+.TP
+\fB\-\-beta\fR \fIPERCENT\fR
+beta factor, instead of \-\-between: the share of a unit's failures that stop all units
+.TP
+\fB\-\-restore\fR \fIT\fR
+time until units run again
+.TP
+\fB\-\-restore\-sd\fR \fIT\fR
+its standard deviation
+.SS Blocks and flow
+.TP
+\fB\-\-count\fR \fIN\fR
+how many blocks; more or fewer are added or taken out at the end
+.TP
+\fB\-\-name\fR \fITEXT\fR
+name for new blocks (default Section or Unit)
+.TP
+\fB\-\-level\fR \fIHIER_ID\fR
+the hierarchy to put new blocks in (default: top level)
+.TP
+\fB\-\-no\-hierarchy\fR
+do not put the pattern in a hierarchy of its own
+.TP
+\fB\-\-upstream\fR \fIFLOW\fR
+flow that reaches the pattern
+.TP
+\fB\-\-flows\fR \fILIST\fR
+comma list: each block's flow, or one for all
+.TP
+\fB\-\-flow\-as\fR \fI{flow|share}\fR
+\-\-flows are amounts, or per cent of \-\-upstream
+.TP
+\fB\-\-failure\-mean\fR \fIT\fR
+mean life of every block (exponential)
+.TP
+\fB\-\-failure\-rate\fR \fIR\fR
+or its failure rate
+.TP
+\fB\-\-repair\-mean\fR \fIT\fR
+mean repair time of every block
+.TP
+\fB\-\-repair\-rate\fR \fIR\fR
+or its repair rate
+.TP
+\fB\-\-repair\-sd\fR \fIT\fR
+standard deviation of the repair time
+.SS Quick simulation
+.TP
+\fB\-\-simulate\fR \fIN\fR
+run the pattern on its own N times, with and without its effect
+.TP
+\fB\-\-span\fR \fIT\fR
+length of each of those runs
+.TP
+\fB\-\-seed\fR \fIN\fR
+random seed, or 'new' (default 1)
+.SH RAPTOR PATTERN EDIT
+\fBraptor pattern edit\fR L edit [\-h] [\-\-isolate T] [\-\-isolate\-sd T] [\-\-second\-feed] [\-\-no\-second\-feed] [\-\-extra T] [\-\-extra\-sd T] [\-\-needed K] [\-\-between T] [\-\-beta PERCENT] [\-\-restore T] [\-\-restore\-sd T] [\-\-count N] [\-\-upstream FLOW] [\-\-flows LIST] [\-\-flow\-as {flow,share}] [\-\-failure\-mean T] [\-\-failure\-rate R] [\-\-repair\-mean T] [\-\-repair\-rate R] [\-\-repair\-sd T] [\-\-simulate N] [\-\-span T] [\-\-seed N] [\-\-in\-place] [\-f {text,json}] [\-\-overwrite] PATTERN
+.SS Options
+.TP
+\fB\-\-in\-place\fR
+write the result back to MODEL
+.TP
+\fB\-f\fR, \fB\-\-format\fR \fI{text|json}\fR
+output format (default text)
+.TP
+\fB\-\-overwrite\fR
+replace values that were changed by hand since
+.SS Fault isolation
+.TP
+\fB\-\-isolate\fR \fIT\fR
+time to isolate a fault
+.TP
+\fB\-\-isolate\-sd\fR \fIT\fR
+its standard deviation
+.TP
+\fB\-\-second\-feed\fR
+the far end can be fed another way
+.TP
+\fB\-\-no\-second\-feed\fR
+it cannot
+.TP
+\fB\-\-extra\fR \fIT\fR
+time from the isolation until the second feed is on (0: at once)
+.TP
+\fB\-\-extra\-sd\fR \fIT\fR
+its standard deviation
+.SS Common cause
+.TP
+\fB\-\-needed\fR \fIK\fR
+units needed
+.TP
+\fB\-\-between\fR \fIT\fR
+mean time between events that stop all units
+.TP
+\fB\-\-beta\fR \fIPERCENT\fR
+beta factor, instead of \-\-between: the share of a unit's failures that stop all units
+.TP
+\fB\-\-restore\fR \fIT\fR
+time until units run again
+.TP
+\fB\-\-restore\-sd\fR \fIT\fR
+its standard deviation
+.SS Blocks and flow
+.TP
+\fB\-\-count\fR \fIN\fR
+how many blocks; more or fewer are added or taken out at the end
+.TP
+\fB\-\-upstream\fR \fIFLOW\fR
+flow that reaches the pattern
+.TP
+\fB\-\-flows\fR \fILIST\fR
+comma list: each block's flow, or one for all
+.TP
+\fB\-\-flow\-as\fR \fI{flow|share}\fR
+\-\-flows are amounts, or per cent of \-\-upstream
+.TP
+\fB\-\-failure\-mean\fR \fIT\fR
+mean life of every block (exponential)
+.TP
+\fB\-\-failure\-rate\fR \fIR\fR
+or its failure rate
+.TP
+\fB\-\-repair\-mean\fR \fIT\fR
+mean repair time of every block
+.TP
+\fB\-\-repair\-rate\fR \fIR\fR
+or its repair rate
+.TP
+\fB\-\-repair\-sd\fR \fIT\fR
+standard deviation of the repair time
+.SS Quick simulation
+.TP
+\fB\-\-simulate\fR \fIN\fR
+run the pattern on its own N times, with and without its effect
+.TP
+\fB\-\-span\fR \fIT\fR
+length of each of those runs
+.TP
+\fB\-\-seed\fR \fIN\fR
+random seed, or 'new' (default 1)
+.SH RAPTOR PATTERN LIST
+\fBraptor pattern list\fR L list [\-h] [\-f {text,json}]
+.SS Options
+.TP
+\fB\-f\fR, \fB\-\-format\fR \fI{text|json}\fR
+output format (default text)
+.SH SEE ALSO
+\fBraptor\fR(1)

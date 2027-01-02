@@ -24,7 +24,7 @@ The server is named `raptor-studio`. Its entry points are
 ## At a glance
 
 <!-- BEGIN GENERATED FACTS (tools/gen_mcp_reference.py) -->
-- **111 tools** in 9 task groups.  With `--no-render`, which hides the PNG diagram tool, the server exposes **110**.
+- **114 tools** in 9 task groups.  With `--no-render`, which hides the PNG diagram tool, the server exposes **113**.
 - **8 resources** (fixed URIs and templates) and **3 prompts**.
 - The tutorial book has **32 chapters**; the MCP chapter is book chapter 31 of 32 (source `new_docs/chapters/ch16-mcp.adoc`).
 <!-- END GENERATED FACTS -->
@@ -702,6 +702,25 @@ goes down, the block reacts instead of going on with its own draws.
 - The same importer is `raptor import-table MODEL WORKBOOK` (dry run) with
   `--in-place` to write, and **Data ▸ Import Table…** in the application,
   where the whole import is one undo step.
+
+<a id="patterns"></a>
+
+### Patterns
+
+- `place_pattern` builds *fault isolation* (a fault stops a whole line until it
+  is isolated) or a *common cause* (units that back each other up all stop at
+  once) from ordinary blocks: on `blocks` the model has, or on new ones.
+  `preview=true` returns what would change, and `runs` adds a quick simulation
+  of the pattern alone, with and without its effect.
+- `edit_pattern` changes some of its `settings` later. It stops when somebody
+  changed a value by hand since, and names it; `overwrite=true` replaces it.
+- `list_patterns` gives each pattern's reference, blocks and answers.
+- Flows and times are in the model's own units. A setting can be a saved rate
+  (`"@Name"`) or a formula. `notes` holds the limits of a beta factor: read it
+  before you quote a result.
+- From a shell: `raptor pattern MODEL
+  fault-isolation|common-cause|edit|list`. In the application: **Model ▸
+  Patterns…**.
 
 <a id="tags"></a>
 

@@ -566,6 +566,8 @@ def extract(rbd: RbdFile, hierarchy: str | int,  # noqa: PLR0915
     # that survived. The engine applies them after validation, so a linked
     # block's sentinel life (1e15) is never treated as user input.
     out.out_of_service = {}
+    from raptor.core import patterns as _patterns
+    _patterns.prune(out)
     for row in out.sections["BLOCK_DATA"].rows:
         oid = _int(row.get("ID"))
         state = oos_blocks.get(oid)

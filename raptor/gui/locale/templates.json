@@ -91,6 +91,7 @@
 "%1 %2 element(s) out of service": [
 201
 ],
+"%1 %2 is not in the model": [],
 "%1 %2 law from experience": [
 202
 ],
@@ -131,12 +132,16 @@
 "%1 added — double-click to add text, drag to move, corner handle to resize, right-click for colours/font": [
 201
 ],
+"%1 adds up the flows that reach it.": [],
 "%1 against this model": [],
 "%1 already exists. Replace it?": [],
 "%1 already has a part named “%2”. Replace it with “%3”?": [
 203
 ],
 "%1 already has an outgoing link to %2 — a block has exactly one output (delete it first)": [],
+"%1 also feeds %2. Select all the %3 that meet there": [
+203
+],
 "%1 analysis disabled for the NEXT run": [
 201
 ],
@@ -211,10 +216,12 @@
 201,
 -3
 ],
+"%1 has a chance of failure instead of a life": [],
 "%1 has a falling failure rate (Weibull shape %2, below 1): renewing it by preventive maintenance makes failures more likely.": [],
 "%1 has been closed.": [],
 "%1 has no change: type one such as block:Pump_A.stock=3, or remove it.": [],
 "%1 has no parts.": [],
+"%1 has planned maintenance": [],
 "%1 has unsaved changes. Save before closing?": [],
 "%1 has unsaved changes. Save before continuing?": [],
 "%1 has unsaved changes. The simulation will use the current in-memory model either way — this only affects what's on disk.": [],
@@ -263,6 +270,7 @@
 -3
 ],
 "%1 is not a number": [],
+"%1 is not a pattern": [],
 "%1 is not a valid part library; it was not overwritten.\n%2": [],
 "%1 is not available right now": [
 201
@@ -283,9 +291,18 @@
 "%1 matching element; %2 ticked.": [],
 "%1 matching elements; %2 ticked.": [],
 "%1 more block(s) have a mean life shorter than their mean repair time.": [],
+"%1 must be 0 or more": [
+201
+],
+"%1 must be a number above 0": [
+201
+],
 "%1 must be between %2": [
 201
 ],
+"%1 must have one link in": [],
+"%1 must have one link in and one out": [],
+"%1 must have one link out": [],
 "%1 needs %2 of %3 for %4 but only %5 exist: the work can never start.": [
 204
 ],
@@ -295,6 +312,7 @@
 201
 ],
 "%1 not found": [],
+"%1 now needs %2 of %3.": [],
 "%1 of %2 elements %3 %4 of system downtime: %5.": [
 203
 ],
@@ -459,6 +477,7 @@
 201
 ],
 "%1: %2 in run %3": [],
+"%1: %2 is %3, the pattern set %4": [],
 "%1: %2 is not available for a phase or trigger distribution.": [],
 "%1: %2 of %3 runs": [],
 "%1: %2 of %3, mostly %4": [
@@ -474,6 +493,7 @@
 "%1: %2 of this hierarchy's total": [],
 "%1: %2 — Ctrl+Z to undo": [],
 "%1: RAW %2, RRW %3": [],
+"%1: a flow must be a whole number, and %2 is not. Use a smaller flow unit, or change the values": [],
 "%1: a pooled block takes this cost from its pool": [],
 "%1: an emergency order takes %2, no faster than the routine delivery every %3.": [
 201,
@@ -484,7 +504,9 @@
 201
 ],
 "%1: connects into hierarchy In node '%2' — wire it to an Out node instead (the simulation cannot run In-node block/event connections)": [],
+"%1: enter a failure law with a mean above 0": [],
 "%1: enter a finite number between -%2 and %3.": [],
+"%1: isolation must take less time than the repair": [],
 "%1: its output path leads to '%2', which has no outgoing link — the flow cannot reach an End": [],
 "%1: no element has a share in this run (no system outage).": [
 201
@@ -498,6 +520,10 @@
 "%1: the %2 of system downtime it starts in an average run is %3. %4": [
 -2
 ],
+"%1: the flow": [],
+"%1: the maintenance interval": [],
+"%1: the maintenance time": [],
+"%1: the repair time": [],
 "%1: unknown predicate %2": [],
 "'%1' cannot be applied from here yet: %2": [
 201
@@ -567,11 +593,15 @@
 ],
 "Adds %1 batches for %2 block: about %3 simulated runs. Variant batches record no logs or plots.": [],
 "Adds %1 batches for %2 blocks: about %3 simulated runs. Variant batches record no logs or plots.": [],
+"Adds %1 block(s) at the end: %2.": [],
+"Adds %1 new blocks with their links.": [],
+"Adds the hierarchy %1: one ordinary block for each section (%2). Each stops the whole line while its section is isolated.": [],
 "Advisor (%1)": [],
 "Advisor findings on — %1 element(s) marked; %2 has %3 (worst: %4).": [],
 "Advisor findings on — %1 element(s) marked; %2 has %3 (worst: %4). %5 finding(s) about settings stay in the Advisor panel.": [],
 "All %1 must work: no redundancy, it behaves like %2 blocks in series.": [],
 "All %1 values are above the Green threshold (lowest %2) — press Spread to band this run": [],
+"All of it is in the hierarchy %1.": [],
 "All the downtime came from %1 of the %2 runs: rare long outages drive the average. %3": [],
 "An auto-saved recovery copy from a previous session exists.\n\nOpen it now?\n\n%1": [],
 "Analysis failed: %1": [],
@@ -633,6 +663,7 @@
 "Axis from: %1 %": [],
 "Background run started — %1. Partial results appear as runs complete; full results when the batch finishes.": [],
 "Below %1: %2 of %3 periods, %4 (95 % interval %5 to %6, taking the periods as independent)": [],
+"Beta factor is not available: %1 %2, so the common cause and the unit would not see the same exposure. Enter the mean time between common cause events.": [],
 "Bigger than the run-to-run spread (± %1 at 95 %): the change between the runs, not chance.": [],
 "Block  %1": [],
 "Block  %1  (id %2)": [],
@@ -851,6 +882,7 @@
 -1
 ],
 "Failures do not arrive evenly. Even when the average demand is covered, an unlucky cluster can empty the shelf. A stock of %1 keeps that chance at or below %2.": [],
+"Fault isolation needs blocks in one line: %1 does not feed %2": [],
 "File must be a single column of numbers:\n%1": [],
 "Filter %1": [],
 "Filter column %1": [],
@@ -997,6 +1029,7 @@
 201
 ],
 "New blocks will use %1 failure / %2 repair / %3 sparing": [],
+"New values for %1.": [],
 "No %1 to copy — save the model first": [
 201
 ],
@@ -1055,6 +1088,9 @@
 202
 ],
 "Now %1.": [],
+"One event stops all %1 units. This is usually pessimistic if one working unit is enough. It can be optimistic if most units must work and β came from data for pairs.": [
+-1
+],
 "Only %1 occurred in %2 runs: time between failures and time down rest on very few events.": [],
 "Only %1 of the %2 runs asked for finished (%3); every number here is from those %4.": [],
 "Only elements in %1": [
@@ -1113,6 +1149,7 @@
 201
 ],
 "RAPTOR Studio %1": [],
+"RAPTOR's input rules refuse this: %1": [],
 "Ranked by %1 importance, measured on <b>%2</b>. Baseline %3. %4 blocks, %5 batches of %6 runs.": [
 201
 ],
@@ -1151,6 +1188,7 @@
 "Replaced in %1 cells.": [],
 "Replaces in the %1 table, in the rows the filter shows.": [],
 "Replaces in the %1 table.": [],
+"Replaces the starting block %1.": [],
 "Required working paths this phase (%1..%2)": [],
 "Reset %1 Default to Factory": [
 201
@@ -1285,6 +1323,7 @@
 "Tag colours on — %1 on this level": [],
 "Tags: %1": [],
 "Takes effect while the run is going (up to %1).": [],
+"Takes out %1 block(s) at the end.": [],
 "Target %1, in % (0 = no target).\nSaved in the model; the simulation does not change.": [],
 "Target met: %1 %2 %3; the runs give %4 ± %5 (95 %). %6 sure it is met; %7.": [
 201
@@ -1316,6 +1355,7 @@
 "The currency (%1) cannot be stored in the .rbd format and will be DROPPED; money shows as $ when the file is reopened. The costs themselves are unaffected. Save as .rbds to keep it.": [],
 "The difference is within the run-to-run spread (± %1 at 95 %), so it could be chance alone. More trials narrow the spread.": [],
 "The example %1 is not installed.": [],
+"The flow generated is now %1.": [],
 "The full event log was kept for the first %1 runs; %2 later runs were not stored. Every run still drove the downtime analysis. Raise Run ▸ Recording ▸ Keep full log for first to keep more.": [],
 "The installed Help has no page %1. It was probably built for an earlier version of RAPTOR Studio.\n\nFrom a checkout, run `python tools/setup_help.py` to rebuild it. Otherwise reinstall RAPTOR Studio.": [],
 "The isolated hierarchy failed validation; fix these before running:\n\n%1": [],
@@ -1323,6 +1363,9 @@
 "The jump failed: %1": [],
 "The node this link feeds carries %1 on average: %2 of the %3 a fully working system delivers. Width is relative to the busiest node (%4). Flow is recorded per node, not per link, so every link into a node is drawn at the node's flow.": [],
 "The other mode could not be worked out with these settings, so the workbook was not written:\n\n%1": [],
+"The pattern cannot be run on its own: %1": [],
+"The pattern cannot have a hierarchy of its own here: %1": [],
+"The pattern cannot have a hierarchy of its own here: %1 You can place it without one": [],
 "The quadrant needs RAW and RRW, so importance mode Both. %1": [],
 "The recovery copy could not be written, so a crash would lose your unsaved changes. Save the model yourself.\n\n%1": [],
 "The results count the last %1 of each run.": [],
@@ -1346,7 +1389,9 @@
 "The table starts sorted by Birnbaum. Select the %1 heading to sort it by this ranking.": [
 201
 ],
+"The units needed must be a whole number from 1 to %1": [],
 "There is no next run start: this is run %1 of %2.": [],
+"These blocks are already in a pattern. Use Edit Pattern instead (%1)": [],
 "These charts are drawn from the availability plot. %1": [],
 "These charts are drawn from the capacity plot. %1": [],
 "These charts replay the event log. %1": [],
@@ -1382,6 +1427,7 @@
 ],
 "Trigger %1 is defined but starts no block's maintenance.": [],
 "Try a limit of %1 nodes (%2 at most)": [],
+"Turns capacity analysis on, with %1 as the flow generated.": [],
 "Untitled (window %1)": [],
 "Update Matching (%1)": [],
 "Updated %1 from %2": [
