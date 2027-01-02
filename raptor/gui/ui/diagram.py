@@ -1493,6 +1493,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # the rest of the batch reuses it.
         infer_page_flow(self._links)
         self._show_patterns()
+        self.sync_breadcrumbs()         # before the fit, which leaves room
         self._place_node_names()
         with routing_batch(self._scene):
             for link_item in self._links:

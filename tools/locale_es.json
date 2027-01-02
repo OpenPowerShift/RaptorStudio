@@ -7288,5 +7288,21 @@
   "%1 expression": "%1 expresión",
   "%1 expressions": "%1 expresiones",
   "An expression named %1 already exists.": "Ya existe una expresión llamada %1.",
-  "Expressions…": "Expresiones…"
+  "Expressions…": "Expresiones…",
+  "Canvas path:": "Ruta en el lienzo:",
+  "Show breadcrumbs on the canvas": "Mostrar la ruta de navegación en el lienzo",
+  "Inside a hierarchy, the path from Home to the level on show is at the top left of the canvas. Click a level to go to it. It is not in printed pages or exported pictures.": "Dentro de una jerarquía, la ruta desde Inicio hasta el nivel mostrado está en la parte superior izquierda del lienzo. Haga clic en un nivel para ir a él. No aparece en las páginas impresas ni en las imágenes exportadas.",
+  "The levels between": "Los niveles intermedios",
+  "Hierarchy path: %1": "Ruta de la jerarquía: %1",
+  "The hierarchy itself is up. The path through it is down.": "La jerarquía en sí funciona. La ruta que la atraviesa está inactiva.",
+  "Down link": "Enlace inactivo",
+  "Idle link": "Enlace ocioso",
+  "Standby link": "Enlace en espera",
+  "Link in maintenance": "Enlace en mantenimiento",
+  "%1 degraded node": "%1 nodo degradado",
+  "%1 degraded nodes": "%1 nodos degradados",
+  "%1 down subsystem": "%1 subsistema inactivo",
+  "%1 down subsystems": "%1 subsistemas inactivos",
+  "%1 degraded subsystem": "%1 subsistema degradado",
+  "%1 degraded subsystems": "%1 subsistemas degradados"
 }

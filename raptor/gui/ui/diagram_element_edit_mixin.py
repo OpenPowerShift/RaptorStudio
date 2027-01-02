@@ -76,6 +76,7 @@ class ElementEditMixin(_Base):
         STREAM_SYSTEM_MIN: int
         _KIND_REF: dict[str, str]
         _PM_OPTION_ATTRS: dict[str, str]
+        def sync_breadcrumbs(self) -> None: ...
         def _anchor_element_name(self, kind: str, oid: int) -> str: ...
         def _anchor_geometry(self, ref: Any) -> dict | None: ...
         def _anchored_geometry(self, entry: dict) -> dict | None: ...
@@ -894,6 +895,7 @@ class ElementEditMixin(_Base):
         # list and a run read the rows, and showed the old name.
         if kind == "hier":
             self._editor.sync_hier_row(oid)
+            self.sync_breadcrumbs()
         else:
             self._editor.write_element(self._rbd_ref, kind, oid)
         # Anchors keep the target's name beside its id: keep them in step.

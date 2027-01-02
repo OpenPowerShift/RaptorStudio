@@ -7288,5 +7288,21 @@
   "%1 expression": "%1 Ausdruck",
   "%1 expressions": "%1 Ausdrücke",
   "An expression named %1 already exists.": "Ein Ausdruck namens %1 ist bereits vorhanden.",
-  "Expressions…": "Ausdrücke…"
+  "Expressions…": "Ausdrücke…",
+  "Canvas path:": "Pfad auf der Zeichenfläche:",
+  "Show breadcrumbs on the canvas": "Navigationspfad auf der Zeichenfläche anzeigen",
+  "Inside a hierarchy, the path from Home to the level on show is at the top left of the canvas. Click a level to go to it. It is not in printed pages or exported pictures.": "Innerhalb einer Hierarchie steht der Pfad von der obersten Ebene bis zur angezeigten Ebene oben links auf der Zeichenfläche. Klicken Sie auf eine Ebene, um zu ihr zu wechseln. Auf gedruckten Seiten und in exportierten Bildern erscheint er nicht.",
+  "The levels between": "Die Ebenen dazwischen",
+  "Hierarchy path: %1": "Hierarchiepfad: %1",
+  "The hierarchy itself is up. The path through it is down.": "Die Hierarchie selbst ist funktionsfähig. Der Pfad durch sie ist ausgefallen.",
+  "Down link": "Ausgefallene Verbindung",
+  "Idle link": "Verbindung im Leerlauf",
+  "Standby link": "Verbindung in Standby",
+  "Link in maintenance": "Verbindung in Instandhaltung",
+  "%1 degraded node": "%1 beeinträchtigter Knoten",
+  "%1 degraded nodes": "%1 beeinträchtigte Knoten",
+  "%1 down subsystem": "%1 ausgefallenes Teilsystem",
+  "%1 down subsystems": "%1 ausgefallene Teilsysteme",
+  "%1 degraded subsystem": "%1 beeinträchtigtes Teilsystem",
+  "%1 degraded subsystems": "%1 beeinträchtigte Teilsysteme"
 }

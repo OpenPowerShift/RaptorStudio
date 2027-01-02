@@ -907,6 +907,37 @@ def _build_stylesheet(c: dict) -> str:
     QPushButton#PatternBar:hover, QPushButton#PatternBar:focus {{
         background: {c['group_header']};
     }}
+    QWidget#Breadcrumbs {{
+        background: {c['surface']};
+        border: 1px solid {c['border']};
+        border-radius: 4px;
+    }}
+    QWidget#Breadcrumbs QLabel {{
+        color: {c['text']};
+        background: transparent;
+    }}
+    QLabel#CrumbHere {{
+        font-weight: 600;
+    }}
+    QToolButton#Crumb {{
+        min-height: 18px;
+        padding: 2px 4px;
+        color: {c['text']};
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 3px;
+        text-decoration: underline;
+    }}
+    QToolButton#Crumb:hover {{
+        background: {c['group_header']};
+    }}
+    QToolButton#Crumb:focus {{
+        border: 1px solid {c['accent']};
+        background: {_rgba(c['accent'], 0.12)};
+    }}
+    QToolButton#Crumb::menu-indicator {{
+        image: none;
+    }}
     QToolButton#CanvasZoomChip {{
         padding: 2px 6px;
         font-weight: 600;

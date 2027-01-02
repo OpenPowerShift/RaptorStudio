@@ -1270,6 +1270,25 @@ class _LinkItem(QGraphicsPathItem):
             return self._flow_width + (0.5 if self.isSelected() else 0.0)
         return 3 if self.isSelected() else 2.5
 
+    def _say_why(self) -> None:
+        """Under the pointer, a link that is not up names its ends and what
+        failed (`DiagramView.live_link_tip`) until the next live colours."""
+        if self.toolTip() != getattr(self, "_live_tip", None):
+            return                      # said already, or not the live view
+        scene = self.scene()
+        view = next(iter(scene.views()), None) if scene is not None else None
+        tip = getattr(view, "live_link_tip", lambda _item: None)(self)
+        if tip:
+            self.setToolTip(tip)
+
+    def hoverEnterEvent(self, event):
+        self._say_why()
+        super().hoverEnterEvent(event)
+
+    def hoverMoveEvent(self, event):
+        self._say_why()                 # the state can change under it
+        super().hoverMoveEvent(event)
+
     def set_live_fill(self, colour_hex: str, tooltip: str | None = None):
         """Solid state colour during the live simulation view -- a link
         has no fill (it's a stroke), only a pen, so "fill" here just
@@ -1281,6 +1300,8 @@ class _LinkItem(QGraphicsPathItem):
         a Down link is not hidden by an Up link it shares a fan lane and
         a final segment with."""
         name = QColor(colour_hex).name()
+        if tooltip:
+            self._live_tip = tooltip
         if getattr(self, "_live_colour", None) == name:
             if tooltip:
                 self.setToolTip(tooltip)

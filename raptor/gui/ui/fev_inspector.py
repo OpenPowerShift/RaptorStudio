@@ -70,7 +70,10 @@ _FAILURES, _EFFECTS, _TOP = "failures", "effects", "top"
 
 #: (list key, what one of them is called) in the headline
 _COUNTED = (("failed", "failed block"), ("induced", "induced failure"),
-            ("failed_events", "failed event"), ("down_nodes", "down node"))
+            ("failed_events", "failed event"),
+            ("down_subsystems", "down subsystem"),
+            ("degraded_subsystems", "degraded subsystem"),
+            ("down_nodes", "down node"), ("degraded_nodes", "degraded node"))
 
 
 class Row(NamedTuple):
@@ -122,7 +125,7 @@ _EFFECT_LISTS = (
 )
 
 
-def _because(causes: list[tuple[str, tuple[str, int]]]) -> str:
+def because(causes: list[tuple[str, tuple[str, int]]]) -> str:
     """"Due to Pump_1, Pump_2 and 4 more", or nothing."""
     names = ", ".join(name for name, _element in causes[:_NAMED])
     if not causes:
@@ -390,7 +393,7 @@ class FevInspectorDock(QWidget):
         """Rebuild the table from a `FevSession`'s current state.
         `usual_flow` is each node's flow with everything working."""
         if session is not self._session or self._causes is None:
-            self._causes = FevCauses(session)
+            self._causes = FevCauses(session.model)
         self._session = session
         self._shown_with = {"show_criticality": show_criticality,
                             "capacity": capacity, "usual_flow": usual_flow}
@@ -532,7 +535,7 @@ class FevInspectorDock(QWidget):
         for row in effects:
             assert row.locator is not None
             kind, oid = row.locator
-            parts = [_because(self.causes_of(row.locator)) or row.detail]
+            parts = [because(self.causes_of(row.locator)) or row.detail]
             if kind == "node" and flow.get(oid, 0) < usual.get(oid, 0):
                 parts.append(f"flow {flow.get(oid, 0)} of {usual[oid]}")
             rows.append(row._replace(detail=_SEP.join(parts)))

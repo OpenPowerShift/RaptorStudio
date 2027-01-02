@@ -62,13 +62,22 @@ capacity*, *Weak links*, *Capacity*, *Cost*, *Spares*, *Importance* and
 Canvas*. Only one overlay is shown at a time; *View ▸ Focus* dims the
 elements that do not matter for it.
 
+[[canvas-breadcrumbs]]
+Inside a hierarchy, the path to it is at the top left of the canvas, for
+example `Home ▸ Station_07 ▸ Pumps`. Click a level to go to it, as *Up* and
+*Home* do. A long path keeps *Home* and the last two levels; the "…" between
+them lists the others. It also shows in Failure Effects View and while
+debugging. It is not in printed pages or exported pictures. To hide it, clear
+*Show breadcrumbs on the canvas* in *Preferences*.
+
 While a debug session, an animated run, or Failure Effects View colours the
 elements, the state colour legend runs along the bottom edge of the canvas,
 starting at the left. It keys every live state colour, including the
 under-stress and over-stress shades of Running and Standby, and shows a
 diagonal-hatch swatch for phased elements. In Failure Effects View it
 lists only the states that the level shows now, with a cross-hatch swatch for a
-state induced by a dependency.
+state induced by a dependency, and a line for each state of a link that is not
+up.
 
 When the legend would reach the minimap, the minimap moves up to stay clear of it.
 A diagram fitted to the canvas moves up, and gets a little smaller if it must,

@@ -6,6 +6,7 @@ from raptor.api import money
 from raptor.api.insight.axes import pct
 
 from raptor.gui.ui.qtcompat import req
+from raptor.gui import i18n
 from raptor.gui.ui import settings as app_settings
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
@@ -529,6 +530,70 @@ class LiveOverlayMixin:
                 self.make_room_for_legend()
         else:
             legend.hide()
+
+    def live_link_tip(self: DiagramView, item: _LinkItem) -> str | None:  # type: ignore[misc]
+        """What a link that is not up says under the pointer: its two ends,
+        its state and, in Failure Effects View, the failures behind it. Worked
+        out when asked, as a large level has thousands of links. None for a
+        link that is up, and outside the live view."""
+        cache = getattr(self, "_live_state_cache", None)
+        if cache is None or item._link_num is None:
+            return None
+        model = cache[2]
+        if model is None:
+            links = {link.object_num: link for link in self.links}
+            hiers: Any = self.hiers
+        elif isinstance(model, dict):
+            links = self._engine_links_by_file_id(dict(model.get("links") or {}))
+            hiers = model.get("hiers") or {}
+        else:
+            links = self._engine_links_by_file_id(dict(model.links_by_id))
+            hiers = model.hiers_by_id
+        link = links.get(item._link_num)
+        status = getattr(link, "status", None)
+        key = str(getattr(status, "value", status))
+        if key == "LinkUp" or key not in self._LINK_STATE_HELP:
+            return None
+        say = i18n.translate_source
+        lines = [" → ".join(map(self._name_of_item, (item._from, item._to)))
+                 + " — " + say(self._LINK_STATE_HELP[key])]
+        source = hiers.get(getattr(item._from, "_hier_id", None))
+        state = getattr(source, "status", None)
+        if key == "LinkDown" and getattr(state, "value", state) in (
+                "AllUp", "Degraded"):
+            lines.append(say("The hierarchy itself is up. The path through it "
+                             "is down."))
+        if getattr(self, "_fev_view_open", False) \
+                and hasattr(model, "links_by_id"):
+            from raptor.core.engine.fev_causes import FevCauses
+            from raptor.gui.ui.fev_inspector import because
+            number = next(n for n, each in model.links_by_id.items()
+                          if each is link)
+            reason = because([(self._engine_name(model, *cause), cause)
+                              for cause in FevCauses(model).of_link(number)])
+            if reason:
+                lines.append(say(reason))
+        return "\n".join(lines)
+
+    @staticmethod
+    def _engine_name(model: Any, kind: str, oid: int) -> str:
+        element = {"block": model.blocks_by_id, "event": model.events_by_id,
+                   "node": model.nodes_by_id}[kind][oid]
+        return str(getattr(element, "node_name", "") or element.name)
+
+    def _name_of_item(self: DiagramView, item: Any) -> str:  # type: ignore[misc]
+        elements: dict[int, Any]
+        for attr, word, elements in (
+                ("_block_id", "Block", self.blocks),
+                ("_node_id", "Node", self.nodes),
+                ("_event_id", "Event", self.events),
+                ("_hier_id", "Hierarchy", self.hiers)):
+            oid = getattr(item, attr, None)
+            if oid is not None:
+                element = elements.get(oid)
+                return str(getattr(element, "node_name", "")
+                           or getattr(element, "name", "") or f"{word} {oid}")
+        return ""
 
     def _engine_links_by_file_id(self: DiagramView, by_engine_num: dict  # type: ignore[misc]
                                  ) -> dict:

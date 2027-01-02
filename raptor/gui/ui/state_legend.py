@@ -135,6 +135,13 @@ def legend_entries(view=None) -> list[tuple[str, str, str]]:
         entries.append(("FevDependency",
                         i18n.tr("Induced by dependency"),
                         COLOUR["text"]))
+        link_labels = {
+            "LinkDown": i18n.tr("Down link"),
+            "LinkIdle": i18n.tr("Idle link"),
+            "LinkStandby": i18n.tr("Standby link"),
+            "LinkPM": i18n.tr("Link in maintenance")}
+        entries += [(key, label, LiveOverlayMixin._LINK_STATE_COLOURS[key])
+                    for key, label in link_labels.items()]
         entries = _on_canvas(view, entries)
     return entries
 
@@ -157,6 +164,11 @@ def _on_canvas(view, entries: list[tuple[str, str, str]]
              "FevDependency": True in have("_fev_hatch"),
              "StressUnder": "under" in stresses,
              "StressOver": "over" in stresses}
+    lines = {getattr(link, "_live_colour", None)
+             for link in getattr(view, "_links", ())}
+    marks.update({key: QColor(colour).name() in lines
+                  for key, _label, colour in entries
+                  if key.startswith("Link") and key != "Linked"})
     return [entry for entry in entries
             if marks.get(entry[0], QColor(entry[2]).name() in colours)]
 
@@ -336,6 +348,12 @@ class StateLegend(QWidget):
             p.setBrush(QColor(COLOUR["surface"]))
             p.drawRoundedRect(swatch_rect, 2, 2)
             _draw_cut_x(p, QRectF(swatch_rect).center(), 3.0)
+            p.restore()
+        elif key.startswith("Link"):    # a line, as on the canvas
+            p.save()
+            p.setPen(QPen(QColor(colour), 2.5))
+            middle = swatch_rect.center().y()
+            p.drawLine(swatch_rect.left(), middle, swatch_rect.right(), middle)
             p.restore()
         else:
             p.setPen(QColor(COLOUR["border"]))

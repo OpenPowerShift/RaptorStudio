@@ -17,7 +17,7 @@ from __future__ import annotations
 from collections import deque
 
 from raptor.core.engine.dependency import resolve_dependency_node_id
-from raptor.core.engine.fev import FevSession
+from raptor.core.engine.load import SimulationModel
 from raptor.core.model import (
     ActiveStatus, BlockStatus, EventStatus, Link, LinkStatus, NodeStatus,
     RBDBasic, RBDBlock,
@@ -31,10 +31,10 @@ _WORKING = (NodeStatus.ALL_UP, NodeStatus.STANDBY)
 
 
 class FevCauses:
-    """Answers for one session, in the state it is in when asked."""
+    """Answers for the model of one session, in the state it is in when asked."""
 
-    def __init__(self, session: FevSession) -> None:
-        model = self._model = session.model
+    def __init__(self, model: SimulationModel) -> None:
+        self._model = model
         #: element -> the (link, source) pairs that lead into it
         self._into: dict[Key, list[tuple[Link, Key]]] = {}
         for link in model.links_by_id.values():
@@ -49,6 +49,18 @@ class FevCauses:
         self._out = {node.parent_id: node.id
                      for node in model.nodes_by_id.values()
                      if node.type_node == 5}
+        #: link id -> the elements whose state it carries. That is not always
+        #: the one it is drawn from: the state of a block goes to the far end
+        #: of its path, past the nodes and hierarchies that only pass it on.
+        self._sends: dict[int, list[Key]] = {}
+        for kind, elements in (("block", model.blocks_by_id),
+                               ("event", model.events_by_id)):
+            for oid, element in elements.items():
+                self._sends.setdefault(
+                    element.downstream_link_id, []).append((kind, oid))
+        for node in model.nodes_by_id.values():
+            for number in node.propagates_to_link_ids:
+                self._sends.setdefault(number, []).append(("node", node.id))
 
     def of(self, kind: str, oid: int) -> list[Key]:
         """The failures that `kind` `oid` is down or degraded because of,
@@ -76,6 +88,20 @@ class FevCauses:
                 if step not in walked:
                     walked.add(step)
                     queue.append(step)
+        return found
+
+    def of_link(self, number: int) -> list[Key]:
+        """The failures that link `number` is not up because of, nearest
+        first. Empty when it is up, or when no failure explains it."""
+        link = self._model.links_by_id[number]
+        if link.status == LinkStatus.UP:
+            return []
+        found: list[Key] = []
+        for part in (number, *link.siblings_group):
+            for key in self._sends.get(part, ()):
+                for cause in self._own(key) or self.of(*key):
+                    if cause not in found:
+                        found.append(cause)
         return found
 
     def _own(self, key: Key) -> tuple[Key, ...]:

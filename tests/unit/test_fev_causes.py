@@ -41,7 +41,7 @@ def test_without_its_causes_a_down_element_works(path):
     """The causes are complete: fail all but those, and it is not down. And
     they are failures: none is an element that works."""
     session = _session(path)
-    causes = FevCauses(session)
+    causes = FevCauses(session.model)
     rng = random.Random(891)
     ids = list(session.model.blocks_by_id)
     depends = any(b.dependency_num for b in session.model.blocks_by_id.values())
@@ -75,7 +75,7 @@ def test_a_station_names_the_failures_inside_it():
     session.click_block(session.block_by_name("Inverter_09").id)
     station = next(h.id for h in session.model.hiers_by_id.values()
                    if h.name == "Station_07")
-    found = FevCauses(session).of("hier", station)
+    found = FevCauses(session.model).of("hier", station)
     assert [session.model.blocks_by_id[i].name for _kind, i in found] == ["Comb_07_01"]
 
 
@@ -125,7 +125,7 @@ def test_the_usual_flow_is_that_of_the_phase_with_everything_working():
 
 def test_what_works_or_is_unknown_has_no_causes():
     session = _session(SOLAR)
-    causes = FevCauses(session)
+    causes = FevCauses(session.model)
     station = next(iter(session.model.hiers_by_id))
     assert causes.of("hier", station) == []
     assert causes.of("hier", 999_999) == []
@@ -147,6 +147,6 @@ def test_an_induced_state_is_due_to_what_it_depends_on(
              else session.model.blocks_by_id[dependent])
     assert block.run_state.fev_induced_by_dependency
     node = session.model.links_by_id[block.downstream_link_id].landing_node_id
-    causes = FevCauses(session)
+    causes = FevCauses(session.model)
     assert causes.of("block", block.id) == [(kind, cause.id)]
     assert causes.of("node", node) == [(kind, cause.id)]

@@ -12,6 +12,7 @@ from PySide6.QtCore import (
 from PySide6.QtGui import QTransform
 
 from contextlib import contextmanager
+from raptor.gui.ui import settings as app_settings
 from raptor.gui.ui.diagram_items import (
     LOD_LABELS_HYSTERESIS,
     LOD_LABELS_MIN_SCALE,
@@ -83,8 +84,8 @@ class ZoomMixin(_Base):
             self._fitting = False
 
     def _fit_scale(self, content: QRectF, strip: int) -> tuple[float, QRectF]:
-        """The zoom that fits *content* above a legend *strip* px high, and
-        the part of the scene to centre on."""
+        """The zoom that fits *content* above a legend *strip* px high and
+        below the breadcrumbs, and the part of the scene to centre on."""
         full = self.maximumViewportSize()
         across = self.verticalScrollBar().sizeHint().width()
         down = self.horizontalScrollBar().sizeHint().height()
@@ -92,22 +93,24 @@ class ZoomMixin(_Base):
         # the one with both bars, which nothing can make smaller.
         for bars in ((0, 0), (across, 0), (0, down), (across, down)):
             size = QSize(full.width() - bars[0], full.height() - bars[1])
-            scale, shown = self._fit_scale_in(content, strip, size)
+            scale, shown = self._fit_scale_in(
+                content, strip, size, self._crumb_strip())
             if self._bars_at(scale, full, across, down) == bars:
                 break
         return scale, shown
 
     @staticmethod
     def _fit_scale_in(content: QRectF, strip: int,
-                      size: QSize) -> tuple[float, QRectF]:
+                      size: QSize, top: int = 0) -> tuple[float, QRectF]:
         width, height = size.width(), size.height()
         margin = 4              # 2 px on each side, as `fitInView` leaves
-        if strip and height > 2 * strip:
+        taken = strip + top
+        if taken and height > 2 * taken:
             scale = min(width / content.width(), height / content.height())
-            if (height - content.height() * scale) / 2 < strip:
+            if (height - content.height() * scale) / 2 < max(strip, top):
                 scale = min(width / content.width(),
-                            (height - strip) / content.height())
-                content = content.adjusted(0, 0, 0, strip / scale)
+                            (height - taken) / content.height())
+                content = content.adjusted(0, -top / scale, 0, strip / scale)
         scale = min(max(1, width - margin) / content.width(),
                     max(1, height - margin) / content.height())
         return max(ZOOM_MIN, min(ZOOM_MAX, scale)), content
@@ -132,6 +135,36 @@ class ZoomMixin(_Base):
         if legend is None or legend.isHidden():
             return 0
         return max(0, self.viewport().geometry().bottom() + 1 - legend.y())
+
+    def _crumb_strip(self) -> int:
+        """The height the breadcrumbs take along the top of the canvas."""
+        crumbs = getattr(self, "_breadcrumbs", None)
+        return 0 if crumbs is None else crumbs.strip()
+
+    def sync_breadcrumbs(self) -> None:
+        """Show the path to this level, unless the user turned it off."""
+        from raptor.gui.ui import breadcrumbs
+        crumbs = getattr(self, "_breadcrumbs", None)
+        if not app_settings.get_bool(breadcrumbs.SETTING, True):
+            if crumbs is not None:
+                crumbs.hide()
+                crumbs.place()          # the pattern button moves up
+            return
+        if crumbs is None:
+            if not self._current_parent:
+                return
+            crumbs = self._breadcrumbs = breadcrumbs.Breadcrumbs(self)
+        crumbs.refresh()
+
+    def set_breadcrumbs_enabled(self, on: bool) -> None:
+        """Preferences > Canvas path, without a restart."""
+        from raptor.gui.ui import breadcrumbs
+        app_settings.set_value(breadcrumbs.SETTING, bool(on))
+        self.sync_breadcrumbs()
+        if not self._user_zoomed and getattr(self, "_content_rect", None):
+            self._fit_clear_of_legend(self._content_rect)
+            self._apply_lod()
+            self._notify_zoom()
 
     def make_room_for_legend(self) -> None:
         """The state legend has just appeared: fit again if the canvas still
@@ -184,6 +217,9 @@ class ZoomMixin(_Base):
         legend = getattr(self, "_state_legend", None)
         if legend is not None:
             legend.reposition()
+        crumbs = getattr(self, "_breadcrumbs", None)
+        if crumbs is not None:
+            crumbs.resized()
         # Only auto-fit while the user hasn't taken over the zoom. Fits
         # the content rect, never the world (the scene rect extends far
         # beyond the model for panning).
