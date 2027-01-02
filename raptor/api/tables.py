@@ -139,6 +139,8 @@ class ResultsBundle:
     #: The same report as running totals, one dict per run, closed at the
     #: run's end (`raptor.api.insight.cost_series`): for the yearly costs.
     cost_runs: Sequence[dict[str, Any]] = ()
+    #: The model's costs a year whatever fails, by name (`api.fixed_costs`).
+    fixed_costs: dict[str, float] = field(default_factory=dict)
     #: When the run's statistics start: the first counted year starts there.
     start_stats: float = 0.0
     #: One list of event lines per run.
@@ -843,6 +845,7 @@ def result_tables(bundle: ResultsBundle) -> list[Table]:
               _event_log_table(bundle.event_logs)]
     extras += _attribution_tables(bundle.attribution)
     extras += _period_tables(bundle.periods)
+    extras += _fixed_cost_table(bundle)
     extras += _yearly_cost_tables(bundle)
     for extra in extras:
         if extra is not None and extra.key not in seen:
@@ -1024,6 +1027,35 @@ def _period_tables(periods: dict[str, Any] | None) -> list[Table]:
     return out
 
 
+def _fixed_cost_table(bundle: ResultsBundle) -> list[Table]:
+    """The Grand total, the fixed yearly costs and both together (#904)."""
+    if not bundle.fixed_costs:
+        return []
+    from raptor.api.fixed_costs import for_runs
+    found = for_runs(bundle.fixed_costs, bundle.units,
+                     [row.get("ending_sim_time") for row in bundle.per_run],
+                     [row.get("grand_total") for row in bundle.per_run],
+                     bundle.start_stats)
+    if found is None:
+        return []
+
+    def line(name: str, total: float) -> list[Cell]:
+        a_year = total / found.years if found.years else None
+        return [name, None if a_year is None else round(a_year, 4),
+                round(total, 4)]
+    return [Table(
+        "results.fixed_costs", "Total with fixed costs", RESULTS,
+        ["Item", "A year", "Per run"],
+        [line("Grand total", found.grand_total),
+         *([name, amount, round(amount * found.years, 4)]
+           for name, amount in found.costs.items()),
+         line("Total with fixed costs", found.with_grand_total)],
+        section="Cost", text_cols={0},
+        notes=[f"Means over the runs, for {found.years:,.6g} counted years. "
+               "The Grand total is simulated; the fixed costs are the model's "
+               "own amounts a year."])]
+
+
 def _yearly_cost_tables(bundle: ResultsBundle) -> list[Table]:
     """The cash flow (#904): each year's cost in each category, over the runs
     and then for each run. Needs the interim cost report, and a model that
@@ -1054,22 +1086,31 @@ def _yearly_cost_tables(bundle: ResultsBundle) -> list[Table]:
                      f"Interim cost to record every "
                      f"{interval(year, start):,.10g} {bundle.units}.")
     means = mean_years(flow)
+    fixed = sum(bundle.fixed_costs.values())
+    more = ["Fixed costs", "Total with fixed costs"] if fixed else []
+
+    def with_fixed(length: float, total: float) -> list[Cell]:
+        return ([money(fixed * length), money(fixed * length + total)]
+                if fixed else [])
+
     return [
         Table("results.yearly_costs", "Yearly costs", RESULTS,
               ["Year", "Length (years)", "Runs", *labels, "Total", "Total P10",
-               "Total P90"],
+               "Total P90", *more],
               [[row["year"], row["length"], row["runs"],
                 *(money(row["costs"][key]) for key in CATEGORIES),
-                money(row["total"]), money(row["p10"]), money(row["p90"])]
+                money(row["total"]), money(row["p10"]), money(row["p90"]),
+                *with_fixed(row["length"] * row["runs"] / flow.runs,
+                            row["total"])]
                for row in means],
               section="Cost",
               notes=[*notes, "Means over all the runs: a run that ended "
                              "before a year counts as 0 in it."]),
         Table("results.yearly_costs_runs", "Yearly costs by run", RESULTS,
-              ["Run", "Year", "Length (years)", *labels, "Total"],
+              ["Run", "Year", "Length (years)", *labels, "Total", *more],
               [[item.run, item.year, item.length,
                 *(money(item.costs[key]) for key in CATEGORIES),
-                money(item.total)]
+                money(item.total), *with_fixed(item.length, item.total)]
                for item in flow.years],
               section="Cost", notes=notes)]
 

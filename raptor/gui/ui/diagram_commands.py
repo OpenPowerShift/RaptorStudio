@@ -1412,6 +1412,34 @@ class ModelDisplayCmd(_ViewCmd):
         self._done()
 
 
+class FixedCostsCmd(_ViewCmd):
+    """Undoable change of the model's fixed yearly costs."""
+
+    needs_rule_check = False
+
+    def __init__(self, view, win, old: dict[str, float],
+                 new: dict[str, float]):
+        super().__init__(view, "Fixed yearly costs")
+        self._win = win
+        self.old = old
+        self.new = new
+
+    def _go_to_own_level(self) -> None:
+        return          # model-wide, not tied to the level on screen
+
+    def _apply(self, costs: dict[str, float]) -> None:
+        if getattr(self._win, "_rbd", None) is not None:
+            self._win._rbd.fixed_costs = dict(costs)
+            self._win._apply_fixed_costs(changed=True)
+        self._done()
+
+    def redo(self) -> None:
+        self._apply(self.new)
+
+    def undo(self) -> None:
+        self._apply(self.old)
+
+
 class RowCellCmd(_ViewCmd):
     """Single-cell edit in a POSITION-addressed row (SYSTEM_DATA's single
     settings row has no key column)."""

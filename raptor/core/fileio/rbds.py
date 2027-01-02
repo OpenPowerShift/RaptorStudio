@@ -242,6 +242,7 @@ TOP_LEVEL_KEYS = frozenset({
     "annotations", "images", "link_grips", "flow_directions", "view", "rates", "formulas",
     "tags", "tag_info", "patterns",
     "display_unit", "advisor", "debug", "out_of_service", "targets", "currency",
+    "fixed_costs",
     "project_meta", "view_transform", "comments",
     # the saved results and the setting that keeps them (read by
     # `read_saved_results`, never part of the model)
@@ -701,6 +702,20 @@ def clean_targets(raw: Any) -> dict[str, float]:
     return out
 
 
+def clean_fixed_costs(raw: Any) -> dict[str, float]:
+    """Amounts a year by name, in their order (junk and zeros are dropped)."""
+    if not isinstance(raw, dict):
+        return {}
+    out: dict[str, float] = {}
+    for name, value in raw.items():
+        text = " ".join(str(name).split())
+        if (text and isinstance(value, (int, float))
+                and not isinstance(value, bool)
+                and math.isfinite(value) and value):
+            out[text] = float(value)
+    return out
+
+
 #: The currency a model shows when it names none (never written to a file).
 DEFAULT_CURRENCY = "$"
 #: Longest currency text kept: a symbol or code ("$", "A$", "AUD", "CHF").
@@ -736,6 +751,8 @@ def render_rbds(rbd: RbdFile, meta: dict | None = None) -> str:
     targets = clean_targets(getattr(rbd, "targets", None))
     if targets:
         doc["targets"] = targets
+    if fixed := clean_fixed_costs(getattr(rbd, "fixed_costs", None)):
+        doc["fixed_costs"] = fixed
     # The seed is written only when it is not Raptor 7's fixed table, so a
     # model that never touched it saves exactly as before (#292).
     if experiment.get("seed_mode") == "fixed":
@@ -1373,6 +1390,7 @@ def parse_rbds(text: str, default_name: str = "model.rbds") -> RbdFile:
                   debug=dict(doc.get("debug") or {}),
                   out_of_service=_read_out_of_service(doc),
                   targets=clean_targets(doc.get("targets")),
+                  fixed_costs=clean_fixed_costs(doc.get("fixed_costs")),
                   currency=clean_currency(doc.get("currency")),
                   rates=[dict(r) for r in (doc.get("rates") or [])],
                   formulas=normalise_formula_keys(

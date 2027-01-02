@@ -1840,10 +1840,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         if not self.has_results():
             return None
         from raptor.api.run import _rd_to_dict
+        from raptor.api.fixed_costs import fixed_costs_of
         from raptor.api.tables import ResultsBundle
         from raptor.core.run_manifest import stats_start
         return ResultsBundle(
             start_stats=stats_start(self._manifest),
+            fixed_costs=fixed_costs_of(getattr(self, "_rbd", None)),
             cost_runs=(self._charts_page.cost_runs()
                        if hasattr(self, "_charts_page") else ()),
             model_name=model_name, num_runs=len(self._report_data),

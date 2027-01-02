@@ -320,13 +320,13 @@ def declassify(rbd: Any, options: RedactOptions | None = None  # noqa: C901, PLR
     if opts.metadata:
         changed = False
         for attr in ("project_meta", "display_unit", "view_transform",
-                     "targets", "currency", "rbds_extra"):
+                     "targets", "fixed_costs", "currency", "rbds_extra"):
             value = getattr(out, attr, None)
             if value not in (None, "", {}, "$"):
                 changed = True
             setattr(out, attr, None if attr in ("project_meta", "display_unit",
                                                  "view_transform")
-                    else {} if attr in ("targets", "rbds_extra")
+                    else {} if attr in ("targets", "fixed_costs", "rbds_extra")
                     else "$" if attr == "currency" else value)
         for sec in getattr(out, "sections", {}).values():
             for row in sec.rows:

@@ -141,6 +141,7 @@ def bundle_from_run(workspace: Workspace, run_id: str,
     if num_runs < 0:
         raise RunArtefactsError(
             f"Run {run_id!r} has invalid run metadata; re-run it")
+    from raptor.api.fixed_costs import fixed_costs_of
     from raptor.api.insight.cost_series import stored_runs
     attribution = None
     attr_path = runs_dir / "attribution.json"
@@ -162,6 +163,7 @@ def bundle_from_run(workspace: Workspace, run_id: str,
         per_run=per_run,
         capacity_lines=_read_lines(section_path(runs_dir, "capacity")),
         cost_lines=_file_lines(section_path(runs_dir, "cost")),
+        fixed_costs=fixed_costs_of(run_model(workspace, run_id)),
         cost_runs=stored_runs(workspace, run_id) or (),
         start_stats=float(summary.get("start_stats") or 0.0),
         event_logs=_split_events(

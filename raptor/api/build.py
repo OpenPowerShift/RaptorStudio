@@ -935,7 +935,8 @@ def _refuse_run_setting_conflict(sys_spec: dict[str, Any], base: dict,
 def _apply_system_patch(rbd: RbdFile, row: dict,
                         spec: dict[str, Any]) -> dict[str, Any]:
     patch = {k: v for k, v in spec.items()
-             if k not in ("display_unit", "currency", "system_streams", "sys_streams")}
+             if k not in ("display_unit", "currency", "fixed_costs",
+                          "system_streams", "sys_streams")}
     for key in list(patch):
         if key in _SYSTEM_FLOAT_COLS and isinstance(patch[key], (int, float)) \
                 and not isinstance(patch[key], bool):
@@ -1340,6 +1341,9 @@ def build_from_spec(spec: dict[str, Any],
     if sys_spec.get("currency"):
         from raptor.core.fileio.rbds import clean_currency
         rbd.currency = clean_currency(sys_spec["currency"])
+    if sys_spec.get("fixed_costs"):
+        rbd.fixed_costs = _checked_fixed_costs(
+            sys_spec["fixed_costs"], str(source_row.get("units", "")))
 
     # --- rates ------------------------------------------------------------
     if spec.get("rates"):
@@ -3541,6 +3545,23 @@ _EXPERIMENT_COLUMNS = frozenset({
 _TERMINATION_TYPES = ("TimeSim", "FailSim", "CycleSim")
 
 
+def _checked_fixed_costs(raw: Any, units: str) -> dict[str, float]:
+    """The fixed yearly costs to store, or BuildError naming what is wrong."""
+    from raptor.api.fixed_costs import problem
+    from raptor.core.fileio.rbds import clean_fixed_costs
+    if not isinstance(raw, dict):
+        raise BuildError("fixed_costs is an object of amounts a year by name, "
+                         'such as {"Insurance": 40000}')
+    if raw and (why := problem(units.strip())):
+        raise BuildError(why)
+    for name, value in raw.items():
+        if not str(name).strip() or isinstance(value, bool) \
+                or not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise BuildError(f"fixed cost {name!r} needs a name and an amount "
+                             f"a year, got {value!r}")
+    return clean_fixed_costs(raw)
+
+
 def configure_system(
     workspace: Workspace,
     model_id: str,
@@ -3562,6 +3583,7 @@ def configure_system(
     availability_target: float | None = None,
     capacity_target: float | None = None,
     currency: str | None = None,
+    fixed_costs: dict[str, float] | None = None,
     **kwargs,
 ) -> dict:
     """Configure system-level settings (using ``rbds._SYSTEM_MAP``).
@@ -3572,6 +3594,8 @@ def configure_system(
     the Story verdict, and never change the simulation.  ``currency``
     ("$", "€", "AUD"; at most 8 characters, "" resets to "$") is printed in
     front of money in the cost charts, the Story and the report.
+    ``fixed_costs`` ({name: amount a year}) replaces the costs paid each
+    year whatever fails ({} clears them); the Grand total leaves them out.
 
     Returns ``{applied, previous}`` (plus ``ok`` for compatibility)."""
     handle = workspace.get(model_id)
@@ -3602,6 +3626,9 @@ def configure_system(
                 or not 0.0 <= float(value) <= 1.0):
             raise BuildError(f"{key}_target is a fraction from 0 to 1 "
                              f"(0.995, not 99.5; 0 clears it), got {value!r}")
+    if fixed_costs is not None:
+        fixed_costs = _checked_fixed_costs(
+            fixed_costs, str(units if units is not None else row.get("units", "")))
     streams_text = (_system_streams_text(system_streams)
                     if system_streams is not None else None)
     term = termination if termination is not None else term_type
@@ -3640,7 +3667,7 @@ def configure_system(
         updates["YRthreshold"] = float(yr_threshold)
     updates.update(kwargs)
 
-    previous = {col: row.get(col) for col in updates}
+    previous: dict[str, Any] = {col: row.get(col) for col in updates}
     _apply_patch(rbd, "SYSTEM_DATA", row, "system", updates)
 
     # Mirror the run settings into the experiment block as well.
@@ -3687,6 +3714,10 @@ def configure_system(
         previous.setdefault("currency", getattr(rbd, "currency", "$"))
         rbd.currency = clean_currency(currency)
         updates["currency"] = rbd.currency
+    if fixed_costs is not None:
+        previous["fixed_costs"] = dict(getattr(rbd, "fixed_costs", None) or {})
+        rbd.fixed_costs = fixed_costs
+        updates["fixed_costs"] = fixed_costs
     if display_unit is not None:
         # `display_unit` lives on the RbdFile, not SYSTEM_DATA; keep it
         # in `applied`/`previous` so a caller can see the change.

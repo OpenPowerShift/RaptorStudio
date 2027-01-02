@@ -337,6 +337,9 @@ class RunExperimentMixin:
         from raptor.api.money import model_currency
         if hasattr(panel, "set_currency"):
             panel.set_currency(model_currency(self._rbd))
+        if hasattr(panel, "set_fixed_costs"):
+            from raptor.api.fixed_costs import fixed_costs_of
+            panel.set_fixed_costs(sum(fixed_costs_of(self._rbd).values()))
         if self._rbd is None:
             # Called during dock setup, before any model is open.
             panel.set_units("", None)

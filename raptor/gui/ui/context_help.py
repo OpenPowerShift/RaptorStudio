@@ -108,6 +108,7 @@ DIALOG_CLASSES: dict[str, Target] = {
     "ShareSafeDialog": (help_targets.DIALOG_FILES, "dialog-share-safe"),
     "DiffDialog": (help_targets.DIALOG_FILES, "dialog-differences"),
     "HistoryDialog": (help_targets.DIALOG_FILES, "dialog-version-history"),
+    "FixedCostsDialog": (help_targets.READING_RESULTS, "fixed-costs"),
     "SaveVersionDialog": (help_targets.DIALOG_FILES, "dialog-save-version"),
     "UndoHistoryDialog": (help_targets.DIALOG_FILES, "dialog-undo-history"),
     "ExportTablesDialog": (help_targets.DIALOG_EXPORT, "dialog-export-tables"),
