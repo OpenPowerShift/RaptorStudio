@@ -175,6 +175,10 @@ the settings file.
 error. For the GUI, they (or `RAPTOR_GUI_DEBUG=1`) add debug tracing and a crash backtrace, written to `debug.log` in `$XDG_STATE_HOME/raptor-studio` (default
 `~/.local/state/raptor-studio`).
 
+Without them, a crash of the window still leaves its backtrace: a file
+`crash-<date>-<time>-<process>.log` in the folder `crashes` beside `debug.log`. It has the
+versions and where the program was, and nothing from your model. The last five are kept.
+
 |`--log-level LEVEL`, `--log-file PATH`
 |How much the command logs (`debug`, `info`, `warning` or `error`; default `warning`), and a
 file to copy the log to.

@@ -28,6 +28,7 @@ from raptor.gui import i18n
 from raptor.gui.commands import _UNMET_MARK, CommandSpec, _sentence
 from raptor.gui.resources import icons
 from raptor.gui.resources.design_tokens import ThemeManager, active_colour
+from raptor.gui.widgets.wrapped_tip import wrap_tooltips
 
 Run = Callable[[], Any]
 
@@ -294,5 +295,6 @@ def _entries(menu: QMenu) -> Iterator[QAction]:
 
 def _dress(menu: QMenu) -> None:
     menu.setToolTipsVisible(True)
+    wrap_tooltips(menu)
 
 

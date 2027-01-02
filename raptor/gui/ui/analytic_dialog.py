@@ -45,6 +45,7 @@ from raptor.gui.ui.table_filter_bar import FilterBar
 from raptor.gui import i18n
 from raptor.gui.ui import msgbox
 from raptor.gui.ui.window_support import WorkerThread
+from raptor.gui.widgets.wrapped_tip import wrap_tooltips
 from raptor.gui.widgets.number_columns import SortHeader
 from raptor.gui.resources.design_tokens import (
     RADIUS, SPACING, TYPE, ThemeManager, active_colour, px)
@@ -567,6 +568,7 @@ class AnalyticDialog(QDialog):
             "Both modes with the current settings in one workbook; the "
             "other mode is worked out first if it has not been")
         menu.setToolTipsVisible(True)
+        wrap_tooltips(menu)
         self._export_both.triggered.connect(lambda: self.export_both())
         self._export.setMenu(menu)
         close = QPushButton("Close")

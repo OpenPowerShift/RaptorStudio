@@ -8,6 +8,7 @@ from __future__ import annotations
 from raptor.gui.ui.modality import exec_dialog
 
 from raptor.gui.ui.qtcompat import req
+from raptor.gui.widgets.wrapped_tip import keep_tooltips_wrapped
 from raptor.gui.plural import plural
 
 from raptor.gui.ui import msgbox
@@ -1594,6 +1595,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 lambda _floating: QTimer.singleShot(
                     0, self._sync_dock_tab_bars))
             dock.installEventFilter(self._panel_windows)
+            keep_tooltips_wrapped(dock)
         # Wide panels: Maximise, docked or not.
         for dock in (self._results_dock, self._data_tables_dock):
             self._add_maximise_button(dock)

@@ -4,19 +4,18 @@ from __future__ import annotations
 import faulthandler
 import sys
 
-from raptor.gui import app
+from raptor.gui import app, crash_log
 
 
 def test_crash_backtrace_survives_a_missing_stderr(monkeypatch, tmp_path):
-    log = tmp_path / "debug.log"
-    monkeypatch.setattr(app, "_debug_log_path", lambda create=True: log)
+    monkeypatch.setattr(crash_log, "folder", lambda create=True: tmp_path)
     monkeypatch.setattr(sys, "stderr", None)
     was_enabled = faulthandler.is_enabled()
     faulthandler.disable()
     try:
         app._enable_crash_backtrace()          # used to raise RuntimeError
         assert faulthandler.is_enabled()
-        assert log.exists()                    # it went to the file instead
+        assert list(tmp_path.glob("crash-*.log"))
     finally:
         faulthandler.disable()
         monkeypatch.undo()                     # stderr back before re-enabling
