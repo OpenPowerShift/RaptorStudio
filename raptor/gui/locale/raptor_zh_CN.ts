@@ -15151,6 +15151,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>其余 %1 项合计 %2</translation>
     </message>
     <message>
+      <source>cost in each %1 years</source>
+      <translation>每 %1 年的成本</translation>
+    </message>
+    <message>
       <source>one panel per hierarchy at %1</source>
       <translation>每个层级一个面板（%1）</translation>
     </message>
@@ -16627,6 +16631,46 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>%1 个部分</translation>
     </message>
     <message>
+      <source>Yearly costs by category</source>
+      <translation>按类别划分的年度成本</translation>
+    </message>
+    <message>
+      <source>mean over the runs, not discounted</source>
+      <translation>各次运行的平均值,未折现</translation>
+    </message>
+    <message>
+      <source>cost a year</source>
+      <translation>每年成本</translation>
+    </message>
+    <message>
+      <source>Capital (purchase)</source>
+      <translation>资本(购置)</translation>
+    </message>
+    <message>
+      <source>Running and other operating</source>
+      <translation>运行及其他运营</translation>
+    </message>
+    <message>
+      <source>Repair and repair hold</source>
+      <translation>维修与维修等待</translation>
+    </message>
+    <message>
+      <source>Crews and equipment</source>
+      <translation>人员与设备</translation>
+    </message>
+    <message>
+      <source>System downtime</source>
+      <translation>系统停机</translation>
+    </message>
+    <message>
+      <source>Lost flow (capacity)</source>
+      <translation>损失流量(容量)</translation>
+    </message>
+    <message>
+      <source>Fixed costs</source>
+      <translation>固定成本</translation>
+    </message>
+    <message>
       <source>%1 holds the largest share of system downtime (%2).</source>
       <translation>%1 占系统停机时间的最大份额（%2）。</translation>
     </message>
@@ -17005,6 +17049,42 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Where no capacity limit applies the capacity line runs along the top edge (Raptor records it as unlimited).</source>
       <translation>在没有容量限制的情况下，容量线沿上边缘延伸（Raptor 将其记录为无限）。</translation>
+    </message>
+    <message>
+      <source>Mean of %1.</source>
+      <translation>%1的平均值。</translation>
+    </message>
+    <message>
+      <source>All the years cost %1 a run.</source>
+      <translation>所有年份的成本为每次运行 %1。</translation>
+    </message>
+    <message>
+      <source>Year 0 is what was bought before the first year.</source>
+      <translation>第 0 年是第一年之前购置的内容。</translation>
+    </message>
+    <message>
+      <source>Year 0 is not drawn: %1 was bought before the first year.</source>
+      <translation>未绘制第 0 年:第一年之前购置了 %1。</translation>
+    </message>
+    <message>
+      <source>From year 1 on, the highest is year %1, at %2.</source>
+      <translation>从第 1 年起,最高的是第 %1 年,为 %2。</translation>
+    </message>
+    <message>
+      <source>Year 1 starts where the statistics start.</source>
+      <translation>第 1 年从统计开始处算起。</translation>
+    </message>
+    <message>
+      <source>Each bar is %1 years together.</source>
+      <translation>每个条形合计 %1 年。</translation>
+    </message>
+    <message>
+      <source>The last year is not a whole year.</source>
+      <translation>最后一年不足一整年。</translation>
+    </message>
+    <message>
+      <source>Approximate: some years end between two samples. Record the interim cost every %1.</source>
+      <translation>近似值:部分年份在两次记录之间结束。请每 %1 记录一次中间成本。</translation>
     </message>
     <message>
       <source>%1 loses the largest share of capacity (%2).</source>
@@ -17573,6 +17653,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>The slope is spend per time. A steepening line means costs are rising as the system ages.</source>
       <translation>斜率为单位时间的支出。线条变陡表示成本随系统老化而上升。</translation>
+    </message>
+    <message>
+      <source>One bar per year, split by kind of cost. See what drives each year and when the big bills come.</source>
+      <translation>每年一个条形,按成本类型划分。可看出每年的主要支出以及大额账单何时出现。</translation>
     </message>
     <message>
       <source>One bar per year. Use it to budget, and to see if costs climb as parts wear.</source>

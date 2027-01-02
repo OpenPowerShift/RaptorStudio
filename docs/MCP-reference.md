@@ -3950,9 +3950,11 @@ need capacity attribution; `annual-fan` and `annual-dots` need a run long
 enough for whole periods, and `annual-capacity-fan` (capacity delivered
 year by year) needs both. `importance-quadrant` needs
 `importance="both"` (RAW and RRW); `cost-pareto`, `cost-treemap`,
-`cost-categories`, `cost-cumulative` and `cost-annual` need cost
-analysis (the last three also need the interim cost report; the
-cumulative and annual views leave one-off capital out). Ask for them
+`cost-categories`, `cost-cumulative`, `cost-annual` and `cost-yearly` need
+cost analysis (the last three also need the interim cost report; the
+cumulative and annual views leave one-off capital out). `cost-yearly`
+stacks each year's cost by category, with the amounts of the table
+`results.yearly_costs`: run it with `interim_cost="yearly"`. Ask for them
 only when the run has those. `component-failures` counts every
 component failure; `reliability-curve` is the Kaplan–Meier survival
 curve. Over time: `availability-through-run`,

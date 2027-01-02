@@ -188,8 +188,10 @@ def _insight(win) -> Any:
              if hasattr(res, "_story_page") else None)
     if story is None or not getattr(res, "_report_data", None):
         return None
+    from raptor.api.fixed_costs import fixed_costs_of
     from raptor.api.insight import report_section
     from raptor.api.run import _rd_to_dict
+    from raptor.core.run_manifest import stats_start
     per_run = [_rd_to_dict(rd) for rd in res._report_data]
     attribution = (res._drivers_page.attribution()
                    if hasattr(res, "_drivers_page") else None)
@@ -201,6 +203,8 @@ def _insight(win) -> Any:
         section = report_section.from_parts(
             story, per_run, attribution=attribution,
             cost_runs=list(getattr(page, "_cost_runs", None) or []) or None,
+            stats_start=stats_start(getattr(res, "_manifest", None)),
+            fixed_costs=fixed_costs_of(win._rbd),
             currency=getattr(win._rbd, "currency", None))
         if page is not None:
             from raptor.api.insight import charts as chart_data

@@ -15151,6 +15151,10 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>os outros %1 juntos somam %2</translation>
     </message>
     <message>
+      <source>cost in each %1 years</source>
+      <translation>custo a cada %1 anos</translation>
+    </message>
+    <message>
       <source>one panel per hierarchy at %1</source>
       <translation>um painel por hierarquia em %1</translation>
     </message>
@@ -16627,6 +16631,46 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>%1 partes</translation>
     </message>
     <message>
+      <source>Yearly costs by category</source>
+      <translation>Custos anuais por categoria</translation>
+    </message>
+    <message>
+      <source>mean over the runs, not discounted</source>
+      <translation>média das execuções, sem desconto</translation>
+    </message>
+    <message>
+      <source>cost a year</source>
+      <translation>custo por ano</translation>
+    </message>
+    <message>
+      <source>Capital (purchase)</source>
+      <translation>Capital (compra)</translation>
+    </message>
+    <message>
+      <source>Running and other operating</source>
+      <translation>Funcionamento e outros custos operacionais</translation>
+    </message>
+    <message>
+      <source>Repair and repair hold</source>
+      <translation>Reparo e espera de reparo</translation>
+    </message>
+    <message>
+      <source>Crews and equipment</source>
+      <translation>Equipes e equipamentos</translation>
+    </message>
+    <message>
+      <source>System downtime</source>
+      <translation>Parada do sistema</translation>
+    </message>
+    <message>
+      <source>Lost flow (capacity)</source>
+      <translation>Fluxo perdido (capacidade)</translation>
+    </message>
+    <message>
+      <source>Fixed costs</source>
+      <translation>Custos fixos</translation>
+    </message>
+    <message>
       <source>%1 holds the largest share of system downtime (%2).</source>
       <translation>%1 concentra a maior parcela do tempo de inatividade do sistema (%2).</translation>
     </message>
@@ -17005,6 +17049,42 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Where no capacity limit applies the capacity line runs along the top edge (Raptor records it as unlimited).</source>
       <translation>Onde nenhum limite de capacidade se aplica, a linha de capacidade corre pela borda superior (o Raptor o registra como ilimitado).</translation>
+    </message>
+    <message>
+      <source>Mean of %1.</source>
+      <translation>Média de %1.</translation>
+    </message>
+    <message>
+      <source>All the years cost %1 a run.</source>
+      <translation>Todos os anos custam %1 por execução.</translation>
+    </message>
+    <message>
+      <source>Year 0 is what was bought before the first year.</source>
+      <translation>O ano 0 é o que foi comprado antes do primeiro ano.</translation>
+    </message>
+    <message>
+      <source>Year 0 is not drawn: %1 was bought before the first year.</source>
+      <translation>O ano 0 não é desenhado: %1 foram comprados antes do primeiro ano.</translation>
+    </message>
+    <message>
+      <source>From year 1 on, the highest is year %1, at %2.</source>
+      <translation>A partir do ano 1, o mais alto é o ano %1, com %2.</translation>
+    </message>
+    <message>
+      <source>Year 1 starts where the statistics start.</source>
+      <translation>O ano 1 começa onde as estatísticas começam.</translation>
+    </message>
+    <message>
+      <source>Each bar is %1 years together.</source>
+      <translation>Cada barra reúne %1 anos.</translation>
+    </message>
+    <message>
+      <source>The last year is not a whole year.</source>
+      <translation>O último ano não é um ano completo.</translation>
+    </message>
+    <message>
+      <source>Approximate: some years end between two samples. Record the interim cost every %1.</source>
+      <translation>Aproximado: alguns anos terminam entre dois registros. Registre o custo intermediário a cada %1.</translation>
     </message>
     <message>
       <source>%1 loses the largest share of capacity (%2).</source>
@@ -17573,6 +17653,10 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>The slope is spend per time. A steepening line means costs are rising as the system ages.</source>
       <translation>A inclinação é o gasto por tempo. Uma linha cada vez mais íngreme indica custos crescentes com o envelhecimento.</translation>
+    </message>
+    <message>
+      <source>One bar per year, split by kind of cost. See what drives each year and when the big bills come.</source>
+      <translation>Uma barra por ano, dividida por tipo de custo. Mostra o que pesa em cada ano e quando chegam as contas grandes.</translation>
     </message>
     <message>
       <source>One bar per year. Use it to budget, and to see if costs climb as parts wear.</source>

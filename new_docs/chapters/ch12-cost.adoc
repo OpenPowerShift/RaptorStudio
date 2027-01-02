@@ -405,7 +405,14 @@ million. Guess first: is that too high or too low for a *new* farm?
   from the day the farm is new.
 . Under *Recording*, click *Each year* beside *Record every*.
 . Press kbd:[F5].
-. Select *File → Print and Export → Export Tables…*.
+. Select the *Charts* tab, then *Yearly costs by category* in the *Cost*
+  group. Each bar is a year, split into its kinds of cost.
++
+[[fig-windfarm7-cost-yearly]]
+.A new farm's costs climb for about ten years
+image::windfarm7-cost-yearly.png["The chart Yearly costs by category: year 0 is $1M of spares; from year 1 the bars climb from about $0.7M to about $2M a year, and most of the climb is spares, crews and equipment"]
+. Select *File → Print and Export → Export Tables…*. The table has the
+  same amounts as the chart.
 . Under the results, tick *Yearly costs* and export it as CSV.
 . Open the file in a spreadsheet. In an empty cell, type
   `=SUMPRODUCT(L2:L22/1.08^A2:A22)`. Column A is the *Year* and column L

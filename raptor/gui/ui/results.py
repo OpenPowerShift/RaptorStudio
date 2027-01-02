@@ -3082,6 +3082,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 model_hier = bool(model_hierarchies(rbd))
                 model_phases = bool(phases_of(rbd))
             from raptor.core.run_manifest import stats_start as run_stats_start
+            from raptor.api.fixed_costs import fixed_costs_of
+            page.set_fixed_costs(fixed_costs_of(rbd))
             page.set_inputs(
                 per_run=per_run, attribution=attribution,
                 importance=importance,

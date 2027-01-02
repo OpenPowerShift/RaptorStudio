@@ -443,6 +443,33 @@ SAMPLES = {
     'Where no capacity limit applies the capacity line runs along the top edge (Raptor records it as unlimited).': (
         'Run 3: lowest flow 40. Where no capacity limit applies the capacity line runs along the top edge (Raptor records it as unlimited).',
         'Execução 3: fluxo mínimo de 40. Onde nenhum limite de capacidade se aplica, a linha de capacidade corre pela borda superior (o Raptor o registra como ilimitado).'),
+    'Mean of %1.': (
+        'Mean of 60 runs.',
+        'Média de 60 execuções.'),
+    'All the years cost %1 a run.': (
+        'All the years cost $36.0M a run.',
+        'Todos os anos custam $36.0M por execução.'),
+    'Year 0 is what was bought before the first year.': (
+        'Year 0 is what was bought before the first year.',
+        'O ano 0 é o que foi comprado antes do primeiro ano.'),
+    'Year 0 is not drawn: %1 was bought before the first year.': (
+        'Year 0 is not drawn: $5.00M was bought before the first year.',
+        'O ano 0 não é desenhado: $5.00M foram comprados antes do primeiro ano.'),
+    'From year 1 on, the highest is year %1, at %2.': (
+        'From year 1 on, the highest is year 18, at $2.32M.',
+        'A partir do ano 1, o mais alto é o ano 18, com $2.32M.'),
+    'Year 1 starts where the statistics start.': (
+        'Year 1 starts where the statistics start.',
+        'O ano 1 começa onde as estatísticas começam.'),
+    'Each bar is %1 years together.': (
+        'Each bar is 5 years together.',
+        'Cada barra reúne 5 anos.'),
+    'The last year is not a whole year.': (
+        'The last year is not a whole year.',
+        'O último ano não é um ano completo.'),
+    'Approximate: some years end between two samples. Record the interim cost every %1.': (
+        'Approximate: some years end between two samples. Record the interim cost every 8,760.',
+        'Aproximado: alguns anos terminam entre dois registros. Registre o custo intermediário a cada 8,760.'),
     '%1 loses the largest share of capacity (%2).': (
         'Utility_A loses the largest share of capacity (40.2 %).',
         'Utility_A perde a maior parcela da capacidade (40.2 %).'),

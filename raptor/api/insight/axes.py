@@ -378,6 +378,30 @@ def period_axis(n: int) -> tuple[tuple[float, float], list[float]]:
     return (1.0, float(n)), ticks or [1.0, float(n)]
 
 
+def stack(row: dict[str, Any], parts: Sequence[dict[str, Any]]
+          ) -> list[tuple[dict[str, Any], float, float]]:
+    """(part, low, high) for each part of a stacked bar, away from zero: an
+    income (a negative cost) goes below it."""
+    out = []
+    up = down = 0.0
+    for part in parts:
+        amount = float(row["parts"].get(part["key"]) or 0.0)
+        if amount > 0:
+            out.append((part, up, up + amount))
+            up += amount
+        elif amount < 0:
+            out.append((part, down + amount, down))
+            down += amount
+    return out
+
+
+def stack_range(rows: Sequence[dict[str, Any]]) -> tuple[float, float]:
+    """The value axis of stacked bars: it always has zero on it."""
+    ups = [sum(v for v in row["parts"].values() if v > 0) for row in rows]
+    downs = [sum(v for v in row["parts"].values() if v < 0) for row in rows]
+    return nice_range(min(0.0, *downs), max(0.0, *ups) or 1.0, 5)
+
+
 #: (left, top, width, height) of a placed label, in drawing units
 Rect = tuple[float, float, float, float]
 

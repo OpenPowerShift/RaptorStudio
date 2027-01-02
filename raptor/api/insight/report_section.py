@@ -25,7 +25,9 @@ def from_run(workspace: Any, run_id: str, *, rbd: Any = None,
     from raptor.api.insight import drivers
     from raptor.api.insight.story import from_run as story_from_run
     from raptor.api.run import run_dir
-    from raptor.api.run_tables import read_per_run, run_currency
+    from raptor.api.run_tables import (
+        read_per_run, run_currency, yearly_cost_inputs,
+    )
 
     story = story_from_run(workspace, run_id)
     per_run = read_per_run(run_dir(workspace, run_id), run_id) or []
@@ -41,6 +43,7 @@ def from_run(workspace: Any, run_id: str, *, rbd: Any = None,
         cost_runs = None
     return from_parts(story, per_run, attribution=attribution, rbd=rbd,
                       suppressed=suppressed, cost_runs=cost_runs,
+                      **yearly_cost_inputs(workspace, run_id),
                       currency=(getattr(rbd, "currency", None)
                                 or run_currency(workspace, run_id)))
 
@@ -51,6 +54,8 @@ def from_parts(story: Any, per_run: list[dict], *,
                findings: list[dict[str, Any]] | None = None,
                suppressed: list[dict[str, Any]] | None = None,
                cost_runs: list[dict[str, Any]] | None = None,
+               stats_start: float = 0.0,
+               fixed_costs: dict[str, float] | None = None,
                currency: str | None = None) -> InsightSection:
     """Build the section from data the caller already holds (the GUI path),
     money in `currency` (default: `rbd`'s, else "$").  See `_from_parts`."""
@@ -59,7 +64,8 @@ def from_parts(story: Any, per_run: list[dict], *,
     with _currency(currency or getattr(rbd, "currency", None)):
         section = _from_parts(story, per_run, attribution=attribution, rbd=rbd,
                               charts_in=charts_in, findings=findings,
-                              suppressed=suppressed, cost_runs=cost_runs)
+                              suppressed=suppressed, cost_runs=cost_runs,
+                              stats_start=stats_start, fixed_costs=fixed_costs)
         section.charts = [chart_data.with_currency_stamp(spec)
                           for spec in section.charts]
     return section
@@ -70,7 +76,9 @@ def _from_parts(story: Any, per_run: list[dict],  # noqa: C901, PLR0912, PLR0915
                 rbd: Any = None, charts_in: list[Any] | None = None,
                 findings: list[dict[str, Any]] | None = None,
                 suppressed: list[dict[str, Any]] | None = None,
-                cost_runs: list[dict[str, Any]] | None = None
+                cost_runs: list[dict[str, Any]] | None = None,
+                stats_start: float = 0.0,
+                fixed_costs: dict[str, float] | None = None
                 ) -> InsightSection:
     """Build the section from data the caller already holds (the GUI path).
 
@@ -108,6 +116,8 @@ def _from_parts(story: Any, per_run: list[dict],  # noqa: C901, PLR0912, PLR0915
         year = year_length(str(story_dict.get("units") or "hours"))
         if year is not None:            # miles and cycles have no years
             specs.append(chart_data.cost_annual(cost_runs, year=year))
+            specs.append(chart_data.cost_yearly(cost_runs, year, stats_start,
+                                                fixed_costs))
     if not provided and attribution:
         capacity = attribution.get("capacity") or {}
         if capacity.get("elements"):

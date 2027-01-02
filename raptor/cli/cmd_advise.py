@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import sys
 
-from typing import Any
+from typing import Any, Literal
 
 from raptor.cli import exitcodes as X
 from raptor.cli.common import (
@@ -400,7 +400,9 @@ def explain_command(args: Any) -> int:  # noqa: C901, PLR0912, PLR0915 - one com
                     and not chart_name.startswith("capacity") else None)
             from raptor.cli.common import parse_duration
             # the cost charts over time need the interim cost report
-            cost_plot = True if chart_name in charts.COST_SERIES_CHARTS else None
+            cost_plot: bool | Literal["yearly"] | None = (
+                "yearly" if chart_name == "cost-yearly" else
+                True if chart_name in charts.COST_SERIES_CHARTS else None)
             result = run_api.run(ws, mid, num_runs=args.runs, workers=max(1, args.jobs),
                                  seed=args.seed, attribution=True,
                                  availability_plot=plot,
@@ -411,6 +413,10 @@ def explain_command(args: Any) -> int:  # noqa: C901, PLR0912, PLR0915 - one com
                                  **progress_options(args.progress))
         except run_api.RunError as exc:
             raise CliError(f"cannot simulate: {exc}", X.RUNTIME) from exc
+        except ValueError as exc:       # a model without costs or years
+            if cost_plot != "yearly":
+                raise
+            raise CliError(str(exc), X.USAGE) from exc
         for warning in result.warnings:
             eprint(f"warning: {warning}")
         if args.workspace:
@@ -676,6 +682,9 @@ def _chart_for(ws: Any, run_id: str, name: str | None,  # noqa: C901, PLR0912 - 
         if name in charts.COST_SERIES_CHARTS:
             from raptor.api.insight.cost_series import stored_runs
             cost_runs = stored_runs(ws, run_id)
+        if name == "cost-yearly":
+            from raptor.api.run_tables import yearly_cost_inputs
+            over_time.update(yearly_cost_inputs(ws, run_id))
         # Cost by category also draws from the end-of-run tables (#651)
         cost_totals = (charts.stored_category_totals(ws, run_id)
                        if name == "cost-categories" else None)

@@ -22,7 +22,7 @@ from typing import Any
 from raptor.api.insight.attribution import CAUSE_LABELS
 from raptor.api.insight.axes import (
     FAN_LINE_MIN, compact, currency, fit_dots, fit_dots_shared, format_value, log_ticks, nice_range, nice_ticks, pct,
-    period_axis, place_labels, ribbon_coverage, tick_text,
+    period_axis, place_labels, ribbon_coverage, stack, stack_range, tick_text,
 )
 from raptor.api.insight import palette as _palette
 from raptor.api.insight.charts import ChartSpec
@@ -609,6 +609,9 @@ def _key(spec: ChartSpec) -> list[tuple[str, str]]:  # noqa: C901, PLR0912
     (`_swatch` says how a fill is drawn)."""
     if spec.kind in _FIXED_KEYS:
         return list(_FIXED_KEYS[spec.kind]) + _whisker_key(spec)
+    if spec.kind == "stacked_bars":
+        return [(str(part["label"]), str(part["colour"]))
+                for part in spec.provenance.get("parts") or []]
     if spec.kind == "scatter":
         return _whisker_key(spec)
     if spec.kind == "exceedance":
@@ -1251,6 +1254,33 @@ def _fan(spec: ChartSpec, area: _Box) -> list[str]:
     if target is not None:
         _target_line(out, frame, target, horizontal=True,
                      label=f"{_target_word(spec)} {format_value(target, fmt, 5)}")
+    return out
+
+
+def _stacked_bars(spec: ChartSpec, area: _Box) -> list[str]:
+    """One bar a year, its parts stacked from zero with a gap between them."""
+    rows = spec.series
+    if not rows:
+        return []
+    low, high = stack_range(rows)
+    out: list[str] = []
+    frame = _frame(out, spec, area, x_range=(0.5, len(rows) + 0.5),
+                   y_range=(low, high), x_ticks=[], y_fmt=_fmt_of(spec))
+    slot = frame.x(2) - frame.x(1)
+    width = min(40.0, slot * 0.7)
+    last_right = -1e9
+    for i, row in enumerate(rows):
+        x = frame.x(i + 1)
+        for part, lo, hi in stack(row, spec.provenance["parts"]):
+            top, bottom = frame.y(hi), frame.y(lo)
+            gap = min(1.5, (bottom - top) * 0.3) if lo > 0 else 0.0
+            out.append(_rect(x - width / 2, top, width, bottom - top - gap,
+                             part["colour"]))
+        text = str(row["name"])
+        if x - _width(text) / 2 >= last_right + 6:
+            out.append(_text(x, frame.box.bottom + 15, text, size=10,
+                             anchor="middle", colour=MUTED))
+            last_right = x + _width(text) / 2
     return out
 
 
@@ -2227,6 +2257,7 @@ _RENDERERS: dict[str, Callable[[ChartSpec, _Box], list[str]]] = {
     "capacity_pareto": _capacity_pareto,
     "scatter": _scatter,
     "fan": _fan,
+    "stacked_bars": _stacked_bars,
     "treemap": _treemap,
     "icicle": _icicle,
     "ribbon": _ribbon,
