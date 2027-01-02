@@ -350,12 +350,18 @@ system downtime and lost flow. The last two rows are kept apart from the rest.
 runs (a box when there are three years or fewer), the light band covers 9 runs in
 10, and the line is the median. The one-off capital purchase is left out, so that
 the first year does not hide the others.
+
+|*Yearly costs by category*
+|One bar for each year, split by category: the mean over the runs. The bars are the
+rows of the <<yearly-costs,*Yearly costs*>> table, and <<fixed-costs,fixed yearly
+costs>> are a part of their own. A year 0 that would flatten the other bars is not
+drawn; the caption gives its amount. Over 30 years, each bar is 5 years or more.
 |===
 
-*Cost by category* needs only the cost analysis. The two charts over time also need
+*Cost by category* needs only the cost analysis. The three charts over time also need
 *Interim cost* under *Run panel ▸ Recording*, with *Record every* shorter than the
 run. From a terminal, use `raptor run -r interim-cost`, or `raptor explain --chart
-cost-annual`, which records it for you. Over MCP, use
+cost-annual` (or `cost-yearly`), which records it for you. Over MCP, use
 `simulate(interim_cost=true)`.
 
 The interim report samples at its interval and never exactly at the end of a run.
@@ -384,7 +390,6 @@ RAPTOR Studio does not discount.
   They do not add up over the years. For the spread of an NPV, work out one NPV for
   each run from the second table.
 * The years of a run add up to its Grand total.
-
 * <<fixed-costs,Fixed yearly costs>> have columns of their own at the end, with the
   total that includes them.
 

@@ -3311,11 +3311,12 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         """Show the model's fixed yearly costs on the Run panel and, when
         they were just `changed`, on the Cost page of the results."""
         from raptor.api.fixed_costs import fixed_costs_of
-        self._run_panel.set_fixed_costs(
-            sum(fixed_costs_of(self._rbd).values()))
+        costs = fixed_costs_of(self._rbd)
+        self._run_panel.set_fixed_costs(sum(costs.values()))
         results = getattr(self, "_results", None)
         if changed and results is not None:
             results._populate_details(getattr(results, "_final_lines", []) or [])
+            results._charts_page.set_fixed_costs(costs)
 
     def _apply_currency(self, *, changed: bool = False) -> None:
         """Show money in the model's currency everywhere: the Run panel's

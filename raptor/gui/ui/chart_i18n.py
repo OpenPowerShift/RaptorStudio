@@ -461,6 +461,9 @@ def _translate_provenance(spec: Any) -> tuple[dict[str, Any], bool]:
     if isinstance(labels, dict) and labels:
         new["group_labels"] = {key: word(val) if isinstance(val, str) else val
                                for key, val in labels.items()}
+    if isinstance(prov.get("parts"), list):
+        new["parts"] = [{**part, "label": word(part["label"])}
+                        for part in prov["parts"]]
     nodes = prov.get("nodes")
     if isinstance(nodes, list):
         fixed = {"generated", "delivered", "lost", "unattributed"}

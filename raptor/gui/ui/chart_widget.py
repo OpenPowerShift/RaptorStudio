@@ -32,7 +32,7 @@ from raptor.api.insight import ranking
 from raptor.api.insight.attribution import CAUSE_LABELS
 from raptor.api.insight.axes import (
     FAN_LINE_MIN, compact, currency, fit_dots, fit_dots_shared, format_value, log_ticks, nice_range, nice_ticks, pct,
-    period_axis, place_labels, ribbon_coverage, tick_text,
+    period_axis, place_labels, ribbon_coverage, stack, stack_range, tick_text,
 )
 from raptor.api.insight.charts import ChartSpec, bubble_tip, downtime_words
 from raptor.gui.i18n import translate_source
@@ -608,6 +608,9 @@ class ChartWidget(QWidget):
                 entries.append((chart_i18n.word(str(row.get("name") or "")),
                                 self._layer_swatch(painter, palette,
                                                    {"role": "line", "colour": palette[tone]})))
+        if spec.kind == "stacked_bars":
+            entries += [(str(part["label"]), solid(part["colour"]))
+                        for part in spec.provenance.get("parts") or []]
         if spec.kind == "timeline":
             from raptor.api.insight.timecharts import in_key
             for layer in filter(in_key, spec.series):
@@ -1634,6 +1637,42 @@ class ChartWidget(QWidget):
             return [(QPointF(frame.x(i + 1), frame.y(mids[i])), text)]
 
         self._probe = (frame, read)
+
+    def _paint_stacked_bars(self, painter, spec, palette, area) -> None:
+        """One bar a year, its parts stacked from zero with a gap between."""
+        rows = spec.series
+        if not rows:
+            return self._paint_none(painter, spec, palette, area)
+        fmt = self._fmt()
+        parts = spec.provenance["parts"]
+        frame = self._frame(painter, spec, palette, area,
+                            x_range=(0.5, len(rows) + 0.5), x_ticks=[],
+                            y_range=stack_range(rows), y_fmt=fmt)
+        slot = frame.x(2) - frame.x(1)
+        width = min(40.0, slot * 0.7)
+        fm = QFontMetrics(self.font())
+        last_right = -1e9
+        for i, row in enumerate(rows):
+            drawn = self._grown(i, len(rows))
+            x = frame.x(i + 1)
+            lines = [chart_i18n.fmt("year %1", row["name"])
+                     + f": {format_value(row['value'], fmt, 4)}"]
+            for part, lo, hi in stack(row, parts):
+                top, bottom = frame.y(hi * drawn), frame.y(lo * drawn)
+                gap = min(1.5, (bottom - top) * 0.3) if lo > 0 else 0.0
+                painter.fillRect(QRectF(x - width / 2, top, width,
+                                        bottom - top - gap), QColor(part["colour"]))
+                amount = float(row["parts"][part["key"]])
+                lines.insert(1, f"{part['label']}: {format_value(amount, fmt, 4)}")
+            text = str(row["name"])
+            half = fm.horizontalAdvance(text) / 2
+            if x - half >= last_right + 6:
+                painter.setPen(QColor(palette["muted"]))
+                painter.drawText(QPointF(x - half, frame.rect.bottom() + 4 + fm.ascent()),
+                                 text)
+                last_right = x + half
+            self._hit(QRectF(x - slot / 2, frame.rect.top(), slot,
+                             frame.rect.height()), "year", text, "\n".join(lines))
 
     def _paint_period_boxes(self, painter, palette, frame, rows) -> None:
         """One box per period: no line to suggest a trend between them."""

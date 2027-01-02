@@ -36,6 +36,7 @@ from raptor.api.insight.story import FRACTION_FIELDS, Story
 #: (left to right). A kind that is not here is shown finished.
 MOTION: dict[str, str] = {
     "dot_plot": "steps", "pareto": "steps", "capacity_pareto": "steps",
+    "stacked_bars": "steps",
     "waterfall": "steps",
     "convergence": "sweep", "curve": "sweep", "ribbon": "sweep",
     "timeline": "sweep", "exceedance": "sweep", "fan": "sweep",

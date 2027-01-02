@@ -977,7 +977,8 @@ print("shot feeder-radial-diagram")
 # prices); the Run panel's Results to calculate and Recording with the
 # cost values; the 1,000-trial run (one core, about 10 min), the Final
 # Results Cost tab, and the Charts tab's Cost by category and Cost
-# treemap.
+# treemap; then a second 1,000-trial run from year 0 for Yearly costs by
+# category.
 w.reset_layout()
 _settle(0.3)
 w._advisor_dock.hide()
@@ -1047,6 +1048,26 @@ _cpage = w._results._charts_page
 _cpage.depth_box.setCurrentIndex(_cpage.depth_box.findData(1))
 _settle(3)
 shot("windfarm7-cost-treemap")
+w._give_canvas_room(force=True)
+# The same farm from new, with its cost sampled at each year end: Yearly
+# costs by category ("Going further"). Loaded again, so that no results on
+# screen lock the settings.
+load("WindFarm7")
+w._set_exp_field("start_stats", 0.0)
+w._show_run_panel()
+_settle(0.5)
+w._run_panel._cost_yearly.click()
+trials(1000)
+run(timeout=2400)
+_tabs = w._results._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Charts"))
+w._results_dock.raise_()
+w.resizeDocks([w._results_dock], [620], _Qt.Orientation.Vertical)
+_settle(1)
+w._results._charts_page.select("cost-yearly")
+_settle(3)
+shot("windfarm7-cost-yearly")
 w._give_canvas_room(force=True)
 
 # 71. ch-capstone-windfarm: WindFarm8 (WindFarm7 with the tender's 97 %

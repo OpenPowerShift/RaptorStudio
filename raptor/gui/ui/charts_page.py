@@ -204,6 +204,7 @@ class ChartsPage(QWidget):
         self._ao_runs: list[dict[str, Any]] = []
         self._cap_runs: list[dict[str, Any]] = []
         self._cost_runs: list[dict[str, Any]] = []
+        self._fixed_costs: dict[str, float] = {}
         self._y_floor = 0.0
         self._wanted = "Run-to-run outcome"
         #: hierarchy id/name for the scope chip, or None for the system
@@ -1374,6 +1375,13 @@ class ChartsPage(QWidget):
         """What `set_cost_series` was given, for the yearly cost tables."""
         return self._cost_runs
 
+    def set_fixed_costs(self, costs: dict[str, float]) -> None:
+        """The model's fixed yearly costs, a part of *Yearly costs by category*."""
+        if costs != self._fixed_costs:
+            self._fixed_costs = dict(costs)
+            self._invalidate_chart_cache()
+            self._rebuild()
+
     def set_y_floor(self, value: float) -> None:
         """The model's saved axis floor (no signal: loading is not an edit)."""
         self._y_floor = max(0.0, min(0.999999, float(value)))
@@ -2119,9 +2127,13 @@ class ChartsPage(QWidget):
                 ("cost-cumulative", "Cumulative operating cost over time",
                  lambda: charts.cost_cumulative(self._cost_runs)),
                 ("cost-annual", "Operating cost per year",
-                 lambda: charts.cost_annual(self._cost_runs, year=year or 1.0))):
+                 lambda: charts.cost_annual(self._cost_runs, year=year or 1.0)),
+                ("cost-yearly", "Yearly costs by category",
+                 lambda: charts.cost_yearly(
+                     self._cost_runs, year or 1.0, i.get("stats_start") or 0.0,
+                     self._fixed_costs))):
             add(key, title, "Cost", build,
-                no_cost_runs or ("" if year is not None or key != "cost-annual" else
+                no_cost_runs or ("" if year is not None or key == "cost-cumulative" else
                                  "The cost per year needs a model that counts "
                                  f"time; this model counts {i.get('units')}."),
                 needs=(() if self._cost_runs else

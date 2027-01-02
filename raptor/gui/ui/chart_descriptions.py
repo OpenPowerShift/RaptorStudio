@@ -53,6 +53,7 @@ DESCRIPTIONS: dict[str, str] = {
     "cost-treemap": "Bigger area means higher cost. Helps spot spending in small elements added up.",
     "cost-categories": "Splits life-cycle cost into its categories. Find the biggest one and start there.",
     "cost-cumulative": "The slope is spend per time. A steepening line means costs are rising as the system ages.",
+    "cost-yearly": "One bar per year, split by kind of cost. See what drives each year and when the big bills come.",
     "cost-annual": "One bar per year. Use it to budget, and to see if costs climb as parts wear.",
     "importance-quadrant": "Top right matters both when it fails and when improved. Spend spares and money there.",
 }

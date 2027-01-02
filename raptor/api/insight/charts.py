@@ -340,6 +340,12 @@ def _csv_table(chart: ChartSpec) -> tuple[list[str], list[list[Any]]]:  # noqa: 
                  *columns, "total"],
                 [[row.get("name"), *[row.get("cells", {}).get(c) for c in columns],
                   row.get("total")] for row in chart.series])
+    if chart.kind == "stacked_bars":
+        parts = chart.provenance.get("parts") or []
+        return ([chart.x_label, "length (years)", *(p["label"] for p in parts), "total"],
+                [[row["name"], row["length"],
+                  *(row["parts"][p["key"]] for p in parts), row["value"]]
+                 for row in chart.series])
     if chart.kind == "hops":
         hop_names = [str(row.get("name")) for row in chart.series]
         count = max((len(row.get("runs") or []) for row in chart.series), default=0)
@@ -410,6 +416,12 @@ def _kind_lines(chart: ChartSpec,  # noqa: C901, PLR0912 - one branch per chart 
                 f" · {int(row.get('members') or 0)} inside, "
                 f"{int(row.get('starters') or 0)} started an outage"
                 for row in rows]
+    if chart.kind == "stacked_bars":
+        labels = {p["key"]: p["label"] for p in chart.provenance.get("parts") or []}
+        return [f"  {chart.x_label} {row['name']}: {row_value(row['value'])} ("
+                + ", ".join(f"{labels[key]} {row_value(amount)}"
+                            for key, amount in row["parts"].items() if amount)
+                + ")" for row in rows]
     if chart.kind == "hops":
         return [f"  {row.get('name')}: mean {row_value(float(row.get('value') or 0))}"
                 f", highest in {int(row.get('first') or 0)} of "
@@ -1392,7 +1404,8 @@ COST_CHARTS = ("cost-pareto", "cost-treemap", "cost-categories",
                "cost-cumulative", "cost-annual")
 #: The cost charts drawn from the interim cost report
 #: (`cost_series.stored_runs`), not from the end-of-run cost tables.
-COST_SERIES_CHARTS = ("cost-categories", "cost-cumulative", "cost-annual")
+COST_SERIES_CHARTS = ("cost-categories", "cost-cumulative", "cost-annual",
+                      "cost-yearly")
 
 #: Colour-blind-safe line colours for the cost categories.
 COST_COLOURS = ("#0072B2", "#D55E00", "#009E73", "#CC79A7",
@@ -1537,6 +1550,115 @@ def cost_annual(cost_runs: list[dict[str, Any]] | None,
         "operating cost a year", series=rows, caption=caption,
         provenance={"runs": len(cost_runs or []), "format": "money",
                     "years": len(rows), "excludes_capital": True})
+
+
+#: The most bars of `cost_yearly`; a longer run has several years to a bar.
+YEARLY_BARS = 30
+#: Year 0 (the first purchases) is left off when it is over this many times
+#: the next tallest bar: it would flatten all the others.
+_TALL_YEAR_0 = 2.5
+FIXED_COST_LABEL = "Fixed costs"
+FIXED_COST_COLOUR = "#7A4B2A"
+
+
+def _year_blocks(rows: list[dict[str, Any]]) -> tuple[int, list[dict[str, Any]]]:
+    """`rows` (year 0 first), at most `YEARLY_BARS` bars of 1, 5, 10... years."""
+    last = rows[-1]["year"]
+    size = next(n for k in range(12) for n in (10 ** k, 5 * 10 ** k)
+                if last <= YEARLY_BARS * n)
+    if size == 1:
+        return 1, [{**row, "name": str(row["year"])} for row in rows]
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        block = -(-row["year"] // size)
+        if out and out[-1]["block"] == block:
+            have = out[-1]
+            have["length"] += row["length"]
+            for key, amount in row["parts"].items():
+                have["parts"][key] += amount
+        else:
+            out.append({**row, "block": block, "parts": dict(row["parts"])})
+        first = (block - 1) * size + 1 if block else 0
+        out[-1]["name"] = (str(row["year"]) if first == row["year"]
+                           else f"{first}-{row['year']}")
+    return size, out
+
+
+def _yearly_notes(bars: list[dict[str, Any]], tallest: dict[str, Any] | None,
+                  hidden: bool) -> list[str]:
+    """The caption of `cost_yearly`: the sum, year 0 and the `tallest` bar."""
+    whole = sum(bar["value"] for bar in bars)
+    notes = [f"All the years cost {format_value(whole, 'money')} a run."]
+    if hidden:
+        notes.append(f"Year 0 is not drawn: {format_value(bars[0]['value'], 'money')} "
+                     "was bought before the first year.")
+    elif bars[0]["value"]:
+        notes.append("Year 0 is what was bought before the first year.")
+    if tallest is not None and tallest["value"] > 0:
+        notes.append(f"From year 1 on, the highest is year {tallest['name']}, at "
+                     f"{format_value(tallest['value'], 'money')}.")
+    return notes
+
+
+def cost_yearly(cost_runs: list[dict[str, Any]] | None, year: float = 8760.0,
+                start: float = 0.0,
+                fixed: Mapping[str, float] | None = None) -> ChartSpec:
+    """Each year's mean cost, one bar a year split by category (#904).
+
+    The bars are the rows of the *Yearly costs* table (`cash_flow`), with the
+    model's `fixed` yearly costs as a part of their own. `start` is where the
+    statistics start, in the model's units."""
+    from raptor.api.insight.cash_flow import cash_flow, interval, mean_years
+    title, subtitle = "Yearly costs by category", "mean over the runs, not discounted"
+
+    def nothing(why: str) -> ChartSpec:
+        return ChartSpec("stacked_bars", title, subtitle, "year", "cost a year",
+                         caption=why, provenance={"runs": len(cost_runs or []),
+                                                  "format": "money"})
+
+    if not _cost_lines_ok(cost_runs):
+        return nothing(_NO_INTERIM)
+    flow = cash_flow(list(cost_runs or []), year, max(0.0, start))
+    means = mean_years(flow)
+    if not means:
+        return nothing("The runs ended before the statistics started.")
+    a_year = sum((fixed or {}).values())
+    colours = dict(zip(cost_series.CATEGORIES, COST_COLOURS, strict=True))
+    parts = [{"key": "fixed", "label": FIXED_COST_LABEL, "colour": FIXED_COST_COLOUR},
+             *({"key": key, "label": cost_series.CATEGORY_LABELS[key],
+                "colour": colours[key]} for key in cost_series.CATEGORIES)]
+    size, rows = _year_blocks([
+        {"year": row["year"], "length": row["length"],
+         "parts": {"fixed": a_year * row["length"] * row["runs"] / flow.runs,
+                   **row["costs"]}} for row in means])
+    bars = [{"name": row["name"], "value": sum(row["parts"].values()),
+             "length": row["length"], "parts": row["parts"]} for row in rows]
+    first, later = bars[0], bars[1:]
+    tallest = max(later, key=lambda bar: bar["value"], default=None)
+    hidden = tallest is not None and tallest["value"] > 0 and (
+        first["value"] > _TALL_YEAR_0 * tallest["value"])
+    notes = _yearly_notes(bars, tallest if len(later) > 1 else None, hidden)
+    if start > 0:
+        notes.append("Year 1 starts where the statistics start.")
+    if size > 1:
+        notes.append(f"Each bar is {size} years together.")
+    if means[-1]["year"] and means[-1]["length"] < 1 - 1e-6:
+        notes.append("The last year is not a whole year.")
+    if not flow.exact:
+        notes.append("Approximate: some years end between two samples. Record "
+                     f"the interim cost every {interval(year, max(0.0, start)):,.10g}.")
+    caption = " ".join([f"Mean of {runs_text(flow.runs)}.", *notes])
+    shown = later if hidden or not first["value"] else bars
+    used = [part for part in parts if any(bar["parts"][part["key"]] for bar in shown)]
+    for bar in shown:
+        bar["parts"] = {part["key"]: bar["parts"][part["key"]] for part in used}
+    return ChartSpec(
+        "stacked_bars", title, subtitle, "year",
+        "cost a year" if size == 1 else f"cost in each {size} years",
+        series=shown, caption=caption,
+        provenance={"runs": flow.runs, "format": "money", "parts": used,
+                    "years_a_bar": size, "exact": flow.exact,
+                    **({"year_0": first["value"]} if hidden else {})})
 
 
 def stored_importance(workspace: Any, run_id: str) -> dict[str, Any] | None:
@@ -3715,6 +3837,7 @@ CHARTS = {
     "cost-categories": cost_categories,
     "cost-cumulative": cost_cumulative,
     "cost-annual": cost_annual,
+    "cost-yearly": cost_yearly,
     "outage-anatomy": outage_anatomy,
     "ensemble-ribbon": ensemble_ribbon,
     "hierarchy-scorecard": hierarchy_scorecard,
@@ -3759,7 +3882,8 @@ _ON_THE_CLOCK = frozenset({
     "reliability-curve", "ensemble-ribbon", "hierarchy-overlay",
     "hierarchy-ribbon", "annual-fan", "annual-dots", "annual-capacity-fan",
     "availability-through-run", "interval-availability", "availability-band",
-    "capacity-through-run", "capacity-band", "cost-cumulative", "cost-annual"})
+    "capacity-through-run", "capacity-band", "cost-cumulative", "cost-annual",
+    "cost-yearly"})
 
 
 def phase_scope_reason(name: str) -> str:
@@ -3866,7 +3990,7 @@ _SYSTEM_ONLY = {
     "ensemble-ribbon", "capacity-waterfall", "annual-fan", "annual-dots",
     "annual-capacity-fan", "interval-availability", "availability-through-run",
     "availability-band", "capacity-through-run", "capacity-band",
-    "cost-categories", "cost-cumulative", "cost-annual",
+    "cost-categories", "cost-cumulative", "cost-annual", "cost-yearly",
 }
 
 
@@ -3952,6 +4076,7 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
                 costs: list[dict[str, Any]] | None = None,
                 cost_runs: list[dict[str, Any]] | None = None,
                 cost_totals: dict[str, float] | None = None,
+                fixed_costs: Mapping[str, float] | None = None,
                 periods: dict[str, Any] | None = None,
                 field_name: str = "availability",
                 label: str = "Availability",
@@ -4153,7 +4278,7 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
     def a_year() -> float:
         year = year_length(str(units or "hours"))
         if year is None:
-            raise ValueError("the operating cost per year needs a model that counts "
+            raise ValueError("a cost per year needs a model that counts "
                              f"time; this one counts {units}, which has no years")
         return year
 
@@ -4194,6 +4319,8 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
                     else cost_series.report_category_totals(report_data or []))),
         "cost-cumulative": lambda: cost_cumulative(cost_runs),
         "cost-annual": lambda: cost_annual(cost_runs, year=a_year()),
+        "cost-yearly": lambda: cost_yearly(
+            cost_runs, a_year(), float(stats_start or 0.0), fixed_costs),
         "downtime-waterfall": lambda: downtime_waterfall(
             need_attribution(),
             None if row is not None else

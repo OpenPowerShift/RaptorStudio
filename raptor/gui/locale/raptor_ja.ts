@@ -15151,6 +15151,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>残り %1 件の合計 %2</translation>
     </message>
     <message>
+      <source>cost in each %1 years</source>
+      <translation>%1 年ごとのコスト</translation>
+    </message>
+    <message>
       <source>one panel per hierarchy at %1</source>
       <translation>%1 の階層ごとに 1 パネル</translation>
     </message>
@@ -16627,6 +16631,46 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>%1 部分</translation>
     </message>
     <message>
+      <source>Yearly costs by category</source>
+      <translation>カテゴリ別の年間コスト</translation>
+    </message>
+    <message>
+      <source>mean over the runs, not discounted</source>
+      <translation>全実行の平均、割引なし</translation>
+    </message>
+    <message>
+      <source>cost a year</source>
+      <translation>年間コスト</translation>
+    </message>
+    <message>
+      <source>Capital (purchase)</source>
+      <translation>資本(購入)</translation>
+    </message>
+    <message>
+      <source>Running and other operating</source>
+      <translation>運転およびその他の運用</translation>
+    </message>
+    <message>
+      <source>Repair and repair hold</source>
+      <translation>修理と修理待ち</translation>
+    </message>
+    <message>
+      <source>Crews and equipment</source>
+      <translation>作業員と機材</translation>
+    </message>
+    <message>
+      <source>System downtime</source>
+      <translation>システム停止</translation>
+    </message>
+    <message>
+      <source>Lost flow (capacity)</source>
+      <translation>損失流量(容量)</translation>
+    </message>
+    <message>
+      <source>Fixed costs</source>
+      <translation>固定費</translation>
+    </message>
+    <message>
       <source>%1 holds the largest share of system downtime (%2).</source>
       <translation>%1 がシステムのダウンタイムで最大の割合を占めています（%2）。</translation>
     </message>
@@ -17005,6 +17049,42 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Where no capacity limit applies the capacity line runs along the top edge (Raptor records it as unlimited).</source>
       <translation>容量制限が適用されない箇所では、容量の線は上端に沿って引かれます（Raptor は無制限として記録します）。</translation>
+    </message>
+    <message>
+      <source>Mean of %1.</source>
+      <translation>%1の平均。</translation>
+    </message>
+    <message>
+      <source>All the years cost %1 a run.</source>
+      <translation>全期間のコストは 1 実行あたり %1 です。</translation>
+    </message>
+    <message>
+      <source>Year 0 is what was bought before the first year.</source>
+      <translation>0 年目は、最初の年より前に購入したものです。</translation>
+    </message>
+    <message>
+      <source>Year 0 is not drawn: %1 was bought before the first year.</source>
+      <translation>0 年目は描いていません。最初の年より前に %1 を購入しました。</translation>
+    </message>
+    <message>
+      <source>From year 1 on, the highest is year %1, at %2.</source>
+      <translation>1 年目以降で最も高いのは %1 年目で、%2 です。</translation>
+    </message>
+    <message>
+      <source>Year 1 starts where the statistics start.</source>
+      <translation>1 年目は統計の開始時点から始まります。</translation>
+    </message>
+    <message>
+      <source>Each bar is %1 years together.</source>
+      <translation>各棒は %1 年分の合計です。</translation>
+    </message>
+    <message>
+      <source>The last year is not a whole year.</source>
+      <translation>最後の年は 1 年に満たない年です。</translation>
+    </message>
+    <message>
+      <source>Approximate: some years end between two samples. Record the interim cost every %1.</source>
+      <translation>近似値です。一部の年は 2 つの記録の間で終わります。中間コストを %1 ごとに記録してください。</translation>
     </message>
     <message>
       <source>%1 loses the largest share of capacity (%2).</source>
@@ -17573,6 +17653,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>The slope is spend per time. A steepening line means costs are rising as the system ages.</source>
       <translation>傾きは単位時間あたりの支出です。線が急になるほど、システムの経年とともにコストが上昇しています。</translation>
+    </message>
+    <message>
+      <source>One bar per year, split by kind of cost. See what drives each year and when the big bills come.</source>
+      <translation>1 年に 1 本の棒を、コストの種類で分けて示します。各年の主な費用と、大きな支出の時期がわかります。</translation>
     </message>
     <message>
       <source>One bar per year. Use it to budget, and to see if costs climb as parts wear.</source>

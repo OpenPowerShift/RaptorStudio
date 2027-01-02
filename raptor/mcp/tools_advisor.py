@@ -409,9 +409,11 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
     enough for whole periods, and `annual-capacity-fan` (capacity delivered
     year by year) needs both. `importance-quadrant` needs
     `importance="both"` (RAW and RRW); `cost-pareto`, `cost-treemap`,
-    `cost-categories`, `cost-cumulative` and `cost-annual` need cost
-    analysis (the last three also need the interim cost report; the
-    cumulative and annual views leave one-off capital out). Ask for them
+    `cost-categories`, `cost-cumulative`, `cost-annual` and `cost-yearly` need
+    cost analysis (the last three also need the interim cost report; the
+    cumulative and annual views leave one-off capital out). `cost-yearly`
+    stacks each year's cost by category, with the amounts of the table
+    `results.yearly_costs`: run it with `interim_cost="yearly"`. Ask for them
     only when the run has those. `component-failures` counts every
     component failure; `reliability-curve` is the Kaplan–Meier survival
     curve. Over time: `availability-through-run`,
@@ -525,6 +527,9 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
     over_time.pop("units", None)       # passed as units= (it is the run's)
     if y_floor is not None and not 0.0 <= y_floor < 1.0:
         raise ValueError("y_floor must be at least 0 and below 1")
+    if chart == "cost-yearly":
+        from raptor.api.run_tables import yearly_cost_inputs
+        over_time.update(yearly_cost_inputs(ws, run_id))
     if not 0.0 <= min_share < 1.0:
         raise ValueError("min_share must be at least 0 and below 1")
     if target is not None and not 0.0 < target <= 1.0:

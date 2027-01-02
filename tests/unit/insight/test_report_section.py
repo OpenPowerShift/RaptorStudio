@@ -98,6 +98,7 @@ def test_a_cost_run_puts_its_cost_charts_in_the_report():
     assert "Cost by category" in titles
     assert "Cumulative operating cost over time" in titles
     assert "Operating cost per year" in titles
+    assert "Yearly costs by category" in titles
 
 
 def test_the_report_adds_the_reliability_charts_and_the_ladder_waterfall():

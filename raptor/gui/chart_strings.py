@@ -198,6 +198,12 @@ SOURCES: tuple[str, ...] = (
     # small-multiples subtitle pieces when tags are compared
     "one panel per tag", "one panel per hierarchy or tag", "%1 part",
     "%1 parts",
+    # the yearly costs, and the parts of each bar
+    "Yearly costs by category", "mean over the runs, not discounted",
+    "cost a year", "Capital (purchase)", "Running and other operating",
+    "Repair and repair hold", "Planned maintenance", "Spares",
+    "Crews and equipment", "System downtime", "Lost flow (capacity)",
+    "Fixed costs",
 )
 
 #: Titles and subtitle pieces built from model data or a number.  `%1` ..
@@ -230,6 +236,7 @@ TEMPLATES: dict[str, tuple[int, ...]] = {
     "top %1 levels": (),
     "top %1 of %2": (),
     "the other %1 together %2": (),
+    "cost in each %1 years": (),
     "one panel per hierarchy at %1": (1,),
     "each run's share of system downtime at %1": (1,),
     "share of %1's downtime, stacked by main cause": (),
@@ -401,6 +408,16 @@ CAPTIONS: dict[str, str] = {
     "unlimited).": "",
     "Where no capacity limit applies the capacity line runs along the top "
     "edge (Raptor records it as unlimited).": "",
+    "Mean of %1.": "c",
+    "All the years cost %1 a run.": "d",
+    "Year 0 is what was bought before the first year.": "",
+    "Year 0 is not drawn: %1 was bought before the first year.": "d",
+    "From year 1 on, the highest is year %1, at %2.": "dd",
+    "Year 1 starts where the statistics start.": "",
+    "Each bar is %1 years together.": "d",
+    "The last year is not a whole year.": "",
+    "Approximate: some years end between two samples. Record the interim "
+    "cost every %1.": "d",
     "%1 loses the largest share of capacity (%2).": "dd",
     "These are overlapping marginal contributions, so they need not add to "
     "100 %.": "",

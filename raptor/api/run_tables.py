@@ -220,6 +220,16 @@ def run_model(workspace: Any, run_id: str) -> Any:
         return None
 
 
+def yearly_cost_inputs(workspace: Any, run_id: str) -> dict[str, Any]:
+    """What the chart `cost-yearly` needs beside the cost runs: where the
+    statistics start and the model's fixed yearly costs."""
+    from raptor.api.fixed_costs import fixed_costs_of
+    from raptor.api.run import run_dir
+    summary = read_summary(run_dir(workspace, run_id), run_id)
+    return {"stats_start": float(summary.get("start_stats") or 0.0),
+            "fixed_costs": fixed_costs_of(run_model(workspace, run_id))}
+
+
 def run_targets(workspace: Any, run_id: str) -> dict[str, float]:
     """The result targets saved in the model a stored run was made from.
 
