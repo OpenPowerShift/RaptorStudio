@@ -22,6 +22,7 @@
         "raptor/gui/ui/ribbon_builders.py",
         "raptor/gui/ui/dock_menu.py",
         "raptor/gui/ui/zoom_chip.py",
+        "raptor/gui/ui/breadcrumbs.py",
         "raptor/gui/ui/enter_key.py",
         "raptor/gui/ui/context_help*.py",
         "raptor/gui/ui/*_mixin.py",
