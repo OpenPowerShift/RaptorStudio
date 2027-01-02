@@ -139,7 +139,7 @@ image::windfarm7-resources.png["The Resource Pools window with Crane selected: N
 +
 [[fig-windfarm7-run-costs]]
 .The cost settings in the Run panel
-image::windfarm7-run-costs.png["The Run panel: Cost ticked with System red cost $0; Capacity ticked with Flow generated 43200 and Cost of lost flow $0.021; Interim cost ticked with Record every 87600, about 51 MB on disk"]
+image::windfarm7-run-costs.png["The Run panel: Cost ticked with System red cost $0 and Fixed yearly costs None; Capacity ticked with Flow generated 43200 and Cost of lost flow $0.021; Interim cost ticked with Record every 87600 and the button Each year, about 51 MB on disk"]
 
 *Interim cost*, recorded every 87600 hours, keeps the costs so far at
 each record time. The charts over time in the *Cost* group need it;
