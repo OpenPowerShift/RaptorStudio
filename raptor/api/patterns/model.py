@@ -24,8 +24,8 @@ from raptor.core.patterns import (COMMON_CAUSE, FAULT_ISOLATION, parse_anchor)
 
 #: The columns of a law: its code, its parameter count and its parameters.
 _LAWS = {"life": ("FDist", "#FParam", "FParam"),
-         "repair": ("RDist", "#RParam", "RParam")}
-_PM_MEAN = "Param1#3"
+         "repair": ("RDist", "#RParam", "RParam"),
+         "pm": ("Dist", "", "Param{}#3")}
 
 
 @dataclass
@@ -72,6 +72,10 @@ def _text(rbd: Any, row: dict, column: str, kind: str = "block") -> str:
     return _plain(row.get(column))
 
 
+def _column(stem: str, i: int) -> str:
+    return stem.format(i) if "{}" in stem else f"{stem}{i}"
+
+
 def _read_law(rbd: Any, row: dict, which: str) -> Law:
     code_col, _count_col, stem = _LAWS[which]
     code = row_int(row.get(code_col), 0) or D_FIXED
@@ -82,7 +86,7 @@ def _read_law(rbd: Any, row: dict, which: str) -> Law:
             points = points.split()
         return Law(code, [], tuple(float(p) for p in points))
     count = min(3, max(1, dist_param_count(code)))
-    params = [_text(rbd, row, f"{stem}{i}") for i in range(1, count + 1)]
+    params = [_text(rbd, row, _column(stem, i)) for i in range(1, count + 1)]
     while len(params) > 1 and params[-1] == "0" and code not in (D_LOGNORM, D_NORM):
         params.pop()
     return Law(code, params)
@@ -132,14 +136,14 @@ def _read_member(rbd: Any, row: dict, flow: str, editable: bool,
                  base: dict[str, Any]) -> Member:
     laws = {which: (Law(int(base[which]["code"]), [str(p) for p in base[which]["params"]])
                     if which in base else _read_law(rbd, row, which))
-            for which in _LAWS}
-    pm_law = row_int(row.get("Dist"), 0) or D_FIXED
+            for which in ("life", "repair")}
     return Member(
         str(row.get("blockName")), laws["life"], laws["repair"], flow,
         id=row_int(row.get("ID"), 0), pm=_flag(row.get("usesPM")),
-        pm_every=_text(rbd, row, "PMFreq"), pm_for=_text(rbd, row, _PM_MEAN),
-        pm_editable=(not _flag(row.get("pmTriggered"))
-                     and pm_law in (D_EXPO, D_LOGNORM, D_NORM, D_FIXED)),
+        pm_every=_text(rbd, row, "PMFreq"),
+        pm_elapsed=_text(rbd, row, "PMStaggerTime"),
+        pm_time=_read_law(rbd, row, "pm"),
+        pm_editable=not _flag(row.get("pmTriggered")),
         flow_editable=editable, extras=_extras(row), exposure=_exposure(row))
 
 
@@ -308,15 +312,16 @@ class _Writer:
     def law(self, row: dict, which: str, law: Law, *, placed: bool = False) -> bool:
         if law.code == D_EMPIRICAL:
             return False
-        code_col, _count_col, stem = _LAWS[which]
+        code_col, count_col, stem = _LAWS[which]
         params = list(law.params) + ["0"] * (3 - len(law.params))
         changed = (row_int(row.get(code_col), 0) or D_FIXED) != law.code
         if changed:
             row[code_col] = str(law.code)
-            row[_count_col] = str(dist_param_count(law.code))
-            row.pop("FEmp" if which == "life" else "REmp", None)
+            if count_col:
+                row[count_col] = str(dist_param_count(law.code))
+                row.pop("FEmp" if which == "life" else "REmp", None)
         for i, text in enumerate(params, 1):
-            changed |= self.put("block", row, f"{stem}{i}", text, placed=placed)
+            changed |= self.put("block", row, _column(stem, i), text, placed=placed)
         return changed
 
 
@@ -402,6 +407,11 @@ def _write(rbd: Any, a: Answers, f: Figures, shape: Shape, record: dict,  # noqa
             flow_changed |= w.put("link", taps[0].link, "MaxFlow", _flow_text(a, m))
         if touched:
             edited.append(m.name)
+    if fault and a.second_feed:
+        plan.changes.append(
+            f"The repair time of each section in the model is now {f.back[0]:,.6g}: "
+            "the time until the second feed is on. The repair time you entered is "
+            "kept with the pattern.")
     if fault:
         law = time_law(a.isolate, a.isolate_sd)
         for m, oid in zip(a.members, record["added"]):
@@ -440,10 +450,9 @@ def _write_pm(w: _Writer, row: dict, m: Member) -> bool:
         row["usesPM"] = "1" if m.pm else "0"
         changed = True
     if m.pm and m.pm_editable:
-        if not row_int(row.get("Dist"), 0):
-            row["Dist"] = str(D_FIXED)
         changed |= w.put("block", row, "PMFreq", m.pm_every)
-        changed |= w.put("block", row, _PM_MEAN, m.pm_for)
+        changed |= w.put("block", row, "PMStaggerTime", m.pm_elapsed or "0")
+        changed |= w.law(row, "pm", m.pm_time)
     return changed
 
 

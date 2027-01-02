@@ -131,7 +131,7 @@ def _whole_flows(a: Answers, rates: list[dict] | None, up: float) -> list[int]:
     return flows
 
 
-def solve(a: Answers, rates: list[dict] | None = None) -> Figures:  # noqa: C901 - one flat pass
+def solve(a: Answers, rates: list[dict] | None = None) -> Figures:  # noqa: C901, PLR0912 - one flat pass
     """The figures for these answers, or `PatternError` for the first answer
     that cannot be used."""
     up = _positive(value(a.upstream, rates), "The upstream flow")
@@ -147,11 +147,14 @@ def solve(a: Answers, rates: list[dict] | None = None) -> Figures:  # noqa: C901
         repair.append(_positive(mean_of(m.repair, rates), f"{m.name}: the repair time"))
         if m.pm and m.pm_editable:
             _positive(value(m.pm_every, rates), f"{m.name}: the maintenance interval")
-            _positive(value(m.pm_for, rates), f"{m.name}: the maintenance time")
+            _positive(mean_of(m.pm_time, rates), f"{m.name}: the maintenance time")
     f = Figures(up, flows, life, repair, min(round(up), sum(flows)))
     if f.full <= 0:
         raise PatternError("At least one block must carry some flow")
     _positive(value(a.span, rates), "The time to simulate")
+    for what in (a.block_prefix or "x", a.node_prefix):
+        if not what.strip():
+            raise PatternError("Enter a name for the new blocks and nodes")
     for m in a.members:
         if m.pm:
             f.no_hand = f"{m.name} has planned maintenance"

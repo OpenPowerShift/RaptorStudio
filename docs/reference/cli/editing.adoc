@@ -234,7 +234,8 @@ raptor pattern MODEL fault-isolation [options] [BLOCK...]
 |Option |What it does
 
 |`--count` `N` |How many blocks; more or fewer are added or taken out at the end.
-|`--name` `TEXT` |Name for new blocks (default Section or Unit).
+|`--name` `TEXT` |Name for new blocks, before their number (default Section or Unit).
+|`--node-name` `TEXT` |Fault isolation: name for the node after each new section (default Load).
 |`--level` `HIER_ID` |The hierarchy to put new blocks in (default: top level).
 |`--no-hierarchy` |Do not put the pattern in a hierarchy of its own.
 |`--upstream` `FLOW` |Flow that reaches the pattern.
@@ -305,7 +306,8 @@ raptor pattern MODEL common-cause [options] [BLOCK...]
 |Option |What it does
 
 |`--count` `N` |How many blocks; more or fewer are added or taken out at the end.
-|`--name` `TEXT` |Name for new blocks (default Section or Unit).
+|`--name` `TEXT` |Name for new blocks, before their number (default Section or Unit).
+|`--node-name` `TEXT` |Fault isolation: name for the node after each new section (default Load).
 |`--level` `HIER_ID` |The hierarchy to put new blocks in (default: top level).
 |`--no-hierarchy` |Do not put the pattern in a hierarchy of its own.
 |`--upstream` `FLOW` |Flow that reaches the pattern.
@@ -388,6 +390,8 @@ raptor pattern MODEL edit [options] PATTERN
 |Option |What it does
 
 |`--count` `N` |How many blocks; more or fewer are added or taken out at the end.
+|`--name` `TEXT` |Name for new blocks, before their number (default Section or Unit).
+|`--node-name` `TEXT` |Fault isolation: name for the node after each new section (default Load).
 |`--upstream` `FLOW` |Flow that reaches the pattern.
 |`--flows` `LIST` |Comma list: each block's flow, or one for all.
 |`--flow-as` `flow\|share` |`--flows` are amounts, or per cent of `--upstream`.

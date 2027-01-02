@@ -368,7 +368,7 @@ class Builder:
             if before is not None:
                 self.link(before, key, level)
             if fault:
-                before = self.node(f"Load_{i + 1}", level)
+                before = self.node(f"{a.node_prefix}_{i + 1}", level)
                 self.link(key, before, level)
                 self.link(before, sink, level)
                 first = first or key
@@ -473,7 +473,7 @@ class Builder:
             key = self._new_member(m, level, like)
             self.link(before, key, level)                     # type: ignore[arg-type]
             if fault:
-                before = self.node(f"Load_{len(old.members) + i}", level)
+                before = self.node(f"{a.node_prefix}_{len(old.members) + i}", level)
                 self.link(key, before, level)
                 self.link(before, old.sink, level)
                 _place(row(self.rbd, key), x + 2 * STEP * i, y)
@@ -687,6 +687,7 @@ def _between(rbd: Any, level: int, a: Key | None, b: Key | None, new: Key) -> No
 
 def _lay_out(rbd: Any, level: int) -> None:
     """Auto Layout's own positions for everything on one level."""
+    from raptor.core.patterns import hubs
     from raptor.core.fileio.legacy_layout import layout_container_positions
     from raptor.core.fileio.view_transform import FIXED_SCALE
     members = _on_level(rbd, level)
@@ -698,7 +699,7 @@ def _lay_out(rbd: Any, level: int) -> None:
     placed = layout_container_positions(
         set(members), edges, [k for k in members if k not in fed],
         pins={k for k in members if k not in feeds}, scale=FIXED_SCALE,
-        auto_compact=True)
+        auto_compact=True, hubs=hubs(rbd))
     for key, (x, y) in placed.items():
         _place(members[key], x, y)
 

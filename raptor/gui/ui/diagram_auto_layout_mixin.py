@@ -196,6 +196,7 @@ class AutoLayoutMixin(_Base):
                 LAYER_PITCH, ROW_PITCH, layout_container_positions,
             )
             from raptor.core.fileio.view_transform import FIXED_SCALE
+            from raptor.core.patterns import hubs
             # The fixed 108 x 46 body and its 160 px label envelope are
             # the layout's own boxes; no font metrics feed back into the
             # pitch, so the same model lays out identically every time.
@@ -203,7 +204,7 @@ class AutoLayoutMixin(_Base):
                 members.keys(), edges, starts, pins=pins,
                 scale=FIXED_SCALE, direction=direction,
                 max_columns=max_columns, spacing=spacing,
-                auto_compact=True)
+                auto_compact=True, hubs=hubs(self._rbd_ref))
             for k, (mx, my) in pos.items():
                 if k not in moving:
                     continue

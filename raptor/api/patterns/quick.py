@@ -100,10 +100,10 @@ def _without(model: Any, record: dict) -> Any:
     return out
 
 
-def _run(model: Any, runs: int, seed: int, stop: Callable[[], bool]) -> list[float]:
+def _run(model: Any, runs: int, seed: int, stop: Callable[[], bool],
+         sink: list[Any]) -> list[float]:
     from raptor.api.results import capacity_values
     from raptor.core.engine.runner import run_simulation_with_reports
-    sink: list[Any] = []
     run_simulation_with_reports(model, num_runs=runs, report_sink=sink, seed=seed,
                                 collect_logs=False, stop_check=stop)
     return [float((capacity_values(report) or {}).get("mean_flow") or 0.0)
@@ -112,10 +112,11 @@ def _run(model: Any, runs: int, seed: int, stop: Callable[[], bool]) -> list[flo
 
 def simulate(plan: Plan, *, runs: int = 1000, seed: int = 1,
              seconds: float | None = None,
-             stop: Callable[[], bool] = lambda: False) -> QuickResult:
+             stop: Callable[[], bool] = lambda: False,
+             progress: Callable[[float], None] = lambda _done: None) -> QuickResult:
     """Run the pattern on its own, up to `runs` times with it and as often
     without it. `seconds` ends it sooner, with the runs done by then; `stop`
-    ends it with a `PatternError`."""
+    ends it with a `PatternError`. `progress` is told how much is done, 0 to 1."""
     from raptor.core.fileio.builder import set_fields
     record = plan.record
     model = standalone(plan)
@@ -126,11 +127,24 @@ def simulate(plan: Plan, *, runs: int = 1000, seed: int = 1,
                capacityAnalysis=1)
     model.experiment = None
     full = float(row_int(row.get("flowGenerated"), 0))
-    ends = time.monotonic() + seconds / 2 if seconds else math.inf
-    first = _run(model, runs, seed, lambda: stop() or time.monotonic() > ends)
+    begun = time.monotonic()
+    ends = begun + seconds / 2 if seconds else math.inf
+    sink: list[Any] = []
+
+    def first_stop() -> bool:
+        now = time.monotonic()
+        progress(0.5 * min(1.0, max(len(sink) / runs, (now - begun) / (ends - begun)
+                                    if seconds else 0.0)))
+        return stop() or now > ends
+    first = _run(model, runs, seed, first_stop, sink)
     if stop() or not first:
         raise PatternError("The quick simulation was stopped before a run ended")
-    second = _run(_without(model, record), len(first), seed, stop)
+    after: list[Any] = []
+
+    def second_stop() -> bool:
+        progress(0.5 + 0.5 * min(1.0, len(after) / len(first)))
+        return stop()
+    second = _run(_without(model, record), len(first), seed, second_stop, after)
     if stop() or not second:
         raise PatternError("The quick simulation was stopped before a run ended")
     n = min(len(first), len(second))

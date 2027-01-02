@@ -150,7 +150,7 @@ def test_beta_is_refused_with_the_reason(answers, why):
 
 def test_beta_and_maintenance():
     a = _beta(5000, P.Law(15, ["2", "5642"]))
-    a.members[1].pm, a.members[1].pm_every, a.members[1].pm_for = True, "1000", "8"
+    a.members[1].pm, a.members[1].pm_every, a.members[1].pm_time = True, "1000", P.time_law("8", "0")
     with pytest.raises(P.PatternError, match="planned maintenance"):
         P.solve(a)
     a.members[1].life = P.Law(4, ["5000"])
@@ -384,3 +384,128 @@ def test_mcp_places_edits_and_protects_hand_edits(tmp_path, monkeypatch):
     refused = tp.edit_pattern(mid, anchor, {"beta": 8})
     assert refused.is_error and "overwrite" in str(refused.content)
     assert not tp.edit_pattern(mid, anchor, {"beta": 8}, overwrite=True).is_error
+
+
+# --- the isolation starts with the fault, and is not held by it -------------
+
+def _by_hand(mttf, repair, sd, *, second=False, n=4, span=2000.0, runs=12000, seed=5):
+    """The mean flow of the same line from a simulation that shares no code with
+    the engine: every section ages all the time, a fault stops the line for its
+    own isolation time, and the loads beyond it wait for the repair."""
+    import random
+    import statistics
+
+    def time(r, mean, dev):
+        if not dev:
+            return mean
+        v = math.log(1 + (dev / mean) ** 2)
+        return r.lognormvariate(math.log(mean) - v / 2, math.sqrt(v))
+
+    def one(r):
+        t, area, down, off = 0.0, 0.0, [0.0] * n, [0.0] * n
+        while t < span:
+            on = all(x <= t for x in off)
+            fed = sum(on and all(x <= t for x in down[:i + 1]) for i in range(n))
+            live = [i for i in range(n) if down[i] <= t]
+            change = min([x for x in down + off if x > t] + [span])
+            fault = t + r.expovariate(len(live) / mttf) if live else math.inf
+            area += 100 / n * fed * (min(fault, change) - t)
+            t = min(fault, change)
+            if fault < change:
+                i = r.choice(live)
+                off[i] = t + time(r, 4, 1)
+                down[i] = t + (time(r, 8, math.hypot(1, 1)) if second
+                               else time(r, repair, sd))
+        return area / span
+    r = random.Random(seed)
+    got = [one(r) for _ in range(runs)]
+    return statistics.mean(got), statistics.stdev(got) / math.sqrt(runs)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("mttf,repair,sd,second", [
+    (2000, 48, 24, False), (500, 48, 0, False), (300, 6, 0, False), (500, 48, 0, True)])
+def test_the_flow_agrees_with_an_independent_simulation(mttf, repair, sd, second):
+    a = _answers(FAULT, 4, span="2000", second_feed=second)
+    for m in a.members:
+        m.life.params[0] = str(mttf)
+        m.repair = P.time_law(str(repair), str(sd))
+    q = P.simulate(P.plan(build_new_model(), a), runs=3000)
+    mean, se = _by_hand(mttf, repair, sd, second=second)
+    assert abs(q.with_pattern - mean) < 4 * math.hypot(se, q.with_ci / 1.96)
+
+
+def test_the_quick_simulation_says_how_far_it_is():
+    told = []
+    P.simulate(_place(FAULT, 3), runs=40, progress=told.append)
+    assert told == sorted(told) and 0 <= told[0] < 0.5 < told[-1] <= 1
+
+
+# --- names, maintenance and the drawing -------------------------------------
+
+def test_new_blocks_and_nodes_take_the_names_given(tmp_path):
+    from raptor.api.patterns.commands import apply_settings
+    a = P.new_answers(FAULT, 2, name="Pipe")
+    apply_settings(a, {"node_name": "Tap"}, new=True)
+    p = P.plan(build_new_model(), a)
+    names = {r["blockName"] for r in p.model.sections["BLOCK_DATA"].rows}
+    nodes = {r["Name"] for r in p.model.sections["NODE_DATA"].rows}
+    assert {"Pipe_1", "Pipe_2", "Isolate_Pipe_1"} <= names and {"Tap_1", "Tap_2"} <= nodes
+    again = P.read_pattern(p.model, p.anchor)      # and so do later ones
+    more_members(again, 3)
+    grown = P.plan(p.model, again, anchor=p.anchor).model
+    assert "Pipe_3" in {r["blockName"] for r in grown.sections["BLOCK_DATA"].rows}
+    assert "Tap_3" in {r["Name"] for r in grown.sections["NODE_DATA"].rows}
+
+
+def test_maintenance_keeps_its_law_and_its_rate():
+    from raptor.api.patterns.answers import Law
+    rbd = build_new_model()
+    rbd.rates = [{"name": "Service", "value": 500.0}]
+    a = _answers(FAULT, 2)
+    m = a.members[0]
+    m.pm, m.pm_every, m.pm_elapsed = True, "@Service", "100"
+    m.pm_time = Law(14, ["2", "4", "9"])           # Triangular
+    p = P.plan(rbd, a)
+    got = P.read_pattern(p.model, p.anchor).members[0]
+    assert (got.pm_every, got.pm_elapsed) == ("@Service", "100")
+    assert (got.pm_time.code, [float(x) for x in got.pm_time.params]) == (14, [2, 4, 9])
+    assert P.hand_edits(p.model, p.anchor) == []
+
+
+def _positions(model, level):
+    return {(s[:5], int(r["ID"])): (float(r["xPos"]), float(r["yPos"]))
+            for s in ("BLOCK_DATA", "NODE_DATA", "HIERARCHY_DATA")
+            for r in model.sections[s].rows if str(r.get("ParentId")) == str(level)}
+
+
+@pytest.mark.parametrize("count", [2, 4, 24, 60])
+def test_the_line_is_drawn_in_even_rows_with_its_end_past_them(count):
+    p = _place(FAULT, count)
+    level = int(p.anchor.split(":")[1])
+    at = _positions(p.model, level)
+    assert len(set(at.values())) == len(at)                      # none on another
+    rows = {}
+    for key in p.record["members"]:
+        x, y = at["BLOCK", key]
+        rows.setdefault(y, []).append(x)
+    sizes = [len(r) for r in rows.values()]
+    assert max(sizes) - min(sizes) <= 2
+    outlet = next(r for r in p.model.sections["NODE_DATA"].rows
+                  if r["Name"] == "Outlet")
+    assert float(outlet["xPos"]) > max(x for r in rows.values() for x in r)
+
+
+def test_the_links_of_the_loads_share_one_row():
+    from raptor.core.patterns import bus_links
+    from raptor.render.svg import render_svg
+    p = _place(FAULT, 4)
+    level = int(p.anchor.split(":")[1])
+    assert len(bus_links(p.model)) == 4
+    assert bus_links(build_new_model()) == {}
+    import re
+    svg = render_svg(p.model, level=level)
+    paths = re.findall(r'<path d="M([^"]+)" fill="none"', svg[0])
+    buses = [q for q in paths if q.count("L") == 3]
+    assert len(buses) == 4
+    assert len({q.split("L")[-1].split(",")[1] for q in buses}) == 1

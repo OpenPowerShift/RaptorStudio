@@ -9751,34 +9751,6 @@ Fortfahren?</translation>
       <translation>Blöcke des Musters</translation>
     </message>
     <message>
-      <source>Failure law</source>
-      <translation>Ausfallverteilung</translation>
-    </message>
-    <message>
-      <source>Enter failure as</source>
-      <translation>Ausfall eingeben als</translation>
-    </message>
-    <message>
-      <source>Enter repair as</source>
-      <translation>Reparatur eingeben als</translation>
-    </message>
-    <message>
-      <source>Repair time</source>
-      <translation>Reparaturzeit</translation>
-    </message>
-    <message>
-      <source>Repair time, standard deviation</source>
-      <translation>Reparaturzeit, Standardabweichung</translation>
-    </message>
-    <message>
-      <source>Standard deviation, a time. 0 makes the repair time fixed.</source>
-      <translation>Standardabweichung, eine Zeit. Mit 0 ist die Reparaturzeit fest.</translation>
-    </message>
-    <message>
-      <source>Planned maintenance</source>
-      <translation>Geplante Instandhaltung</translation>
-    </message>
-    <message>
       <source>Flow amounts</source>
       <translation>Flussmengen</translation>
     </message>
@@ -9859,12 +9831,20 @@ Fortfahren?</translation>
       <translation>Ein Fehler hält einen ganzen Strang an, bis Schalter ihn isolieren. Danach warten nur die Abnehmer dahinter auf die Reparatur.</translation>
     </message>
     <message>
+      <source>Pipes, cables, conveyors, data links</source>
+      <translation>Rohre, Kabel, Förderbänder, Datenleitungen</translation>
+    </message>
+    <message>
       <source>Common cause</source>
       <translation>Gemeinsame Ursache</translation>
     </message>
     <message>
       <source>Units back each other up, but one event or a shared weakness can stop all of them at once.</source>
       <translation>Einheiten ersetzen sich gegenseitig, aber ein Ereignis oder eine gemeinsame Schwachstelle kann alle zugleich anhalten.</translation>
+    </message>
+    <message>
+      <source>Flood, shared supply, shared software, the same batch</source>
+      <translation>Überflutung, gemeinsame Versorgung, gemeinsame Software, dieselbe Charge</translation>
     </message>
     <message>
       <source>Time to isolate a fault</source>
@@ -9897,6 +9877,10 @@ Fortfahren?</translation>
     <message>
       <source>Fails every</source>
       <translation>Ausfall alle</translation>
+    </message>
+    <message>
+      <source>Repair time</source>
+      <translation>Reparaturzeit</translation>
     </message>
     <message>
       <source>Select several rows to change them together.</source>
@@ -9933,14 +9917,6 @@ Fortfahren?</translation>
     <message>
       <source>Place in Model</source>
       <translation>Im Modell platzieren</translation>
-    </message>
-    <message>
-      <source>Failure rate</source>
-      <translation>Ausfallrate</translation>
-    </message>
-    <message>
-      <source>Mean time to failure</source>
-      <translation>Mittlere Zeit bis zum Ausfall</translation>
     </message>
     <message>
       <source>The whole line is off</source>
@@ -10003,22 +9979,6 @@ Fortfahren?</translation>
       <translation>Abschnitte</translation>
     </message>
     <message>
-      <source>Every</source>
-      <translation>Alle</translation>
-    </message>
-    <message>
-      <source>For</source>
-      <translation>Dauer</translation>
-    </message>
-    <message>
-      <source>Mean time ({units})</source>
-      <translation>Mittlere Zeit ({units})</translation>
-    </message>
-    <message>
-      <source>Rate (per {units})</source>
-      <translation>Rate (pro {units})</translation>
-    </message>
-    <message>
       <source>Click a section to see what its failure does</source>
       <translation>Klicken Sie auf einen Abschnitt, um die Folgen seines Ausfalls zu sehen</translation>
     </message>
@@ -10033,18 +9993,6 @@ Fortfahren?</translation>
     <message>
       <source>Flow, % of upstream</source>
       <translation>Fluss, % des Zuflusses</translation>
-    </message>
-    <message>
-      <source>This block's maintenance is set up in the Inspector and is kept.</source>
-      <translation>Die Instandhaltung dieses Blocks ist im Inspektor eingerichtet und bleibt erhalten.</translation>
-    </message>
-    <message>
-      <source>Repair rate</source>
-      <translation>Reparaturrate</translation>
-    </message>
-    <message>
-      <source>Mean time to repair</source>
-      <translation>Mittlere Reparaturzeit</translation>
     </message>
     <message>
       <source>Flow {flow} of {full}</source>
@@ -10075,12 +10023,20 @@ Fortfahren?</translation>
       <translation>{what}, Standardabweichung</translation>
     </message>
     <message>
-      <source>{law} (kept as it is)</source>
-      <translation>{law} (bleibt unverändert)</translation>
+      <source>Name for new blocks</source>
+      <translation>Name für neue Blöcke</translation>
     </message>
     <message>
-      <source>Repair: {law} (kept as it is)</source>
-      <translation>Reparatur: {law} (bleibt unverändert)</translation>
+      <source>Section gives Section_1, Section_2 and so on. Blocks that are already in the model keep their names.</source>
+      <translation>Section ergibt Section_1, Section_2 und so weiter. Blöcke, die bereits im Modell sind, behalten ihre Namen.</translation>
+    </message>
+    <message>
+      <source>Name for new load nodes</source>
+      <translation>Name für neue Lastknoten</translation>
+    </message>
+    <message>
+      <source>Load gives Load_1, Load_2 and so on, one after each section.</source>
+      <translation>Load ergibt Load_1, Load_2 und so weiter, je einen nach jedem Abschnitt.</translation>
     </message>
     <message>
       <source>{name} fails</source>
@@ -10091,20 +10047,12 @@ Fortfahren?</translation>
       <translation>Nach {time} {units}</translation>
     </message>
     <message>
+      <source>Simulating… {percent} %</source>
+      <translation>Simulation läuft… {percent} %</translation>
+    </message>
+    <message>
       <source>No failures in these runs</source>
       <translation>Keine Ausfälle in diesen Läufen</translation>
-    </message>
-    <message>
-      <source>Simulate for longer, or use more runs.</source>
-      <translation>Simulieren Sie länger oder mit mehr Läufen.</translation>
-    </message>
-    <message>
-      <source>{count} selected blocks will be used.</source>
-      <translation>{count} ausgewählte Blöcke werden verwendet.</translation>
-    </message>
-    <message>
-      <source>{count} selected blocks (showing {name})</source>
-      <translation>{count} ausgewählte Blöcke ({name} wird gezeigt)</translation>
     </message>
     <message>
       <source>Mean flow {flow} of {full} ({percent} %), ± {ci}</source>
@@ -10117,6 +10065,62 @@ Fortfahren?</translation>
     <message>
       <source>{runs} runs of the pattern alone, all blocks new at the start, seed {seed}. ± is the 95 % interval.</source>
       <translation>{runs} Läufe nur des Musters, alle Blöcke zu Beginn neu, Startwert {seed}. ± ist das 95-%-Intervall.</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks will be used.</source>
+      <translation>{count} ausgewählte Blöcke werden verwendet.</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks (showing {name})</source>
+      <translation>{count} ausgewählte Blöcke ({name} wird gezeigt)</translation>
+    </message>
+    <message>
+      <source>Simulate for longer, or use more runs.</source>
+      <translation>Simulieren Sie länger oder mit mehr Läufen.</translation>
+    </message>
+    <message>
+      <source>This block performs Preventive Maintenance</source>
+      <translation>Dieser Block führt vorbeugende Instandhaltung durch</translation>
+    </message>
+    <message>
+      <source>The block's own data, kept as it is. Change it in the Inspector.</source>
+      <translation>Die eigenen Daten des Blocks bleiben unverändert. Ändern Sie sie im Fenster „Inspektor“.</translation>
+    </message>
+    <message>
+      <source>A trigger starts this block's maintenance. It is kept as it is.</source>
+      <translation>Ein Trigger startet die Wartung dieses Blocks. Sie bleibt unverändert.</translation>
+    </message>
+    <message>
+      <source>Enter failure as</source>
+      <translation>Ausfall eingeben als</translation>
+    </message>
+    <message>
+      <source>Enter repair as</source>
+      <translation>Reparatur eingeben als</translation>
+    </message>
+    <message>
+      <source>Enter as</source>
+      <translation>Eingeben als</translation>
+    </message>
+    <message>
+      <source>Mean time ({units})</source>
+      <translation>Mittlere Zeit ({units})</translation>
+    </message>
+    <message>
+      <source>Rate (per {units})</source>
+      <translation>Rate (pro {units})</translation>
+    </message>
+    <message>
+      <source>Pattern: {pattern}. Edit Pattern…</source>
+      <translation>Muster: {pattern}. Muster bearbeiten…</translation>
+    </message>
+    <message>
+      <source>{pattern} pattern. Right-click and choose Edit Pattern… to change its answers.</source>
+      <translation>Muster {pattern}. Klicken Sie mit der rechten Maustaste und wählen Sie „Muster bearbeiten…“, um die Antworten zu ändern.</translation>
+    </message>
+    <message>
+      <source>Part of a {pattern} pattern. Right-click and choose Edit Pattern… to change its answers.</source>
+      <translation>Teil eines Musters {pattern}. Klicken Sie mit der rechten Maustaste und wählen Sie „Muster bearbeiten…“, um die Antworten zu ändern.</translation>
     </message>
     <message>
       <source>Pattern placed. Undo takes all of it out. To change it, select it and choose Patterns…</source>
@@ -13305,10 +13309,6 @@ Verzögerung nach der Reparatur = LDT nach Abschluss der Reparatur (bevor der Bl
       <translation>LDT danach</translation>
     </message>
     <message>
-      <source>This block performs Preventive Maintenance</source>
-      <translation>Dieser Block führt vorbeugende Instandhaltung durch</translation>
-    </message>
-    <message>
       <source>PM Configuration</source>
       <translation>PM-Konfiguration</translation>
     </message>
@@ -16121,6 +16121,10 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
     <message>
       <source>Logistics delay</source>
       <translation>Logistische Verzögerung</translation>
+    </message>
+    <message>
+      <source>Planned maintenance</source>
+      <translation>Geplante Instandhaltung</translation>
     </message>
     <message>
       <source>Waiting to start maintenance</source>
@@ -21427,6 +21431,10 @@ Leerzeichen = UND, | oder , = ODER.   Beispiel:  &gt;5 &lt;10 | blank</translati
       <translation>Mittelwert ± σ</translation>
     </message>
     <message>
+      <source>Failure rate</source>
+      <translation>Ausfallrate</translation>
+    </message>
+    <message>
       <source>cut in this phase</source>
       <translation>in dieser Phase getrennt</translation>
     </message>
@@ -25653,6 +25661,10 @@ Der Befehl `raptor set` in der Befehlszeile versteht denselben Text.</translatio
     <message>
       <source>The beta factor must be between 0 and 100 %</source>
       <translation>Der Betafaktor muss zwischen 0 und 100 % liegen</translation>
+    </message>
+    <message>
+      <source>Enter a name for the new blocks and nodes</source>
+      <translation>Geben Sie einen Namen für die neuen Blöcke und Knoten ein</translation>
     </message>
     <message>
       <source>changes with the phase</source>
@@ -30405,6 +30417,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
     <message>
       <source>%1 is not a pattern</source>
       <translation>%1 ist kein Muster</translation>
+    </message>
+    <message>
+      <source>The repair time of each section in the model is now %1: the time until the second feed is on. The repair time you entered is kept with the pattern.</source>
+      <translation>Die Reparaturzeit jedes Abschnitts im Modell ist jetzt %1: die Zeit, bis die zweite Einspeisung eingeschaltet ist. Die eingegebene Reparaturzeit bleibt beim Muster gespeichert.</translation>
     </message>
     <message>
       <source>New values for %1.</source>

@@ -19,7 +19,7 @@ change the answers of a pattern in the model
 \fBlist\fR
 list the patterns in the model
 .SH RAPTOR PATTERN FAULT\-ISOLATION
-\fBraptor pattern fault\-isolation\fR lation [\-h] [\-\-isolate T] [\-\-isolate\-sd T] [\-\-second\-feed] [\-\-no\-second\-feed] [\-\-extra T] [\-\-extra\-sd T] [\-\-count N] [\-\-name TEXT] [\-\-level HIER_ID] [\-\-no\-hierarchy] [\-\-upstream FLOW] [\-\-flows LIST] [\-\-flow\-as {flow,share}] [\-\-failure\-mean T] [\-\-failure\-rate R] [\-\-repair\-mean T] [\-\-repair\-rate R] [\-\-repair\-sd T] [\-\-simulate N] [\-\-span T] [\-\-seed N] [\-\-in\-place] [\-f {text,json}] [BLOCK ...]
+\fBraptor pattern fault\-isolation\fR lation [\-h] [\-\-isolate T] [\-\-isolate\-sd T] [\-\-second\-feed] [\-\-no\-second\-feed] [\-\-extra T] [\-\-extra\-sd T] [\-\-count N] [\-\-name TEXT] [\-\-node\-name TEXT] [\-\-level HIER_ID] [\-\-no\-hierarchy] [\-\-upstream FLOW] [\-\-flows LIST] [\-\-flow\-as {flow,share}] [\-\-failure\-mean T] [\-\-failure\-rate R] [\-\-repair\-mean T] [\-\-repair\-rate R] [\-\-repair\-sd T] [\-\-simulate N] [\-\-span T] [\-\-seed N] [\-\-in\-place] [\-f {text,json}] [BLOCK ...]
 .SS Options
 .TP
 \fB\-\-in\-place\fR
@@ -52,7 +52,10 @@ its standard deviation
 how many blocks; more or fewer are added or taken out at the end
 .TP
 \fB\-\-name\fR \fITEXT\fR
-name for new blocks (default Section or Unit)
+name for new blocks, before their number (default Section or Unit)
+.TP
+\fB\-\-node\-name\fR \fITEXT\fR
+fault isolation: name for the node after each new section (default Load)
 .TP
 \fB\-\-level\fR \fIHIER_ID\fR
 the hierarchy to put new blocks in (default: top level)
@@ -94,7 +97,7 @@ length of each of those runs
 \fB\-\-seed\fR \fIN\fR
 random seed, or 'new' (default 1)
 .SH RAPTOR PATTERN COMMON\-CAUSE
-\fBraptor pattern common\-cause\fR \-cause [\-h] [\-\-needed K] [\-\-between T] [\-\-beta PERCENT] [\-\-restore T] [\-\-restore\-sd T] [\-\-count N] [\-\-name TEXT] [\-\-level HIER_ID] [\-\-no\-hierarchy] [\-\-upstream FLOW] [\-\-flows LIST] [\-\-flow\-as {flow,share}] [\-\-failure\-mean T] [\-\-failure\-rate R] [\-\-repair\-mean T] [\-\-repair\-rate R] [\-\-repair\-sd T] [\-\-simulate N] [\-\-span T] [\-\-seed N] [\-\-in\-place] [\-f {text,json}] [BLOCK ...]
+\fBraptor pattern common\-cause\fR \-cause [\-h] [\-\-needed K] [\-\-between T] [\-\-beta PERCENT] [\-\-restore T] [\-\-restore\-sd T] [\-\-count N] [\-\-name TEXT] [\-\-node\-name TEXT] [\-\-level HIER_ID] [\-\-no\-hierarchy] [\-\-upstream FLOW] [\-\-flows LIST] [\-\-flow\-as {flow,share}] [\-\-failure\-mean T] [\-\-failure\-rate R] [\-\-repair\-mean T] [\-\-repair\-rate R] [\-\-repair\-sd T] [\-\-simulate N] [\-\-span T] [\-\-seed N] [\-\-in\-place] [\-f {text,json}] [BLOCK ...]
 .SS Options
 .TP
 \fB\-\-in\-place\fR
@@ -124,7 +127,10 @@ its standard deviation
 how many blocks; more or fewer are added or taken out at the end
 .TP
 \fB\-\-name\fR \fITEXT\fR
-name for new blocks (default Section or Unit)
+name for new blocks, before their number (default Section or Unit)
+.TP
+\fB\-\-node\-name\fR \fITEXT\fR
+fault isolation: name for the node after each new section (default Load)
 .TP
 \fB\-\-level\fR \fIHIER_ID\fR
 the hierarchy to put new blocks in (default: top level)
@@ -166,7 +172,7 @@ length of each of those runs
 \fB\-\-seed\fR \fIN\fR
 random seed, or 'new' (default 1)
 .SH RAPTOR PATTERN EDIT
-\fBraptor pattern edit\fR L edit [\-h] [\-\-isolate T] [\-\-isolate\-sd T] [\-\-second\-feed] [\-\-no\-second\-feed] [\-\-extra T] [\-\-extra\-sd T] [\-\-needed K] [\-\-between T] [\-\-beta PERCENT] [\-\-restore T] [\-\-restore\-sd T] [\-\-count N] [\-\-upstream FLOW] [\-\-flows LIST] [\-\-flow\-as {flow,share}] [\-\-failure\-mean T] [\-\-failure\-rate R] [\-\-repair\-mean T] [\-\-repair\-rate R] [\-\-repair\-sd T] [\-\-simulate N] [\-\-span T] [\-\-seed N] [\-\-in\-place] [\-f {text,json}] [\-\-overwrite] PATTERN
+\fBraptor pattern edit\fR L edit [\-h] [\-\-isolate T] [\-\-isolate\-sd T] [\-\-second\-feed] [\-\-no\-second\-feed] [\-\-extra T] [\-\-extra\-sd T] [\-\-needed K] [\-\-between T] [\-\-beta PERCENT] [\-\-restore T] [\-\-restore\-sd T] [\-\-count N] [\-\-name TEXT] [\-\-node\-name TEXT] [\-\-upstream FLOW] [\-\-flows LIST] [\-\-flow\-as {flow,share}] [\-\-failure\-mean T] [\-\-failure\-rate R] [\-\-repair\-mean T] [\-\-repair\-rate R] [\-\-repair\-sd T] [\-\-simulate N] [\-\-span T] [\-\-seed N] [\-\-in\-place] [\-f {text,json}] [\-\-overwrite] PATTERN
 .SS Options
 .TP
 \fB\-\-in\-place\fR
@@ -216,6 +222,12 @@ its standard deviation
 .TP
 \fB\-\-count\fR \fIN\fR
 how many blocks; more or fewer are added or taken out at the end
+.TP
+\fB\-\-name\fR \fITEXT\fR
+name for new blocks, before their number (default Section or Unit)
+.TP
+\fB\-\-node\-name\fR \fITEXT\fR
+fault isolation: name for the node after each new section (default Load)
 .TP
 \fB\-\-upstream\fR \fIFLOW\fR
 flow that reaches the pattern

@@ -7370,5 +7370,20 @@
   "The pattern cannot have a hierarchy of its own here: %1 You can place it without one": "该模式在此处不能有自己的层级：%1 可以不带层级放置",
   "The pattern cannot have a hierarchy of its own here: %1": "该模式在此处不能有自己的层级：%1",
   "Fault isolation needs blocks in one line: %1 does not feed %2": "故障隔离需要排成一条线的块：%1 没有供给 %2",
-  "%1 must have one link in and one out": "%1 必须只有一个输入连接和一个输出连接"
+  "%1 must have one link in and one out": "%1 必须只有一个输入连接和一个输出连接",
+  "Pipes, cables, conveyors, data links": "管道、电缆、输送带、数据链路",
+  "Flood, shared supply, shared software, the same batch": "洪水、共用供应、共用软件、同一批次",
+  "Name for new blocks": "新块的名称",
+  "Section gives Section_1, Section_2 and so on. Blocks that are already in the model keep their names.": "输入 Section 会得到 Section_1、Section_2 等。模型中已有的块保留其名称。",
+  "Name for new load nodes": "新负载节点的名称",
+  "Load gives Load_1, Load_2 and so on, one after each section.": "输入 Load 会得到 Load_1、Load_2 等，每个区段之后一个。",
+  "Simulating… {percent} %": "正在仿真… {percent} %",
+  "The block's own data, kept as it is. Change it in the Inspector.": "块自身的数据保持不变。请在检查器中更改。",
+  "A trigger starts this block's maintenance. It is kept as it is.": "此块的维护由触发器启动，保持不变。",
+  "Enter as": "输入方式",
+  "Pattern: {pattern}. Edit Pattern…": "模式：{pattern}。编辑模式…",
+  "{pattern} pattern. Right-click and choose Edit Pattern… to change its answers.": "{pattern}模式。右键单击并选择“编辑模式…”可更改其答案。",
+  "Part of a {pattern} pattern. Right-click and choose Edit Pattern… to change its answers.": "{pattern}模式的一部分。右键单击并选择“编辑模式…”可更改其答案。",
+  "Enter a name for the new blocks and nodes": "请输入新块和新节点的名称",
+  "The repair time of each section in the model is now %1: the time until the second feed is on. The repair time you entered is kept with the pattern.": "模型中每个区段的修复时间现在为 %1：即第二路供给接通之前的时间。您输入的修复时间随模式一起保留。"
 }

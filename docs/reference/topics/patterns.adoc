@@ -18,6 +18,12 @@ that you gave, so that *Edit Pattern…* can show them again. When you dissolve
 or delete that hierarchy, the answers go with it. The blocks stay when you
 dissolve it, but they are no longer a pattern.
 
+On the canvas, a round purple mark is on every block and hierarchy that is part
+of a pattern. Inside the pattern's hierarchy, a button at the top left names the
+pattern and opens its answers. <<cmd-model-auto-layout,Auto Layout>> draws a
+fault isolation line in rows of equal length, with the links of its loads on
+one shared row.
+
 The answers are saved in `.rbds` files only. A `.rbd` file keeps the blocks and
 loses the answers.
 
@@ -39,19 +45,38 @@ one *Isolate_…* block for each section, in series:
 * Its own life is *Fixed*, far longer than the run, so that it never fails by
   itself.
 
+The section only *starts* the isolation. It does not hold it: the isolation
+block runs its own time and then works again, while the section is still under
+repair.
+
 There is one isolation block for each section because a block can depend on
 only one other block.
 
-With a second feed, the repair law of each section becomes the time until the
-loads beyond it have flow again: the isolation time plus the time to the second
-feed. The section's own repair is then not in the model.
+With a second feed (*The far end can be fed another way*), the blocks and links
+are the same. Only the repair law of each section changes: it becomes the time
+until the loads beyond it have flow again, which is the isolation time plus the
+time to the second feed. The section's own repair is then not in the model. It
+is kept with the answers, and comes back if you clear the tick box.
+
+A section beyond a fault has no flow, but it still ages and can fail. That
+fault also stops the line for its isolation time. This makes the result
+slightly pessimistic, and it matters only if failures are very frequent.
 
 [NOTE]
 ====
 The <<panel-failure-effects,Failure Effects View>> has no clock. Click a section, and
 it shows the moment of the fault: the section and its isolation block are both
-down, and the line is off. To see the line after the isolation, step through a
-run (<<stepping>>), or click the times in the *Patterns* dialog.
+down, and the line is off. Clicking the isolation block does not repair it: the
+view steps only through the outcomes that the dependency allows, and here there
+is one, as in Raptor 7. This does not mean that the section holds it down.
+
+To see the line after the isolation, use any of these:
+
+* Step through a run (<<stepping>>). The isolation block works again long before
+  the section does.
+* Click the times in the *Patterns* dialog.
+* In the view, click another isolation block twice, to fail it and repair it.
+  The first isolation block is then no longer hatched, and a click repairs it.
 ====
 
 [[pattern-common-cause]]

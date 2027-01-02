@@ -1053,6 +1053,7 @@ class StructureMixin(_Base):
         from raptor.core.fileio.view_transform import (
             FIXED_GRID, FIXED_SCALE,
         )
+        from raptor.core.patterns import hubs
 
         selected = set(selected)
         inner = [(a, b) for a, b in edges if a in selected and b in selected]
@@ -1063,7 +1064,7 @@ class StructureMixin(_Base):
         new_pos = layout_container_positions(
             selected, inner, entries, pins=set(),
             scale=FIXED_SCALE, direction=direction,
-            max_columns=max_columns, spacing=spacing)
+            max_columns=max_columns, spacing=spacing, hubs=hubs(self._rbd_ref))
         # Keep the group's centre, then snap every position to the fixed
         # storage grid: the shared engine lays out in model units already,
         # and a sub-grid selection layout would violate the canvas

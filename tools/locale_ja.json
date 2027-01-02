@@ -7370,5 +7370,20 @@
   "The pattern cannot have a hierarchy of its own here: %1 You can place it without one": "ここではパターンに専用の階層を作れません: %1 階層なしで配置できます",
   "The pattern cannot have a hierarchy of its own here: %1": "ここではパターンに専用の階層を作れません: %1",
   "Fault isolation needs blocks in one line: %1 does not feed %2": "故障の切り離しには 1 列に並んだブロックが必要です。%1 は %2 に供給していません",
-  "%1 must have one link in and one out": "%1 の入力リンクと出力リンクはそれぞれ 1 つでなければなりません"
+  "%1 must have one link in and one out": "%1 の入力リンクと出力リンクはそれぞれ 1 つでなければなりません",
+  "Pipes, cables, conveyors, data links": "配管、ケーブル、コンベヤ、データ回線",
+  "Flood, shared supply, shared software, the same batch": "洪水、共有の供給源、共有ソフトウェア、同一ロット",
+  "Name for new blocks": "新しいブロックの名前",
+  "Section gives Section_1, Section_2 and so on. Blocks that are already in the model keep their names.": "Section と入力すると Section_1、Section_2 のようになります。モデルに既にあるブロックの名前は変わりません。",
+  "Name for new load nodes": "新しい負荷ノードの名前",
+  "Load gives Load_1, Load_2 and so on, one after each section.": "Load と入力すると Load_1、Load_2 のように、各区間の後に 1 つずつ付きます。",
+  "Simulating… {percent} %": "シミュレーション中… {percent} %",
+  "The block's own data, kept as it is. Change it in the Inspector.": "このブロック独自のデータはそのまま保持されます。変更はインスペクタで行います。",
+  "A trigger starts this block's maintenance. It is kept as it is.": "このブロックの保全はトリガーで開始されます。そのまま保持されます。",
+  "Enter as": "入力方法",
+  "Pattern: {pattern}. Edit Pattern…": "パターン: {pattern}。パターンを編集…",
+  "{pattern} pattern. Right-click and choose Edit Pattern… to change its answers.": "{pattern}のパターン。回答を変更するには、右クリックして「パターンを編集…」を選びます。",
+  "Part of a {pattern} pattern. Right-click and choose Edit Pattern… to change its answers.": "{pattern}のパターンの一部。回答を変更するには、右クリックして「パターンを編集…」を選びます。",
+  "Enter a name for the new blocks and nodes": "新しいブロックとノードの名前を入力してください",
+  "The repair time of each section in the model is now %1: the time until the second feed is on. The repair time you entered is kept with the pattern.": "モデル内の各区間の修理時間は %1 になりました。これは第 2 の供給が入るまでの時間です。入力した修理時間はパターンと一緒に保持されます。"
 }

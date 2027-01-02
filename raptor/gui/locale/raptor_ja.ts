@@ -9751,34 +9751,6 @@ Continue?</source>
       <translation>パターンのブロック</translation>
     </message>
     <message>
-      <source>Failure law</source>
-      <translation>故障分布</translation>
-    </message>
-    <message>
-      <source>Enter failure as</source>
-      <translation>故障の入力方法</translation>
-    </message>
-    <message>
-      <source>Enter repair as</source>
-      <translation>修復の入力方法</translation>
-    </message>
-    <message>
-      <source>Repair time</source>
-      <translation>修復時間</translation>
-    </message>
-    <message>
-      <source>Repair time, standard deviation</source>
-      <translation>修復時間、標準偏差</translation>
-    </message>
-    <message>
-      <source>Standard deviation, a time. 0 makes the repair time fixed.</source>
-      <translation>標準偏差（時間）。0 にすると修復時間は固定です。</translation>
-    </message>
-    <message>
-      <source>Planned maintenance</source>
-      <translation>計画保全</translation>
-    </message>
-    <message>
       <source>Flow amounts</source>
       <translation>フロー量</translation>
     </message>
@@ -9859,12 +9831,20 @@ Continue?</source>
       <translation>1 か所の故障で、スイッチが切り離すまで全線が止まります。その後は、その先の負荷だけが修復を待ちます。</translation>
     </message>
     <message>
+      <source>Pipes, cables, conveyors, data links</source>
+      <translation>配管、ケーブル、コンベヤ、データ回線</translation>
+    </message>
+    <message>
       <source>Common cause</source>
       <translation>共通原因</translation>
     </message>
     <message>
       <source>Units back each other up, but one event or a shared weakness can stop all of them at once.</source>
       <translation>ユニットは互いに補い合いますが、1 つの事象や共通の弱点で全部が同時に止まることがあります。</translation>
+    </message>
+    <message>
+      <source>Flood, shared supply, shared software, the same batch</source>
+      <translation>洪水、共有の供給源、共有ソフトウェア、同一ロット</translation>
     </message>
     <message>
       <source>Time to isolate a fault</source>
@@ -9897,6 +9877,10 @@ Continue?</source>
     <message>
       <source>Fails every</source>
       <translation>故障間隔</translation>
+    </message>
+    <message>
+      <source>Repair time</source>
+      <translation>修復時間</translation>
     </message>
     <message>
       <source>Select several rows to change them together.</source>
@@ -9933,14 +9917,6 @@ Continue?</source>
     <message>
       <source>Place in Model</source>
       <translation>モデルに配置</translation>
-    </message>
-    <message>
-      <source>Failure rate</source>
-      <translation>故障率</translation>
-    </message>
-    <message>
-      <source>Mean time to failure</source>
-      <translation>平均故障時間</translation>
     </message>
     <message>
       <source>The whole line is off</source>
@@ -10003,22 +9979,6 @@ Continue?</source>
       <translation>区間</translation>
     </message>
     <message>
-      <source>Every</source>
-      <translation>間隔</translation>
-    </message>
-    <message>
-      <source>For</source>
-      <translation>期間</translation>
-    </message>
-    <message>
-      <source>Mean time ({units})</source>
-      <translation>平均時間（{units}）</translation>
-    </message>
-    <message>
-      <source>Rate (per {units})</source>
-      <translation>率（{units} あたり）</translation>
-    </message>
-    <message>
       <source>Click a section to see what its failure does</source>
       <translation>区間をクリックすると、故障の影響がわかります</translation>
     </message>
@@ -10033,18 +9993,6 @@ Continue?</source>
     <message>
       <source>Flow, % of upstream</source>
       <translation>フロー（上流の %）</translation>
-    </message>
-    <message>
-      <source>This block's maintenance is set up in the Inspector and is kept.</source>
-      <translation>このブロックの保全はインスペクターで設定されており、そのまま残ります。</translation>
-    </message>
-    <message>
-      <source>Repair rate</source>
-      <translation>修復率</translation>
-    </message>
-    <message>
-      <source>Mean time to repair</source>
-      <translation>平均修復時間</translation>
     </message>
     <message>
       <source>Flow {flow} of {full}</source>
@@ -10075,12 +10023,20 @@ Continue?</source>
       <translation>{what}、標準偏差</translation>
     </message>
     <message>
-      <source>{law} (kept as it is)</source>
-      <translation>{law}（そのまま）</translation>
+      <source>Name for new blocks</source>
+      <translation>新しいブロックの名前</translation>
     </message>
     <message>
-      <source>Repair: {law} (kept as it is)</source>
-      <translation>修復: {law}（そのまま）</translation>
+      <source>Section gives Section_1, Section_2 and so on. Blocks that are already in the model keep their names.</source>
+      <translation>Section と入力すると Section_1、Section_2 のようになります。モデルに既にあるブロックの名前は変わりません。</translation>
+    </message>
+    <message>
+      <source>Name for new load nodes</source>
+      <translation>新しい負荷ノードの名前</translation>
+    </message>
+    <message>
+      <source>Load gives Load_1, Load_2 and so on, one after each section.</source>
+      <translation>Load と入力すると Load_1、Load_2 のように、各区間の後に 1 つずつ付きます。</translation>
     </message>
     <message>
       <source>{name} fails</source>
@@ -10091,20 +10047,12 @@ Continue?</source>
       <translation>{time} {units} 後</translation>
     </message>
     <message>
+      <source>Simulating… {percent} %</source>
+      <translation>シミュレーション中… {percent} %</translation>
+    </message>
+    <message>
       <source>No failures in these runs</source>
       <translation>この実行では故障がありません</translation>
-    </message>
-    <message>
-      <source>Simulate for longer, or use more runs.</source>
-      <translation>期間を長くするか、実行回数を増やしてください。</translation>
-    </message>
-    <message>
-      <source>{count} selected blocks will be used.</source>
-      <translation>選択した {count} 個のブロックを使います。</translation>
-    </message>
-    <message>
-      <source>{count} selected blocks (showing {name})</source>
-      <translation>{count} 個のブロックを選択中（{name} を表示）</translation>
     </message>
     <message>
       <source>Mean flow {flow} of {full} ({percent} %), ± {ci}</source>
@@ -10117,6 +10065,62 @@ Continue?</source>
     <message>
       <source>{runs} runs of the pattern alone, all blocks new at the start, seed {seed}. ± is the 95 % interval.</source>
       <translation>パターンだけを {runs} 回実行。開始時は全ブロックが新品、シード {seed}。± は 95 % 区間です。</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks will be used.</source>
+      <translation>選択した {count} 個のブロックを使います。</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks (showing {name})</source>
+      <translation>{count} 個のブロックを選択中（{name} を表示）</translation>
+    </message>
+    <message>
+      <source>Simulate for longer, or use more runs.</source>
+      <translation>期間を長くするか、実行回数を増やしてください。</translation>
+    </message>
+    <message>
+      <source>This block performs Preventive Maintenance</source>
+      <translation>このブロックは予防保全を実行する</translation>
+    </message>
+    <message>
+      <source>The block's own data, kept as it is. Change it in the Inspector.</source>
+      <translation>このブロック独自のデータはそのまま保持されます。変更はインスペクタで行います。</translation>
+    </message>
+    <message>
+      <source>A trigger starts this block's maintenance. It is kept as it is.</source>
+      <translation>このブロックの保全はトリガーで開始されます。そのまま保持されます。</translation>
+    </message>
+    <message>
+      <source>Enter failure as</source>
+      <translation>故障の入力方法</translation>
+    </message>
+    <message>
+      <source>Enter repair as</source>
+      <translation>修復の入力方法</translation>
+    </message>
+    <message>
+      <source>Enter as</source>
+      <translation>入力方法</translation>
+    </message>
+    <message>
+      <source>Mean time ({units})</source>
+      <translation>平均時間（{units}）</translation>
+    </message>
+    <message>
+      <source>Rate (per {units})</source>
+      <translation>率（{units} あたり）</translation>
+    </message>
+    <message>
+      <source>Pattern: {pattern}. Edit Pattern…</source>
+      <translation>パターン: {pattern}。パターンを編集…</translation>
+    </message>
+    <message>
+      <source>{pattern} pattern. Right-click and choose Edit Pattern… to change its answers.</source>
+      <translation>{pattern}のパターン。回答を変更するには、右クリックして「パターンを編集…」を選びます。</translation>
+    </message>
+    <message>
+      <source>Part of a {pattern} pattern. Right-click and choose Edit Pattern… to change its answers.</source>
+      <translation>{pattern}のパターンの一部。回答を変更するには、右クリックして「パターンを編集…」を選びます。</translation>
     </message>
     <message>
       <source>Pattern placed. Undo takes all of it out. To change it, select it and choose Patterns…</source>
@@ -13305,10 +13309,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>修復後 LDT</translation>
     </message>
     <message>
-      <source>This block performs Preventive Maintenance</source>
-      <translation>このブロックは予防保全を実行する</translation>
-    </message>
-    <message>
       <source>PM Configuration</source>
       <translation>PM 設定</translation>
     </message>
@@ -16121,6 +16121,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Logistics delay</source>
       <translation>ロジスティクス遅延</translation>
+    </message>
+    <message>
+      <source>Planned maintenance</source>
+      <translation>計画保全</translation>
     </message>
     <message>
       <source>Waiting to start maintenance</source>
@@ -21427,6 +21431,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>平均 ± σ</translation>
     </message>
     <message>
+      <source>Failure rate</source>
+      <translation>故障率</translation>
+    </message>
+    <message>
       <source>cut in this phase</source>
       <translation>このフェーズではカット</translation>
     </message>
@@ -25653,6 +25661,10 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>The beta factor must be between 0 and 100 %</source>
       <translation>ベータ係数は 0～100 % の間でなければなりません</translation>
+    </message>
+    <message>
+      <source>Enter a name for the new blocks and nodes</source>
+      <translation>新しいブロックとノードの名前を入力してください</translation>
     </message>
     <message>
       <source>changes with the phase</source>
@@ -30405,6 +30417,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>%1 is not a pattern</source>
       <translation>%1 はパターンではありません</translation>
+    </message>
+    <message>
+      <source>The repair time of each section in the model is now %1: the time until the second feed is on. The repair time you entered is kept with the pattern.</source>
+      <translation>モデル内の各区間の修理時間は %1 になりました。これは第 2 の供給が入るまでの時間です。入力した修理時間はパターンと一緒に保持されます。</translation>
     </message>
     <message>
       <source>New values for %1.</source>

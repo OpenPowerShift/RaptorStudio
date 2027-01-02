@@ -7271,5 +7271,20 @@
   "The pattern cannot have a hierarchy of its own here: %1 You can place it without one": "Das Muster kann hier keine eigene Hierarchie haben: %1 Sie können es ohne eine platzieren",
   "The pattern cannot have a hierarchy of its own here: %1": "Das Muster kann hier keine eigene Hierarchie haben: %1",
   "Fault isolation needs blocks in one line: %1 does not feed %2": "Die Fehlerisolierung braucht Blöcke in einem Strang: %1 versorgt %2 nicht",
-  "%1 must have one link in and one out": "%1 muss genau eine eingehende und eine ausgehende Verbindung haben"
+  "%1 must have one link in and one out": "%1 muss genau eine eingehende und eine ausgehende Verbindung haben",
+  "Pipes, cables, conveyors, data links": "Rohre, Kabel, Förderbänder, Datenleitungen",
+  "Flood, shared supply, shared software, the same batch": "Überflutung, gemeinsame Versorgung, gemeinsame Software, dieselbe Charge",
+  "Name for new blocks": "Name für neue Blöcke",
+  "Section gives Section_1, Section_2 and so on. Blocks that are already in the model keep their names.": "Section ergibt Section_1, Section_2 und so weiter. Blöcke, die bereits im Modell sind, behalten ihre Namen.",
+  "Name for new load nodes": "Name für neue Lastknoten",
+  "Load gives Load_1, Load_2 and so on, one after each section.": "Load ergibt Load_1, Load_2 und so weiter, je einen nach jedem Abschnitt.",
+  "Simulating… {percent} %": "Simulation läuft… {percent} %",
+  "The block's own data, kept as it is. Change it in the Inspector.": "Die eigenen Daten des Blocks bleiben unverändert. Ändern Sie sie im Fenster „Inspektor“.",
+  "A trigger starts this block's maintenance. It is kept as it is.": "Ein Trigger startet die Wartung dieses Blocks. Sie bleibt unverändert.",
+  "Enter as": "Eingeben als",
+  "Pattern: {pattern}. Edit Pattern…": "Muster: {pattern}. Muster bearbeiten…",
+  "{pattern} pattern. Right-click and choose Edit Pattern… to change its answers.": "Muster {pattern}. Klicken Sie mit der rechten Maustaste und wählen Sie „Muster bearbeiten…“, um die Antworten zu ändern.",
+  "Part of a {pattern} pattern. Right-click and choose Edit Pattern… to change its answers.": "Teil eines Musters {pattern}. Klicken Sie mit der rechten Maustaste und wählen Sie „Muster bearbeiten…“, um die Antworten zu ändern.",
+  "Enter a name for the new blocks and nodes": "Geben Sie einen Namen für die neuen Blöcke und Knoten ein",
+  "The repair time of each section in the model is now %1: the time until the second feed is on. The repair time you entered is kept with the pattern.": "Die Reparaturzeit jedes Abschnitts im Modell ist jetzt %1: die Zeit, bis die zweite Einspeisung eingeschaltet ist. Die eingegebene Reparaturzeit bleibt beim Muster gespeichert."
 }

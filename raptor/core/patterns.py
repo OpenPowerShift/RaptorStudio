@@ -74,6 +74,39 @@ def prune(rbd: Any) -> None:
         if (ref := parse_anchor(anchor)) and ref[1] in alive[ref[0]]}
 
 
+def bus_links(rbd: Any) -> dict[tuple[int, int], int]:
+    """The links from the loads of each fault-isolation line to the one node
+    they all feed, as `(load, that node)`, each with the line's last load.
+    The drawing runs them along one row (`routing.bus_route`)."""
+    from raptor.core.fileio.typed import row_int
+    lines = [set(r["members"]) for r in (getattr(rbd, "patterns", None) or {}).values()
+             if r["kind"] == FAULT_ISOLATION]
+    section = rbd.sections.get("LINK_DATA") if lines else None
+    links = [(str(r.get("FromType")).replace("RBD", ""), row_int(r.get("FromID"), 0),
+              str(r.get("ToType")).replace("RBD", ""), row_int(r.get("ToID"), 0))
+             for r in (section.rows if section else ())]
+    out: dict[tuple[int, int], int] = {}
+    for members in lines:
+        loads = {t for a, s, b, t in links if a == "Block" and s in members and b == "Node"}
+        feeds: dict[int, list[int]] = {}
+        onward: dict[int, int] = {}
+        for a, s, b, t in links:
+            if a == "Node" and s in loads:
+                onward[s] = onward.get(s, 0) + 1
+                if b == "Node":
+                    feeds.setdefault(t, []).append(s)
+        hub = max(feeds, key=lambda k: len(feeds[k]), default=0)
+        last = [s for s in feeds.get(hub, ()) if onward[s] == 1]
+        if len(last) == 1 and len(feeds[hub]) > 1:
+            out.update(((s, hub), last[0]) for s in feeds[hub])
+    return out
+
+
+def hubs(rbd: Any) -> set[int]:
+    """The nodes that the loads of a fault-isolation line feed, for a layout."""
+    return {hub for _load, hub in bus_links(rbd)} if rbd is not None else set()
+
+
 def of_element(rbd: Any, kind: str, oid: int) -> str | None:
     """The anchor of the pattern that the element is, or is part of."""
     records = getattr(rbd, "patterns", None) or {}

@@ -67,6 +67,7 @@ class PatternMixin:
         _diagram_dock: raptor.gui.ui.diagram.DiagramDock
         _pattern_dialog: PatternDialog | None
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
+        def _mark_dirty(self) -> None: ...
         _statusbar: PySide6.QtWidgets.QStatusBar
         _undo_stack: PySide6.QtGui.QUndoStack
 
@@ -95,6 +96,7 @@ class PatternMixin:
         view.level_about_to_change.emit()          # takes an unfinished edit
         dlg = PatternDialog(self, self._rbd, blocks=view.selected_elements()[0],  # type: ignore[arg-type]
                             level=view._current_parent, anchor=anchor)
+        dlg.rates_changed.connect(self._mark_dirty)
         self._pattern_dialog = dlg
         try:
             if exec_dialog(dlg) and dlg.result_plan is not None:

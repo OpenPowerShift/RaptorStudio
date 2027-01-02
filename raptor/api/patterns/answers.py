@@ -2,7 +2,7 @@
 typed, so a saved rate (`@Name`) or a formula stays linked."""
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from raptor.core.fileio.rbdlib import D_EXPO, D_FIXED, D_LOGNORM
@@ -44,9 +44,10 @@ class Member:
     id: int | None = None
     pm: bool = False
     pm_every: str = ""
-    pm_for: str = ""
-    #: False when the block's maintenance is more than an interval and a mean
-    #: time (a trigger, another law): it is kept as it is.
+    #: how much of the first interval has passed when a run starts
+    pm_elapsed: str = "0"
+    pm_time: Law = field(default_factory=lambda: Law(D_FIXED, ["0"]))
+    #: False when a trigger starts the maintenance: it is kept as it is.
     pm_editable: bool = True
     #: False when the flow is the sum of several links: kept as it is.
     flow_editable: bool = True
@@ -82,6 +83,10 @@ class Answers:
     #: how much of the pattern's life the quick simulation covers
     span: str = ""
     own_hierarchy: bool = True
+    #: names for new blocks, and for the node after each new section: the
+    #: number comes after them
+    block_prefix: str = ""
+    node_prefix: str = "Load"
 
     def scalars(self) -> dict[str, Any]:
         """The answers the model itself does not hold."""
@@ -121,7 +126,7 @@ def new_answers(kind: str, count: int | None = None, *, upstream: int = 100,
             f"a pattern can hold from 2 to {MAX_MEMBERS} blocks")
     name = name or ("Section" if fault else "Unit")
     flows = shares_of(upstream, count) if fault else [upstream] * count
-    return Answers(kind, [
+    return Answers(kind, block_prefix=name, members=[
         Member(f"{name}_{i + 1}",
                Law(D_EXPO, ["50000" if fault else "5000"]),
                time_law("48", "24" if fault else "12"), str(flows[i]))
@@ -138,6 +143,7 @@ def more_members(answers: Answers, count: int) -> None:
     while len(members) < count:
         last = members[-1]
         stem, number = re.fullmatch(r"(.*?)_?(\d*)", last.name).groups()  # type: ignore[union-attr]
+        stem = answers.block_prefix or stem
         n = int(number or len(members)) + 1
         while f"{stem}_{n}" in taken:
             n += 1
@@ -147,6 +153,14 @@ def more_members(answers: Answers, count: int) -> None:
         members.append(new)
 
 
+def rename_new(answers: Answers, prefix: str) -> None:
+    """Name the blocks still to be made: `prefix` and their place."""
+    answers.block_prefix = prefix
+    for i, m in enumerate(answers.members, 1):
+        if m.id is None:
+            m.name = f"{prefix}_{i}"
+
+
 __all__ = ["COMMON_CAUSE", "FAULT_ISOLATION", "MAX_MEMBERS", "Answers", "Law",
            "Member", "PatternError", "more_members", "new_answers",
-           "shares_of", "time_law", "with_scalars"]
+           "rename_new", "shares_of", "time_law", "with_scalars"]

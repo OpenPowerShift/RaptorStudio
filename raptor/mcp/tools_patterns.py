@@ -62,12 +62,14 @@ def place_pattern(model_id: str,
 
     `settings`, each a number, a saved rate (`"@Name"`) or a formula, in the
     model's own time and flow units:
-    - both: `count`, `name` (new blocks), `upstream` (flow that reaches the
+    - both: `count`, `name` (new blocks, before their number), `upstream` (flow that reaches the
       pattern), `flows` (list, or one for all), `flow_as` (`flow` amounts or
       `share` per cent of upstream), `failure_mean` or `failure_rate`,
       `repair_mean` or `repair_rate`, `repair_sd`, `own_hierarchy` (default
       true), `span` (length of each quick run);
-    - fault isolation: `isolate`, `isolate_sd`, `second_feed` (true/false),
+    - fault isolation: `node_name` (the node after each new section, default
+      Load), `isolate`, `isolate_sd`, `second_feed` (true/false: in the model
+      it replaces each section's repair time with `isolate` + `extra`),
       `extra` (from the isolation until the second feed is on), `extra_sd`;
     - common cause: `needed` (units), `between` (mean time between events) or
       `beta` (per cent), `restore` (until units run again), `restore_sd`.
@@ -96,8 +98,8 @@ def edit_pattern(model_id: str, pattern: str, settings: dict[str, Any],
     """Change the answers of a pattern that `place_pattern` or the GUI placed.
 
     `pattern` is its reference or name from `list_patterns`. `settings` are as
-    for `place_pattern`; only those given change (`name` and `own_hierarchy`
-    cannot). A larger or smaller `count` adds or takes out blocks at the end.
+    for `place_pattern`; only those given change (`own_hierarchy` cannot;
+    `name` and `node_name` are for blocks added from now on). A larger or smaller `count` adds or takes out blocks at the end.
     Values that somebody changed by hand are replaced only with `overwrite`.
     """
     from raptor.api.patterns import commands

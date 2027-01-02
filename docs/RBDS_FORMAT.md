@@ -825,7 +825,8 @@ loses only the answers.
   "hier:38": {
     "kind": "fault_isolation",
     "answers": {"isolate": "4", "isolate_sd": "1", "second_feed": false,
-                "upstream": "@Line_flow", "flow_as": "flow", "span": "87600"},
+                "upstream": "@Line_flow", "flow_as": "flow", "span": "87600",
+                "block_prefix": "Section", "node_prefix": "Load"},
     "members": [4, 8, 13, 18], "created": [4, 8, 13, 18],
     "added": [20, 21, 22, 23], "isolation": 30,
     "base": {}, "placed": {"block:20:RParam1": "4.000000"}
@@ -836,7 +837,8 @@ loses only the answers.
 The key is the pattern's anchor: the hierarchy that holds it, or what it added
 when it has no hierarchy of its own. `kind` is `fault_isolation` or
 `common_cause`. Every number in `answers` is the text that was typed, so a
-saved rate or a formula stays linked. `members` are the sections or units in
+saved rate or a formula stays linked. `block_prefix` and `node_prefix` name
+blocks and load nodes that are added later. `members` are the sections or units in
 order, `created` those that the pattern made, and `added` its isolation blocks
 or its common cause block. `base` keeps the laws of a unit that a beta factor or
 a second feed replaced. `placed` is what the pattern wrote, to find later edits.

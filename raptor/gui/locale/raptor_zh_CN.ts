@@ -9751,34 +9751,6 @@ Continue?</source>
       <translation>模式中的块</translation>
     </message>
     <message>
-      <source>Failure law</source>
-      <translation>故障分布</translation>
-    </message>
-    <message>
-      <source>Enter failure as</source>
-      <translation>故障输入方式</translation>
-    </message>
-    <message>
-      <source>Enter repair as</source>
-      <translation>修复输入方式</translation>
-    </message>
-    <message>
-      <source>Repair time</source>
-      <translation>修复时间</translation>
-    </message>
-    <message>
-      <source>Repair time, standard deviation</source>
-      <translation>修复时间，标准差</translation>
-    </message>
-    <message>
-      <source>Standard deviation, a time. 0 makes the repair time fixed.</source>
-      <translation>标准差，为时间值。设为 0 则修复时间固定。</translation>
-    </message>
-    <message>
-      <source>Planned maintenance</source>
-      <translation>计划维修</translation>
-    </message>
-    <message>
       <source>Flow amounts</source>
       <translation>流量值</translation>
     </message>
@@ -9859,12 +9831,20 @@ Continue?</source>
       <translation>一处故障会使整条线路停止，直到开关将其隔离。之后只有其后的负荷等待修复。</translation>
     </message>
     <message>
+      <source>Pipes, cables, conveyors, data links</source>
+      <translation>管道、电缆、输送带、数据链路</translation>
+    </message>
+    <message>
       <source>Common cause</source>
       <translation>共因</translation>
     </message>
     <message>
       <source>Units back each other up, but one event or a shared weakness can stop all of them at once.</source>
       <translation>各单元互为备用，但一个事件或共同的弱点可能使它们全部同时停止。</translation>
+    </message>
+    <message>
+      <source>Flood, shared supply, shared software, the same batch</source>
+      <translation>洪水、共用供应、共用软件、同一批次</translation>
     </message>
     <message>
       <source>Time to isolate a fault</source>
@@ -9897,6 +9877,10 @@ Continue?</source>
     <message>
       <source>Fails every</source>
       <translation>故障间隔</translation>
+    </message>
+    <message>
+      <source>Repair time</source>
+      <translation>修复时间</translation>
     </message>
     <message>
       <source>Select several rows to change them together.</source>
@@ -9933,14 +9917,6 @@ Continue?</source>
     <message>
       <source>Place in Model</source>
       <translation>放入模型</translation>
-    </message>
-    <message>
-      <source>Failure rate</source>
-      <translation>故障率</translation>
-    </message>
-    <message>
-      <source>Mean time to failure</source>
-      <translation>平均故障前时间</translation>
     </message>
     <message>
       <source>The whole line is off</source>
@@ -10003,22 +9979,6 @@ Continue?</source>
       <translation>区段</translation>
     </message>
     <message>
-      <source>Every</source>
-      <translation>每隔</translation>
-    </message>
-    <message>
-      <source>For</source>
-      <translation>持续</translation>
-    </message>
-    <message>
-      <source>Mean time ({units})</source>
-      <translation>平均时间（{units}）</translation>
-    </message>
-    <message>
-      <source>Rate (per {units})</source>
-      <translation>速率（每 {units}）</translation>
-    </message>
-    <message>
       <source>Click a section to see what its failure does</source>
       <translation>单击一个区段，查看其故障的影响</translation>
     </message>
@@ -10033,18 +9993,6 @@ Continue?</source>
     <message>
       <source>Flow, % of upstream</source>
       <translation>流量，上游的百分比</translation>
-    </message>
-    <message>
-      <source>This block's maintenance is set up in the Inspector and is kept.</source>
-      <translation>此块的维修在检查器中设置，并会保留。</translation>
-    </message>
-    <message>
-      <source>Repair rate</source>
-      <translation>修复率</translation>
-    </message>
-    <message>
-      <source>Mean time to repair</source>
-      <translation>平均修复时间</translation>
     </message>
     <message>
       <source>Flow {flow} of {full}</source>
@@ -10075,12 +10023,20 @@ Continue?</source>
       <translation>{what}，标准差</translation>
     </message>
     <message>
-      <source>{law} (kept as it is)</source>
-      <translation>{law}（保持不变）</translation>
+      <source>Name for new blocks</source>
+      <translation>新模块的名称</translation>
     </message>
     <message>
-      <source>Repair: {law} (kept as it is)</source>
-      <translation>修复：{law}（保持不变）</translation>
+      <source>Section gives Section_1, Section_2 and so on. Blocks that are already in the model keep their names.</source>
+      <translation>输入 Section 会得到 Section_1、Section_2 等。模型中已有的模块保留其名称。</translation>
+    </message>
+    <message>
+      <source>Name for new load nodes</source>
+      <translation>新负载节点的名称</translation>
+    </message>
+    <message>
+      <source>Load gives Load_1, Load_2 and so on, one after each section.</source>
+      <translation>输入 Load 会得到 Load_1、Load_2 等，每个区段之后一个。</translation>
     </message>
     <message>
       <source>{name} fails</source>
@@ -10091,20 +10047,12 @@ Continue?</source>
       <translation>{time} {units} 之后</translation>
     </message>
     <message>
+      <source>Simulating… {percent} %</source>
+      <translation>正在仿真… {percent} %</translation>
+    </message>
+    <message>
       <source>No failures in these runs</source>
       <translation>这些运行中没有故障</translation>
-    </message>
-    <message>
-      <source>Simulate for longer, or use more runs.</source>
-      <translation>请延长仿真时间或增加运行次数。</translation>
-    </message>
-    <message>
-      <source>{count} selected blocks will be used.</source>
-      <translation>将使用 {count} 个所选的块。</translation>
-    </message>
-    <message>
-      <source>{count} selected blocks (showing {name})</source>
-      <translation>已选 {count} 个块（显示 {name}）</translation>
     </message>
     <message>
       <source>Mean flow {flow} of {full} ({percent} %), ± {ci}</source>
@@ -10117,6 +10065,62 @@ Continue?</source>
     <message>
       <source>{runs} runs of the pattern alone, all blocks new at the start, seed {seed}. ± is the 95 % interval.</source>
       <translation>仅对该模式运行 {runs} 次，开始时所有块均为全新，种子 {seed}。± 为 95 % 区间。</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks will be used.</source>
+      <translation>将使用 {count} 个所选的块。</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks (showing {name})</source>
+      <translation>已选 {count} 个块（显示 {name}）</translation>
+    </message>
+    <message>
+      <source>Simulate for longer, or use more runs.</source>
+      <translation>请延长仿真时间或增加运行次数。</translation>
+    </message>
+    <message>
+      <source>This block performs Preventive Maintenance</source>
+      <translation>此块执行预防性维修</translation>
+    </message>
+    <message>
+      <source>The block's own data, kept as it is. Change it in the Inspector.</source>
+      <translation>模块自身的数据保持不变。请在检查器中更改。</translation>
+    </message>
+    <message>
+      <source>A trigger starts this block's maintenance. It is kept as it is.</source>
+      <translation>此模块的维护由触发器启动，保持不变。</translation>
+    </message>
+    <message>
+      <source>Enter failure as</source>
+      <translation>故障输入方式</translation>
+    </message>
+    <message>
+      <source>Enter repair as</source>
+      <translation>修复输入方式</translation>
+    </message>
+    <message>
+      <source>Enter as</source>
+      <translation>输入方式</translation>
+    </message>
+    <message>
+      <source>Mean time ({units})</source>
+      <translation>平均时间（{units}）</translation>
+    </message>
+    <message>
+      <source>Rate (per {units})</source>
+      <translation>速率（每 {units}）</translation>
+    </message>
+    <message>
+      <source>Pattern: {pattern}. Edit Pattern…</source>
+      <translation>模式：{pattern}。编辑模式…</translation>
+    </message>
+    <message>
+      <source>{pattern} pattern. Right-click and choose Edit Pattern… to change its answers.</source>
+      <translation>{pattern}模式。右键单击并选择“编辑模式…”可更改其答案。</translation>
+    </message>
+    <message>
+      <source>Part of a {pattern} pattern. Right-click and choose Edit Pattern… to change its answers.</source>
+      <translation>{pattern}模式的一部分。右键单击并选择“编辑模式…”可更改其答案。</translation>
     </message>
     <message>
       <source>Pattern placed. Undo takes all of it out. To change it, select it and choose Patterns…</source>
@@ -13305,10 +13309,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>修复后 LDT</translation>
     </message>
     <message>
-      <source>This block performs Preventive Maintenance</source>
-      <translation>此块执行预防性维修</translation>
-    </message>
-    <message>
       <source>PM Configuration</source>
       <translation>PM 配置</translation>
     </message>
@@ -16121,6 +16121,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Logistics delay</source>
       <translation>后勤保障延迟</translation>
+    </message>
+    <message>
+      <source>Planned maintenance</source>
+      <translation>计划维修</translation>
     </message>
     <message>
       <source>Waiting to start maintenance</source>
@@ -21427,6 +21431,10 @@ Space = AND, | or , = OR.   Example:  &gt;5 &lt;10 | blank</source>
       <translation>均值 ± σ</translation>
     </message>
     <message>
+      <source>Failure rate</source>
+      <translation>故障率</translation>
+    </message>
+    <message>
       <source>cut in this phase</source>
       <translation>在此阶段切断</translation>
     </message>
@@ -25653,6 +25661,10 @@ The command line's `raptor set` takes the same text.</source>
     <message>
       <source>The beta factor must be between 0 and 100 %</source>
       <translation>β 因子必须在 0 到 100 % 之间</translation>
+    </message>
+    <message>
+      <source>Enter a name for the new blocks and nodes</source>
+      <translation>请输入新模块和新节点的名称</translation>
     </message>
     <message>
       <source>changes with the phase</source>
@@ -30405,6 +30417,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>%1 is not a pattern</source>
       <translation>%1 不是模式</translation>
+    </message>
+    <message>
+      <source>The repair time of each section in the model is now %1: the time until the second feed is on. The repair time you entered is kept with the pattern.</source>
+      <translation>模型中每个区段的修复时间现在为 %1：即第二路供给接通之前的时间。您输入的修复时间随模式一起保留。</translation>
     </message>
     <message>
       <source>New values for %1.</source>

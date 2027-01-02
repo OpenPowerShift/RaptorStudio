@@ -89,9 +89,11 @@ def _shared(p: Any, *, new: bool) -> None:
     g.add_argument("--count", type=positive_int, metavar="N",
                    help="how many blocks; more or fewer are added or taken out "
                         "at the end")
+    g.add_argument("--name", metavar="TEXT", help="name for new blocks, before "
+                   "their number (default Section or Unit)")
+    g.add_argument("--node-name", metavar="TEXT", help="fault isolation: name for "
+                   "the node after each new section (default Load)")
     if new:
-        g.add_argument("--name", metavar="TEXT", help="name for new blocks "
-                       "(default Section or Unit)")
         g.add_argument("--level", type=int, default=0, metavar="HIER_ID",
                        help="the hierarchy to put new blocks in (default: top level)")
         g.add_argument("--no-hierarchy", dest="own_hierarchy",

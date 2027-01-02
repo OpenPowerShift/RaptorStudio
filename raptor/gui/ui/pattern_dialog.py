@@ -8,10 +8,8 @@ undo step.
 """
 from __future__ import annotations
 
-import copy
 import logging
 from collections.abc import Callable
-from functools import partial
 from typing import Any
 
 from PySide6.QtCore import QSignalBlocker, QSize, Qt, QTimer, Signal
@@ -24,28 +22,26 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.api import patterns
-from raptor.api.patterns import Answers, Law, Member, PatternError
-from raptor.api.patterns.answers import MAX_MEMBERS, more_members, shares_of
-from raptor.api.patterns.commands import mean_from_rate
+from raptor.api.patterns import Answers, Member, PatternError
+from raptor.api.patterns.answers import MAX_MEMBERS, more_members, rename_new, shares_of
 from raptor.api.patterns.figures import mean_of, stages, value
 from raptor.api.run import model_units
-from raptor.core.distro_rules import DISTRO_NAMES, DISTRO_PARAM_LABELS
-from raptor.core.fileio.rbdlib import D_EXPO, D_FIXED, D_LOGNORM
+from raptor.core.distro_rules import DISTRO_NAMES
+from raptor.core.fileio.rbdlib import D_EXPO
 from raptor.core.patterns import COMMON_CAUSE, FAULT_ISOLATION
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import SPACING, active_colour, px
 from raptor.gui.ui.dialog_help import add_help_button
 from raptor.gui.ui.enter_key import enter_finishes_fields
 from raptor.gui.ui.modality import fit_dialog
-from raptor.gui.ui.param_entry import exponential_is_rate
+from raptor.gui.ui.pattern_cards import PatternCard
 from raptor.gui.ui.pattern_diagram import CAUSE, PatternDiagram, short
+from raptor.gui.ui.pattern_laws import LawRows
+from raptor.gui.ui.rates_dialog import attach_rate_autocomplete
 from raptor.gui.ui.window_support import WorkerQThread
 
 log = logging.getLogger(__name__)
 
-D_WEIBULL = 15
-#: the failure laws offered for a block; any other law is kept as it is
-LAWS = (D_EXPO, D_WEIBULL, D_LOGNORM)
 #: how long the quick simulation may take, and its most runs
 QUICK_SECONDS, QUICK_RUNS = 2.0, 1000
 #: what *More runs* multiplies both by
@@ -56,6 +52,8 @@ class _QuickRun(WorkerQThread):
     """The quick simulation, off the GUI thread. `done(run, result, error)`."""
 
     done = Signal(object, object, str)
+    #: (run, per cent done)
+    progressed = Signal(object, int)
 
     def __init__(self, parent: Any, plan: Any, factor: int) -> None:
         super().__init__(parent)
@@ -63,11 +61,18 @@ class _QuickRun(WorkerQThread):
         self.stopped = False
 
     def work(self) -> None:
-        result, error = None, ""
+        result, error, told = None, "", -1
+
+        def progress(done: float) -> None:
+            nonlocal told
+            if int(100 * done) > told:
+                told = int(100 * done)
+                self.progressed.emit(self, told)
         try:
             result = patterns.simulate(
                 self._plan, runs=QUICK_RUNS * self._factor,
-                seconds=QUICK_SECONDS * self._factor, stop=lambda: self.stopped)
+                seconds=QUICK_SECONDS * self._factor, stop=lambda: self.stopped,
+                progress=progress)
         except PatternError as exc:
             error = str(exc)
         except Exception as exc:  # noqa: BLE001 - shown in the dialog
@@ -77,13 +82,16 @@ class _QuickRun(WorkerQThread):
             self.done.emit(self, result, error)
 
 
-def _label(text: str = "", *, bold: bool = False, muted: bool = False) -> QLabel:
+def _label(text: str = "", *, bold: bool = False, muted: bool = False,
+           size: int = 0) -> QLabel:
     label = QLabel(text)
     label.setWordWrap(True)
     if bold:
         font = label.font()
         font.setBold(True)
         label.setFont(font)
+    if size:             # the application's style sheet wins over a font's size
+        label.setStyleSheet(f"font-size: {px(size)}px; background: transparent;")
     if muted:
         _tint(label, "muted")
     return label
@@ -158,17 +166,35 @@ def _choice(button: QAbstractButton, text: str) -> QWidget:
     return row
 
 
-def rate_text(mean: str) -> str:
-    """The rate that is one over a mean time, as text (see `mean_from_rate`)."""
-    try:
-        return mean_from_rate(mean)
-    except PatternError:
-        return ""
+class _Bullets(QWidget):
+    """A short list, one wrapped line to a point."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._grid = QGridLayout(self)
+        self._grid.setContentsMargins(0, 0, 0, 0)
+        self._grid.setVerticalSpacing(SPACING["xs"])
+        self._grid.setColumnStretch(1, 1)
+        self.lines: list[str] = []
+
+    def set_lines(self, lines: list[str]) -> None:
+        while item := self._grid.takeAt(0):
+            if (old := item.widget()) is not None:
+                old.hide()
+                old.deleteLater()
+        self.lines = lines
+        for row, line in enumerate(lines):
+            self._grid.addWidget(QLabel("•"), row, 0, Qt.AlignmentFlag.AlignTop)
+            self._grid.addWidget(_label(line), row, 1)
+        self.setVisible(bool(lines))
 
 
 class PatternDialog(QDialog):
     """`anchor` edits that pattern; otherwise a new one is placed on `blocks`
     or, with none that fit, made from new blocks on `level`."""
+
+    #: a rate was added or changed from a field's rate button
+    rates_changed = Signal()
 
     def __init__(self, parent: QWidget | None, rbd: Any, *,
                  blocks: list[int] | None = None, level: int = 0,
@@ -187,7 +213,6 @@ class PatternDialog(QDialog):
         self._factor = 1
         self._edits: list[str] = []
         self._filling = False
-        self._life_as_rate = self._repair_as_rate = exponential_is_rate()
         self.setWindowTitle(i18n.tr("Edit Pattern") if anchor else i18n.tr("Patterns"))
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
@@ -214,7 +239,7 @@ class PatternDialog(QDialog):
         page = QWidget()
         lay = QVBoxLayout(page)
         lay.setSpacing(SPACING["md"])
-        lay.addWidget(_label(i18n.tr("What happens in your system?"), bold=True))
+        lay.addWidget(_label(i18n.tr("What happens in your system?"), bold=True, size=20))
         lay.addWidget(_label(i18n.tr(
             "{count} selected blocks will be used.").format(count=len(self._blocks))
             if self._blocks else i18n.tr(
@@ -222,22 +247,22 @@ class PatternDialog(QDialog):
                 "blocks you already have, close this window and select them first."),
             muted=True))
         self.choose: dict[str, QPushButton] = {}
-        for kind, title, text in (
+        cards = QHBoxLayout()
+        cards.setSpacing(SPACING["lg"])
+        for kind, title, text, examples in (
                 (FAULT_ISOLATION, i18n.tr("Fault isolation"), i18n.tr(
                     "A fault stops a whole line until switches isolate it. Then "
-                    "only the loads beyond it wait for the repair.")),
+                    "only the loads beyond it wait for the repair."), i18n.tr(
+                    "Pipes, cables, conveyors, data links")),
                 (COMMON_CAUSE, i18n.tr("Common cause"), i18n.tr(
                     "Units back each other up, but one event or a shared "
-                    "weakness can stop all of them at once."))):
-            button = QPushButton(title)
-            button.setAccessibleDescription(text)
+                    "weakness can stop all of them at once."), i18n.tr(
+                    "Flood, shared supply, shared software, the same batch"))):
+            button = PatternCard(kind, title, text, examples)
             button.clicked.connect(lambda _=False, k=kind: self.choose_kind(k))
             self.choose[kind] = button
-            row = QHBoxLayout()
-            button.setMinimumSize(px(170), px(52))
-            row.addWidget(button)
-            row.addWidget(_label(text), 1)
-            lay.addLayout(row)
+            cards.addWidget(button, 1, Qt.AlignmentFlag.AlignTop)
+        lay.addLayout(cards)
         self.problem = _label()
         self.problem.setVisible(False)
         lay.addWidget(self.problem)
@@ -295,7 +320,7 @@ class PatternDialog(QDialog):
         lay = QVBoxLayout(page)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.addWidget(_label(i18n.tr("Fault isolation") if fault
-                             else i18n.tr("Common cause"), bold=True))
+                             else i18n.tr("Common cause"), bold=True, size=20))
         lay.addWidget(_label(i18n.tr(
             "A fault stops the whole line until it is isolated. Then only the "
             "loads beyond it wait.") if fault else i18n.tr(
@@ -337,8 +362,18 @@ class PatternDialog(QDialog):
         edit.setMaximumWidth(px(130))
         edit.setAlignment(Qt.AlignmentFlag.AlignRight)
         edit.textEdited.connect(lambda text: self._set(get, text.strip()))
+        self._complete(edit, lambda text: self._set(get, text))
         self.fields[name] = edit
         return edit
+
+    def _complete(self, edit: QLineEdit, changed: Callable[[str], None]) -> None:
+        """Saved rates after "@", as in the Inspector. Taking one from the
+        list sets the text without `textEdited`."""
+        attach_rate_autocomplete(
+            edit, lambda: [r.get("name", "") for r in self._rbd.rates or []])
+        edit.textChanged.connect(
+            lambda text: changed(text.strip())
+            if "@" in text and not self._filling else None)
 
     def _time_row(self, grid: QGridLayout, label: str, mean: str, sd: str) -> list[QWidget]:
         """A mean time and its ±, on a new row of `grid`, under their label: beside
@@ -390,6 +425,7 @@ class PatternDialog(QDialog):
             self._build_cause(grid, a)
         self._build_members(lay, fault)
         self._build_flow(lay, a)
+        self._build_names(lay, fault)
         self.hierarchy = QCheckBox()
         self.hierarchy.setChecked(a.own_hierarchy)
         self.hierarchy.setEnabled(self.anchor is None)
@@ -403,6 +439,35 @@ class PatternDialog(QDialog):
             "A field takes a number, a saved rate (@name) or a formula."), muted=True))
         lay.addStretch(1)
         return box
+
+    def _build_names(self, lay: QVBoxLayout, fault: bool) -> None:
+        """What new blocks and nodes are called, before their number."""
+        grid = QGridLayout()
+        grid.setColumnStretch(0, 1)
+        self.names: dict[str, QLineEdit] = {}
+        for row, (name, label, tip) in enumerate((
+                ("block_prefix", i18n.tr("Name for new blocks"), i18n.tr(
+                    "Section gives Section_1, Section_2 and so on. Blocks that are "
+                    "already in the model keep their names.")),
+                ("node_prefix", i18n.tr("Name for new load nodes"), i18n.tr(
+                    "Load gives Load_1, Load_2 and so on, one after each section."))
+                )[:2 if fault else 1]):
+            edit = QLineEdit(getattr(self.answers, name))
+            edit.setAccessibleName(label)
+            edit.setToolTip(tip)
+            edit.setMaximumWidth(px(130))
+            edit.textEdited.connect(lambda text, n=name: self._renamed(n, text.strip()))
+            self.names[name] = edit
+            grid.addWidget(_label(label), row, 0)
+            grid.addWidget(edit, row, 1)
+        lay.addLayout(grid)
+
+    def _renamed(self, name: str, text: str) -> None:
+        assert self.answers is not None
+        if name == "block_prefix":
+            rename_new(self.answers, text)
+            self._fill_table(keep=True)
+        self._set(name, text)
 
     def _build_cause(self, grid: QGridLayout, a: Answers) -> None:
         label = i18n.tr("Units needed")
@@ -487,82 +552,39 @@ class PatternDialog(QDialog):
         lay.addWidget(self._build_member_form())
 
     def _build_member_form(self) -> QWidget:
-        """Failure, repair, flow and maintenance of the selected rows."""
+        """Flow, failure, repair and maintenance of the selected rows, the last
+        three in the Inspector's own rows."""
         frame = QFrame()
         frame.setFrameShape(QFrame.Shape.StyledPanel)
-        grid = QGridLayout(frame)
-        grid.setColumnStretch(0, 1)
+        lay = QVBoxLayout(frame)
         self.member_title = _label(bold=True)
-        grid.addWidget(self.member_title, 0, 0, 1, 4)
-        self.law = QComboBox()
-        self.law.setAccessibleName(i18n.tr("Failure law"))
-        self.law.activated.connect(self._law_picked)
-        grid.addWidget(_label(i18n.tr("Failure law")), 1, 0)
-        grid.addWidget(self.law, 1, 1, 1, 3)
-        self.life_as = self._rate_or_mean(i18n.tr("Enter failure as"), "life")
-        grid.addWidget(_label(i18n.tr("Enter failure as")), 2, 0)
-        grid.addWidget(self.life_as, 2, 1, 1, 3)
-        self.p_labels, self.p_edits = [], []
-        for n in range(3):
-            label, edit = _label(), self._member_edit("", partial(self._law_edited, n))
-            grid.addWidget(label, 3 + n, 0)
-            grid.addWidget(edit, 3 + n, 1, 1, 3)
-            self.p_labels.append(label)
-            self.p_edits.append(edit)
-        self.repair_as = self._rate_or_mean(i18n.tr("Enter repair as"), "repair")
-        grid.addWidget(_label(i18n.tr("Enter repair as")), 6, 0)
-        grid.addWidget(self.repair_as, 6, 1, 1, 3)
-        self.repair_label = _label()
-        self.repair = self._member_edit(i18n.tr("Repair time"), self._repair_edited)
-        self.repair_sd = self._member_edit(i18n.tr("Repair time, standard deviation"),
-                                           self._repair_edited)
-        self.repair_sd.setToolTip(i18n.tr(
-            "Standard deviation, a time. 0 makes the repair time fixed."))
-        for column, cell in enumerate((self.repair_label, self.repair, QLabel("±"),
-                                       self.repair_sd)):
-            grid.addWidget(cell, 7, column)
+        lay.addWidget(self.member_title)
+        row = QHBoxLayout()
+        self.flow_label = _label()
         self.flow = self._member_edit(i18n.tr("Flow"), lambda text: self._each(
             lambda m: setattr(m, "flow", text) if m.flow_editable else None))
-        self.flow_label = _label()
-        grid.addWidget(self.flow_label, 8, 0)
-        grid.addWidget(self.flow, 8, 1, 1, 3)
-        self.pm = QCheckBox(i18n.tr("Planned maintenance"))
-        self.pm.clicked.connect(self._pm_clicked)
-        grid.addWidget(self.pm, 9, 0, 1, 4)
-        self.pm_cells: list[QWidget] = []
-        self.pm_every: QLineEdit
-        self.pm_for: QLineEdit
-        for n, (name, text) in enumerate((("pm_every", i18n.tr("Every")),
-                                          ("pm_for", i18n.tr("For")))):
-            label = _label(f"{text} ({self.units})")
-            edit = self._member_edit(text, partial(self._set_each, name))
-            grid.addWidget(label, 10 + n, 0)
-            grid.addWidget(edit, 10 + n, 1, 1, 3)
-            setattr(self, name, edit)
-            self.pm_cells += [label, edit]
+        row.addWidget(self.flow_label, 1)
+        row.addWidget(self.flow, 1)
+        lay.addLayout(row)
+        self.laws = LawRows(self._rbd, self.units)
+        self.laws.changed.connect(self._each)
+        self.laws.validation_failed.connect(self._say)
+        self.laws.rates_changed.connect(self.rates_changed.emit)
+        lay.addWidget(self.laws)
         return frame
 
-    def _set_each(self, name: str, text: str) -> None:
-        self._each(lambda m: setattr(m, name, text))
+    def _say(self, problem: str) -> None:
+        """Why a value was not taken, beside the plan's own messages."""
+        self.message.setText(i18n.translate_source(problem))
+        self.message.setVisible(True)
 
     def _member_edit(self, name: str, changed: Callable[[str], None]) -> QLineEdit:
         edit = QLineEdit()
         edit.setAccessibleName(name)
         edit.setAlignment(Qt.AlignmentFlag.AlignRight)
         edit.textEdited.connect(lambda text: changed(text.strip()))
+        self._complete(edit, changed)
         return edit
-
-    def _rate_or_mean(self, name: str, which: str) -> QComboBox:
-        combo = QComboBox()
-        combo.addItem(i18n.tr("Mean time ({units})").format(units=self.units), False)
-        combo.addItem(i18n.tr("Rate (per {units})").format(units=self.units), True)
-        combo.setAccessibleName(name)
-
-        def changed(_index: int) -> None:
-            setattr(self, f"_{which}_as_rate", bool(combo.currentData()))
-            self._fill_form()
-        combo.activated.connect(changed)
-        return combo
 
     def _build_flow(self, lay: QVBoxLayout, a: Answers) -> None:
         grid = QGridLayout()
@@ -609,6 +631,7 @@ class PatternDialog(QDialog):
         lay.addLayout(head)
         self.diagram = PatternDiagram()
         self.diagram.picked.connect(self._pick)
+        self.diagram.setMaximumWidth(px(820))
         lay.addWidget(self.diagram)
         lay.addWidget(_label(i18n.tr(
             "Green: has flow. Brown: no flow, but not broken. Red: failed."), muted=True))
@@ -619,14 +642,10 @@ class PatternDialog(QDialog):
         _tint(self.message, "warn")
         lay.addWidget(self.message)
         lay.addWidget(_label(i18n.tr("Quick simulation"), bold=True))
-        self.headline = _label()
-        font = self.headline.font()
-        font.setPixelSize(px(18))
-        font.setBold(True)
-        self.headline.setFont(font)
+        self.headline = _label(bold=True, size=16)
         self.headline.setObjectName("PatternHeadline")
         lay.addWidget(self.headline)
-        self.detail = _label()
+        self.detail = _Bullets()
         lay.addWidget(self.detail)
         row = QHBoxLayout()
         row.addWidget(QLabel(i18n.tr("Simulate for the first")))
@@ -641,7 +660,7 @@ class PatternDialog(QDialog):
         self.hand = _label(muted=True)
         lay.addWidget(self.hand)
         lay.addWidget(_label(i18n.tr("What changes in the model"), bold=True))
-        self.changes = _label()
+        self.changes = _Bullets()
         lay.addWidget(self.changes)
         self.assumes = _label(i18n.tr(
             "Assumes switches that always work and a crew for every fault.")
@@ -695,7 +714,8 @@ class PatternDialog(QDialog):
         """An answer changed: plan and simulate again once typing pauses."""
         self._stop_run()
         self._factor = 1
-        self.place_button.setEnabled(False)
+        # not disabled here: a field is taken as the button is pressed, and
+        # the press would be lost (`_accept` plans again first)
         self._timer.start()
 
     def _rows(self) -> list[int]:
@@ -814,21 +834,12 @@ class PatternDialog(QDialog):
                 m.name if len(rows) == 1 else i18n.tr(
                     "{count} selected blocks (showing {name})").format(
                         count=len(rows), name=m.name))
-            self._fill_law(m)
-            self._fill_repair(m)
+            self.laws.show_member(m)
             share = self.answers.flow_as == "share"
             self.flow_label.setText(i18n.tr("Flow, % of upstream") if share
                                     else i18n.tr("Flow"))
             self._show(self.flow, m.flow)
             self.flow.setEnabled(m.flow_editable)
-            self.pm.setChecked(m.pm)
-            self.pm.setEnabled(m.pm_editable)
-            self.pm.setToolTip("" if m.pm_editable else i18n.tr(
-                "This block's maintenance is set up in the Inspector and is kept."))
-            for cell in self.pm_cells:
-                cell.setVisible(m.pm and m.pm_editable)
-            self._show(self.pm_every, m.pm_every)
-            self._show(self.pm_for, m.pm_for)
         finally:
             self._filling = False
 
@@ -836,105 +847,6 @@ class PatternDialog(QDialog):
     def _show(edit: QLineEdit, text: str) -> None:
         if edit.text() != text:       # keeps the cursor where it is
             edit.setText(text)
-
-    def _fill_law(self, m: Member) -> None:
-        self.law.clear()
-        for code in LAWS:
-            self.law.addItem(i18n.tr(DISTRO_NAMES[code]), code)
-        if m.life.code not in LAWS:
-            self.law.addItem(i18n.tr("{law} (kept as it is)").format(
-                law=i18n.tr(DISTRO_NAMES.get(m.life.code, "?"))), m.life.code)
-        self.law.setCurrentIndex(self.law.findData(m.life.code))
-        expo = m.life.code == D_EXPO
-        self.life_as.setEnabled(expo)
-        self.life_as.setCurrentIndex(int(expo and self._life_as_rate))
-        labels = list(DISTRO_PARAM_LABELS.get(m.life.code, ("", "", "")))
-        if expo:
-            labels[0] = i18n.tr("Failure rate") if self._life_as_rate \
-                else i18n.tr("Mean time to failure")
-        for n, (label, edit) in enumerate(zip(self.p_labels, self.p_edits)):
-            used = bool(labels[n]) and m.life.code in LAWS and (
-                n < (1 if expo else 2) or _set(m.life, n))
-            label.setVisible(used)
-            edit.setVisible(used)
-            label.setText(i18n.tr(labels[n]))
-            edit.setAccessibleName(i18n.tr(labels[n]))
-            text = m.life.params[n] if n < len(m.life.params) else ""
-            self._show(edit, rate_text(text) if expo and n == 0 and self._life_as_rate
-                       else text)
-
-    def _fill_repair(self, m: Member) -> None:
-        plain = _plain_repair(m.repair)
-        self.repair_as.setCurrentIndex(int(self._repair_as_rate))
-        self.repair_as.setEnabled(plain)
-        self.repair_label.setText(
-            i18n.tr("Repair: {law} (kept as it is)").format(
-                law=i18n.tr(DISTRO_NAMES.get(m.repair.code, "?"))) if not plain else
-            i18n.tr("Repair rate") if self._repair_as_rate else i18n.tr("Mean time to repair"))
-        mean = m.repair.params[0] if m.repair.params else ""
-        self._show(self.repair, rate_text(mean) if self._repair_as_rate else mean)
-        self.repair.setEnabled(plain)
-        self.repair_sd.setEnabled(plain and m.repair.code != D_EXPO)
-        self._show(self.repair_sd, "" if m.repair.code == D_EXPO else
-                   m.repair.params[1] if m.repair.code == D_LOGNORM else "0")
-
-    def _law_picked(self, _index: int) -> None:
-        """Another failure law: it starts with the same mean life."""
-        code = self.law.currentData()
-
-        def change(m: Member) -> None:
-            if m.life.code == code:
-                return
-            mean = mean_of(m.life, self._rbd.rates)
-            mean = mean if mean > 0 else 50_000.0
-            m.life = Law(code, {
-                D_EXPO: [f"{mean:.6g}"],
-                D_WEIBULL: ["2", f"{mean / 0.886226925:.6g}"],   # Γ(1.5)
-                D_LOGNORM: [f"{mean:.6g}", f"{mean / 2:.6g}"]}[code])
-        if code in LAWS:
-            self._each(change)
-            self._fill_form()
-
-    def _law_edited(self, n: int, text: str) -> None:
-        as_rate = self._life_as_rate and n == 0
-        rows = self._rows()
-        if self.answers is None or not rows:
-            return
-        code = self.answers.members[rows[0]].life.code
-
-        def change(m: Member) -> None:
-            if m.life.code != code:       # all take the law that is shown
-                assert self.answers is not None
-                m.life = copy.deepcopy(self.answers.members[rows[0]].life)
-            while len(m.life.params) <= n:
-                m.life.params.append("0")
-            m.life.params[n] = _from_rate(text) if as_rate and code == D_EXPO else text
-        self._each(change)
-
-    def _repair_edited(self, _text: str) -> None:
-        mean, sd = self.repair.text().strip(), self.repair_sd.text().strip() or "0"
-        if self._repair_as_rate:
-            mean = _from_rate(mean)
-
-        def change(m: Member) -> None:
-            if not _plain_repair(m.repair):
-                return
-            m.repair = Law(D_EXPO, [mean]) if m.repair.code == D_EXPO \
-                else patterns.time_law(mean, sd)
-        self._each(change)
-
-    def _pm_clicked(self, on: bool) -> None:
-        def change(m: Member) -> None:
-            if not m.pm_editable:
-                return
-            m.pm = on
-            if on and not m.pm_every:
-                life = mean_of(m.life, self._rbd.rates)
-                repair = mean_of(m.repair, self._rbd.rates)
-                m.pm_every = f"{life / 5:.3g}" if life > 0 else "1000"
-                m.pm_for = f"{repair / 4:.3g}" if repair > 0 else "1"
-        self._each(change)
-        self._fill_form()
 
     def _flow_as_changed(self, _index: int) -> None:
         """Amounts <-> per cent, with the same flow."""
@@ -971,8 +883,8 @@ class PatternDialog(QDialog):
         notes = [i18n.translate_source(n) for n in self.plan.notes] if self.plan else []
         self.message.setText(problem or "\n".join(notes))
         self.message.setVisible(bool(problem or notes))
-        self.changes.setText("\n".join(
-            i18n.translate_source(c) for c in self.plan.changes) if self.plan else "")
+        self.changes.set_lines([i18n.translate_source(c) for c in self.plan.changes]
+                               if self.plan else [])
         self._fill_stages()
         self._show_quick()
         if self.plan is not None:
@@ -1027,6 +939,7 @@ class PatternDialog(QDialog):
     def _start_run(self) -> None:
         self._run = _QuickRun(self, self.plan, self._factor)
         self._run.done.connect(self._run_done)
+        self._run.progressed.connect(self._run_progress)
         self._run.start()
         self._show_quick()
 
@@ -1050,15 +963,21 @@ class PatternDialog(QDialog):
         self.quick = result
         self._show_quick(error)
 
+    def _run_progress(self, run: Any, percent: int) -> None:
+        if run is self._run:
+            self.more.setText(i18n.tr("Simulating… {percent} %").format(percent=percent))
+
     def _show_quick(self, error: str = "") -> None:
         q, f = self.quick, self.figures
         self.more.setEnabled(self._run is None and self.plan is not None)
+        if self._run is None:
+            self.more.setText(i18n.tr("More Runs"))
         if q is None or f is None or not q.with_ci > 0:
             self.headline.setText(
                 i18n.tr("Simulating…") if self._run is not None else
                 i18n.tr("No failures in these runs") if q is not None else "")
-            self.detail.setText(i18n.translate_source(error) if error else i18n.tr(
-                "Simulate for longer, or use more runs.") if q is not None else "")
+            self.detail.set_lines([i18n.translate_source(error)] if error else [i18n.tr(
+                "Simulate for longer, or use more runs.")] if q is not None else [])
         else:
             self._show_result(q)
         self.hand.setText(self._hand_text())
@@ -1076,7 +995,7 @@ class PatternDialog(QDialog):
                     "Isolation takes {amount} off the mean flow, even with the "
                     "second feed")
         self.headline.setText(text.format(amount=amount))
-        self.detail.setText("\n".join((
+        self.detail.set_lines([
             i18n.tr("Mean flow {flow} of {full} ({percent} %), ± {ci}").format(
                 flow=f"{q.with_pattern:,.6g}", full=f"{q.full:,.6g}",
                 percent=f"{100 * q.with_pattern / q.full:.4g}", ci=f"{q.with_ci:.2g}"),
@@ -1084,7 +1003,7 @@ class PatternDialog(QDialog):
                 flow=f"{q.without:,.6g}", ci=f"{q.without_ci:.2g}"),
             i18n.tr("{runs} runs of the pattern alone, all blocks new at the start, "
                     "seed {seed}. ± is the 95 % interval.").format(
-                        runs=f"{q.runs:,}", seed=q.seed))))
+                        runs=f"{q.runs:,}", seed=q.seed)])
 
     def _hand_text(self) -> str:
         f, q = self.figures, self.quick
@@ -1109,7 +1028,7 @@ class PatternDialog(QDialog):
     # ------------------------------------------------------------------
 
     def _accept(self) -> None:
-        if self._timer.isActive():
+        if self._timer.isActive():        # an answer that is not planned yet
             self._replan()
         if self.plan is None:
             return
@@ -1120,27 +1039,6 @@ class PatternDialog(QDialog):
         self._timer.stop()
         self._stop_run()
         super().done(result)
-
-
-def _set(law: Law, n: int) -> bool:
-    """Whether parameter `n` is given and is not 0."""
-    return n < len(law.params) and str(law.params[n]).strip() not in ("", "0", "0.0")
-
-
-def _plain_repair(law: Law) -> bool:
-    """A repair law the mean and ± fields can show in full."""
-    return (law.code in (D_FIXED, D_LOGNORM) and not _set(law, 2)
-            and not (law.code == D_FIXED and _set(law, 1))
-            ) or (law.code == D_EXPO and not _set(law, 1))
-
-
-def _from_rate(text: str) -> str:
-    """The mean for a typed rate; what cannot be one yet stays as typed, so
-    that the check names it."""
-    try:
-        return mean_from_rate(text) if text else ""
-    except PatternError:
-        return ""
 
 
 __all__ = ["PatternDialog"]

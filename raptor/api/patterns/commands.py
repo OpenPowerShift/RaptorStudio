@@ -18,7 +18,7 @@ from raptor.core.patterns import COMMON_CAUSE, FAULT_ISOLATION
 
 #: setting -> the kind it belongs to (None: both)
 SETTINGS: dict[str, str | None] = {
-    "count": None, "name": None, "upstream": None, "flows": None,
+    "count": None, "name": None, "node_name": FAULT_ISOLATION, "upstream": None, "flows": None,
     "flow_as": None, "failure_mean": None, "failure_rate": None,
     "repair_mean": None, "repair_rate": None, "repair_sd": None,
     "own_hierarchy": None, "span": None,
@@ -59,6 +59,10 @@ def apply_settings(a: Answers, settings: Mapping[str, Any], *, new: bool) -> Non
                  ("between", "beta")):
         if all(p in given for p in pair):
             raise PatternError(f"give {pair[0]} or {pair[1]}, not both")
+    if "node_name" in given:
+        a.node_prefix = str(given["node_name"]).strip()
+    if "name" in given and not new:
+        a.block_prefix = str(given["name"]).strip()
     if "count" in given and not new:
         more_members(a, int(given["count"]))
     for key in ("isolate", "isolate_sd", "extra", "extra_sd", "between", "beta",
@@ -228,8 +232,8 @@ def edit(workspace: Any, model_id: str, pattern: str,
     only with `overwrite`."""
     rbd = workspace.get(model_id).rbd
     anchor = find_pattern(rbd, pattern)
-    if settings.get("own_hierarchy") is not None or settings.get("name") is not None:
-        raise PatternError("own_hierarchy and name are set when a pattern is placed")
+    if settings.get("own_hierarchy") is not None:
+        raise PatternError("own_hierarchy is set when a pattern is placed")
     a = read_pattern(rbd, anchor)
     edits = hand_edits(rbd, anchor)
     if edits and not (overwrite or preview):

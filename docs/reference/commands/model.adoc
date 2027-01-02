@@ -266,7 +266,7 @@ Terminal:: `raptor pattern MODEL fault-isolation`, `raptor pattern MODEL common-
 
 Builds a common arrangement from ordinary blocks: a line where a fault stops everything until it is isolated, or units that one common cause can stop together. Select the blocks first to use them, or select nothing to make new ones. The <<dialog-patterns,Patterns>> dialog shows what each failure does before you place anything.
 
-With a block or hierarchy of a placed pattern selected, the command opens that pattern so that you can change it. *Edit Pattern…* in the canvas menu and in the *Inspector* does the same.
+With a block or hierarchy of a placed pattern selected, the command opens that pattern so that you can change it. *Edit Pattern…* in the canvas menu, in the *Inspector* and at the top left of the canvas inside the pattern does the same. A round purple mark shows which elements are part of a pattern.
 
 *See also:* <<patterns-what>>, <<beta-factor>>, <<cmd-model-collapse>>.
 

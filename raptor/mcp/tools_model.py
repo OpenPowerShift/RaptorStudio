@@ -1666,6 +1666,7 @@ def _apply_layout_selection(rbd: Any,  # noqa: C901
     from raptor.core.fileio.legacy_layout import (
         _link_endpoints, layout_container_positions,
     )
+    from raptor.core.patterns import hubs
     kind_of = {"BLOCK_DATA": "block", "NODE_DATA": "node",
                "EVENT_DATA": "event", "HIERARCHY_DATA": "hier"}
     members = _selected_members(rbd, selected, kind_of)
@@ -1696,7 +1697,7 @@ def _apply_layout_selection(rbd: Any,  # noqa: C901
     pos = layout_container_positions(
         members.keys(), edges, entries, pins=set(), report=report,
         sizes=sizes, scale=element_size.REFERENCE_SCALE,
-        direction=direction, max_columns=max_columns, spacing=spacing)
+        direction=direction, max_columns=max_columns, spacing=spacing, hubs=hubs(rbd))
     old = []
     for row in members.values():
         try:

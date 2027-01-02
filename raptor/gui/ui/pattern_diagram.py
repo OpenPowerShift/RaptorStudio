@@ -215,7 +215,7 @@ class PatternDiagram(QWidget):
             target = cell.last if cell.first == 0 and self.chosen > cell.last else cell.first
         self._frame(p, rect, state, heavy=not cell.group and i == self.chosen,
                     dashed=cell.group, hover=self._hover == target)
-        x, w, y = rect.x() + 2, rect.width() - 4, rect.y()
+        x, w, y = rect.x() + 1, rect.width() - 2, rect.y()
         if cell.group:
             size = cell.last - cell.first + 1
             self._text(p, QRectF(x, y + px(8), w, px(18)),
@@ -260,7 +260,7 @@ class PatternDiagram(QWidget):
             return "waits"
         return "good"
 
-    def _paint_line(self, p: QPainter) -> None:
+    def _paint_line(self, p: QPainter) -> None:  # noqa: PLR0915 - one flat pass
         a, f = self._a, self._f
         assert a is not None and f is not None
         top = 0.0
@@ -270,10 +270,13 @@ class PatternDiagram(QWidget):
         boxes = cells(len(a.members), self.chosen)
         y, w = top + px(56), float(self.width())
         bus = y + px(84)
-        oval_w, pad = px(80), px(42)
-        start = pad + oval_w + px(10)
-        pitch = (w - start - px(62)) / len(boxes)
-        box_w = min(px(100), pitch - px(23))
+        oval_w, pad = min(px(80), w * 0.115), px(38)
+        start = pad + oval_w + px(8)
+        pitch = (w - start - px(68)) / len(boxes)
+        # room for the node between two blocks; in a small window, the names
+        # need the width more
+        box_w = min(px(100), pitch - min(px(36), max(px(22), pitch * 0.25)))
+        gap = (pitch - box_w) / 2
         self._line(p, (px(18), y), (start + (len(boxes) - 1) * pitch + box_w, y))
         self._end(p, px(19), y, i18n.tr("In"))
         oval = QRectF(pad, y - px(24), oval_w, px(48))
@@ -295,7 +298,7 @@ class PatternDiagram(QWidget):
             x = start + n * pitch
             states = {self._member_state(i) for i in (cell.first, cell.last)}
             state = "waits" if "waits" in states else states.pop()
-            node = x + box_w + px(12)
+            node = x + box_w + gap       # half way to the next block
             self._line(p, (x + box_w, y), (node, y), (node, bus))
             if n + 1 < len(boxes):
                 self._line(p, (node, y), (x + pitch, y))

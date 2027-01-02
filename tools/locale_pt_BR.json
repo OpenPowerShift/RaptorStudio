@@ -7652,5 +7652,20 @@
   "The pattern cannot have a hierarchy of its own here: %1 You can place it without one": "O padrão não pode ter hierarquia própria aqui: %1 Você pode colocá-lo sem ela",
   "The pattern cannot have a hierarchy of its own here: %1": "O padrão não pode ter hierarquia própria aqui: %1",
   "Fault isolation needs blocks in one line: %1 does not feed %2": "O isolamento de falhas precisa de blocos em uma linha: %1 não alimenta %2",
-  "%1 must have one link in and one out": "%1 deve ter uma única ligação de entrada e uma de saída"
+  "%1 must have one link in and one out": "%1 deve ter uma única ligação de entrada e uma de saída",
+  "Pipes, cables, conveyors, data links": "Tubulações, cabos, esteiras, enlaces de dados",
+  "Flood, shared supply, shared software, the same batch": "Inundação, suprimento compartilhado, software compartilhado, o mesmo lote",
+  "Name for new blocks": "Nome para blocos novos",
+  "Section gives Section_1, Section_2 and so on. Blocks that are already in the model keep their names.": "Section resulta em Section_1, Section_2 e assim por diante. Os blocos que já estão no modelo mantêm seus nomes.",
+  "Name for new load nodes": "Nome para nós de carga novos",
+  "Load gives Load_1, Load_2 and so on, one after each section.": "Load resulta em Load_1, Load_2 e assim por diante, um após cada seção.",
+  "Simulating… {percent} %": "Simulando… {percent} %",
+  "The block's own data, kept as it is. Change it in the Inspector.": "Os dados próprios do bloco são mantidos. Altere-os em Inspetor.",
+  "A trigger starts this block's maintenance. It is kept as it is.": "Um gatilho inicia a manutenção deste bloco. Ela é mantida como está.",
+  "Enter as": "Informar como",
+  "Pattern: {pattern}. Edit Pattern…": "Padrão: {pattern}. Editar padrão…",
+  "{pattern} pattern. Right-click and choose Edit Pattern… to change its answers.": "Padrão {pattern}. Clique com o botão direito e escolha Editar padrão… para alterar as respostas.",
+  "Part of a {pattern} pattern. Right-click and choose Edit Pattern… to change its answers.": "Parte de um padrão {pattern}. Clique com o botão direito e escolha Editar padrão… para alterar as respostas.",
+  "Enter a name for the new blocks and nodes": "Informe um nome para os blocos e nós novos",
+  "The repair time of each section in the model is now %1: the time until the second feed is on. The repair time you entered is kept with the pattern.": "O tempo de reparo de cada seção no modelo agora é %1: o tempo até a segunda alimentação estar ligada. O tempo de reparo que você informou é mantido com o padrão."
 }
