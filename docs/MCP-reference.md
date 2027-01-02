@@ -5351,6 +5351,9 @@ plot (needed by `get_timeseries(series="availability")`) or the interim
 cost report for this run. Left out, the model's own Recording settings
 decide, as in the GUI; they are off in a new model, because each one is
 a sampling timer inside the simulation that costs run time.
+`interim_cost="yearly"` samples the cost at each year end, for the tables
+`results.yearly_costs` and `results.yearly_costs_runs` (`get_table`,
+`export_tables`): the cash flow for a net present value.
 
 `hierarchy` (a name or id) runs just that hierarchy on its own, its input
 always available -- useful for checking part of a model. This is a port
@@ -5441,7 +5444,7 @@ boundary node reports no lost flow.
 | `event_log_runs` | integer \| null | no | `null` | — |
 | `hierarchy` | string \| integer \| null | no | `null` | — |
 | `importance` | string \| null | no | `null` | `none`, `improvement`, `risk`, `both` |
-| `interim_cost` | boolean \| null | no | `null` | — |
+| `interim_cost` | boolean \| string \| null | no | `null` | `yearly` |
 | `model_id` | string | yes | — | — |
 | `num_runs` | integer \| null | no | `null` | — |
 | `precision` | object \| null | no | `null` | — |
@@ -5556,7 +5559,7 @@ shows `phase` (`setting_up` while a big model is being prepared, then
 | `capacity_rule` | string | no | `proportional` | `proportional`, `marginal`, `first_failed` |
 | `collect_events` | boolean | no | `false` | — |
 | `event_log_runs` | integer \| null | no | `null` | — |
-| `interim_cost` | boolean \| null | no | `null` | — |
+| `interim_cost` | boolean \| string \| null | no | `null` | `yearly` |
 | `model_id` | string | yes | — | — |
 | `num_runs` | integer \| null | no | `null` | — |
 | `run_length` | number \| null | no | `null` | — |

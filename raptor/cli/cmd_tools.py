@@ -140,6 +140,10 @@ def add_parser(sub: Any) -> None:
                    help="with --drivers: how lost flow is shared among the "
                         "elements down at once (default proportional, which "
                         "sums to the engine's own lost flow)")
+    r.add_argument("--yearly-costs", action="store_true",
+                   help="with --run: also record the cost of each year, adding "
+                        "the yearly cost tables (a cash flow, for a net "
+                        "present value; needs cost analysis)")
     r.add_argument("--table", action="append", metavar="KEY",
                    help="a table key (see --list); repeatable")
     r.add_argument("--include", metavar="LIST",
@@ -673,15 +677,25 @@ def tables_command(args: Any) -> int:
         if args.find is not None:
             return _replace_command(ws, mid, args)
         bundle = None
+        if args.yearly_costs and not args.run:
+            raise CliError("--yearly-costs needs --run", X.USAGE)
         if args.run:
             apply_run_options(ws, mid, args)
             require_runnable(ws, mid)
-            res = api_run(ws, mid, workers=args.jobs,
-                          timeout_s=parse_duration(args.timeout),
-                          confirm_long_run=True, validated=True, seed=args.seed,
-                          attribution=bool(getattr(args, "drivers", False)),
-                          capacity_rule=getattr(args, "capacity_rule",
-                                                "proportional"))
+            try:
+                res = api_run(ws, mid, workers=args.jobs,
+                              timeout_s=parse_duration(args.timeout),
+                              confirm_long_run=True, validated=True,
+                              seed=args.seed,
+                              interim_cost="yearly" if args.yearly_costs
+                              else None,
+                              attribution=bool(getattr(args, "drivers", False)),
+                              capacity_rule=getattr(args, "capacity_rule",
+                                                    "proportional"))
+            except ValueError as exc:
+                if not args.yearly_costs:
+                    raise
+                raise CliError(str(exc), X.USAGE) from exc
             bundle = run_tables.bundle_from_run(ws, res.run_id)
             asked = int(model_num_runs(rbd) or 0)
             partial = warn_cut_short(

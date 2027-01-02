@@ -15,6 +15,7 @@ period.*
   category*.
 * Compare two options on their life-cycle cost, with the SE of the
   difference, and find the break-even by hand.
+* Export the cost of each year for a net present value (NPV).
 
 === You need
 
@@ -356,7 +357,7 @@ Put the new gearbox back:
 * *No discounting.* A real business case uses the *present value* (IEC
   60300-3-3): at 8 % a year, a dollar in 10 years is worth about $0.46
   today. That makes the extra cost smaller, but does not change its sign
-  for the long-run comparison.
+  for the long-run comparison. <<ch-cost-present-value>> shows how to do it.
 * *Fixed costs are not in the model.* Salaries, insurance and the land
   lease are paid whatever fails. No option here changes them.
 * *Contracts.* Insurance, warranties and the O&M contract can move these
@@ -384,6 +385,62 @@ to find what costs the most. *All levels* shows one cell for each block:
 the 12 generators together cost about $1.9 million.
 
 The *Hierarchies* table on the *Cost* page gives each turbine's parts.
+
+[[ch-cost-present-value]]
+=== Going further: yearly costs for an NPV
+
+Suppose Hillside is new, and its buyer asks: *what will 20 years of
+upkeep cost in today's money, at 8 % a year?* That is the cost side of a
+*net present value (NPV)*: each year's money, divided by 1.08 once for
+each year of waiting, added up. RAPTOR Studio gives the cost of each
+year; a spreadsheet does the rest.
+
+The quick answer takes the long-run $2,025,000 in each of the 20 years.
+The present-value formula in the appendix gives × 9.818, so about $19.9
+million. Guess first: is that too high or too low for a *new* farm?
+
+. In the *Run* panel, set *Statistics from* to **0**. The years now count
+  from the day the farm is new.
+. Under *Recording*, click *Each year* beside *Record every*.
+. Press kbd:[F5].
+. Select *File → Print and Export → Export Tables…*.
+. Under the results, tick *Yearly costs* and export it as CSV.
+. Open the file in a spreadsheet. In an empty cell, type
+  `=SUMPRODUCT(L2:L22/1.08^A2:A22)`. Column A is the *Year* and column L
+  its *Total*. The spreadsheet's own NPV function also works, for years 1
+  to 20: `=L2+NPV(8%,L3:L22)`.
+
+[cols="3,2,2",options="header"]
+|===
+|Year |Cost |In today's money
+|0: the first 2 spare gearboxes |$1,000,000 |$1,000,000
+|1 |$680,000 |$630,000
+|5 |$1,496,000 |$1,018,000
+|10 |$2,050,000 |$950,000
+|20 |$2,040,000 |$438,000
+|*All 20 years* |*about $36.2 million* |*about $16.6 million*
+|===
+
+The quick answer is about $3.2 million too high (1,000 trials; SE about
+$41,000). In the first years few gearboxes are worn, so a year costs a
+third of the long-run amount, and those are the years that count most.
+
+The mean is not a promise. *Yearly costs by run* gives each trial's own
+years: 8 trials in 10 have a present value between $15.0 and $18.3
+million. To finish the NPV, add the farm's purchase price, its fixed costs
+and its income in the same spreadsheet. The two spares on the shelf in
+year 20 are worth something too.
+
+.From the command line
+[%collapsible]
+====
+[source,bash]
+----
+raptor tables MyWindFarm7.rbds --run --yearly-costs --stats-start 0 -j 8 --table results.yearly_costs --table results.yearly_costs_runs
+----
+====
+
+=== In practice
 
 Condition monitoring (oil-debris and vibration sensors) can find a
 failing gearbox early, when a repair up tower may still replace an
@@ -461,6 +518,8 @@ raptor run MyWindFarm7.rbds -n 200 -j 8 --set expression:Gearbox_scale=55000 --m
 * At Hillside the parts, the gearboxes and the crane cause about 88 % of
   the cost; the lost energy causes 12 %.
 * A cheaper part can cost more in the long run.
+* *Yearly costs* in *Export Tables* gives each year's cost, for an NPV. A
+  new farm's early years are cheaper than its long-run average.
 
 Next chapter: the capstone of the wind-farm chapters. The owner tenders the O&M
 contract: own a crane or call one out, how many spare gearboxes, and can

@@ -11827,6 +11827,14 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>中间成本合计的记录频率，以模型的时间单位表示。</translation>
     </message>
     <message>
+      <source>Each year</source>
+      <translation>每年</translation>
+    </message>
+    <message>
+      <source>Record at the end of each year, for the Yearly costs table: a cash flow for a net present value.</source>
+      <translation>在每年年末记录，用于“年度成本”表：计算净现值所用的现金流。</translation>
+    </message>
+    <message>
       <source>When 'All runs' is off, store the full event log for this many runs only (0 = none). Every run still drives the downtime analysis; later runs' log text is not kept.</source>
       <translation>当“所有运行”关闭时，仅为此数量的运行保存完整事件日志（0 = 不保存）。每次运行仍会参与停机时间分析；后续运行的日志文本不会被保留。</translation>
     </message>
@@ -13035,6 +13043,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Interim cost sample interval</source>
       <translation>中间成本采样间隔</translation>
+    </message>
+    <message>
+      <source>Record interim cost at each year end</source>
+      <translation>在每年年末记录中间成本</translation>
     </message>
     <message>
       <source>Keep the event log for every run</source>

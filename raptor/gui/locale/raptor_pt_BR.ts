@@ -11827,6 +11827,14 @@ O Custo é simulado quando Custo está ativado no grupo “Resultados a calcular
       <translation>Com que frequência os totais de custo intermediário são gravados, nas unidades de tempo do modelo.</translation>
     </message>
     <message>
+      <source>Each year</source>
+      <translation>A cada ano</translation>
+    </message>
+    <message>
+      <source>Record at the end of each year, for the Yearly costs table: a cash flow for a net present value.</source>
+      <translation>Registra no fim de cada ano, para a tabela Custos anuais: um fluxo de caixa para um valor presente líquido.</translation>
+    </message>
+    <message>
       <source>When 'All runs' is off, store the full event log for this many runs only (0 = none). Every run still drives the downtime analysis; later runs' log text is not kept.</source>
       <translation>Quando 'Todas as execuções' estiver desativado, armazene o registro de eventos completo apenas para esta quantidade de execuções (0 = nenhuma). Toda execução ainda alimenta a análise de inatividade; o texto do registro das execuções posteriores não é mantido.</translation>
     </message>
@@ -13035,6 +13043,10 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Interim cost sample interval</source>
       <translation>Intervalo de amostragem do custo intermediário</translation>
+    </message>
+    <message>
+      <source>Record interim cost at each year end</source>
+      <translation>Registrar o custo intermediário no fim de cada ano</translation>
     </message>
     <message>
       <source>Keep the event log for every run</source>

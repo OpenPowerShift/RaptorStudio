@@ -1841,7 +1841,11 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             return None
         from raptor.api.run import _rd_to_dict
         from raptor.api.tables import ResultsBundle
+        from raptor.core.run_manifest import stats_start
         return ResultsBundle(
+            start_stats=stats_start(self._manifest),
+            cost_runs=(self._charts_page.cost_runs()
+                       if hasattr(self, "_charts_page") else ()),
             model_name=model_name, num_runs=len(self._report_data),
             units=units, final_lines=list(self._final_lines),
             end_of_run_lines=(list(getattr(self, "_eor_lines", []))

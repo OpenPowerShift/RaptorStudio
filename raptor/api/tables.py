@@ -136,6 +136,11 @@ class ResultsBundle:
     #: A list, or the report's file as `ResultStream`/`ArchivedLines`: it can
     #: hold millions of lines, so it is read as it is written out.
     cost_lines: Any = ()
+    #: The same report as running totals, one dict per run, closed at the
+    #: run's end (`raptor.api.insight.cost_series`): for the yearly costs.
+    cost_runs: Sequence[dict[str, Any]] = ()
+    #: When the run's statistics start: the first counted year starts there.
+    start_stats: float = 0.0
     #: One list of event lines per run.
     event_logs: Sequence[Sequence[str]] = ()
     #: `attribution.json`, when the run was made with downtime attribution.
@@ -838,6 +843,7 @@ def result_tables(bundle: ResultsBundle) -> list[Table]:
               _event_log_table(bundle.event_logs)]
     extras += _attribution_tables(bundle.attribution)
     extras += _period_tables(bundle.periods)
+    extras += _yearly_cost_tables(bundle)
     for extra in extras:
         if extra is not None and extra.key not in seen:
             seen.add(extra.key)
@@ -1018,6 +1024,56 @@ def _period_tables(periods: dict[str, Any] | None) -> list[Table]:
     return out
 
 
+def _yearly_cost_tables(bundle: ResultsBundle) -> list[Table]:
+    """The cash flow (#904): each year's cost in each category, over the runs
+    and then for each run. Needs the interim cost report, and a model that
+    counts time."""
+    from raptor.api.insight.cash_flow import cash_flow, interval, mean_years
+    from raptor.api.insight.cost_series import CATEGORIES, CATEGORY_LABELS
+    from raptor.api.insight.periods import year_length
+    year = year_length(bundle.units)
+    if year is None or not bundle.cost_runs:
+        return []
+    start = max(0.0, bundle.start_stats)
+    flow = cash_flow(list(bundle.cost_runs), year, start)
+    if not flow.years:
+        return []
+    def money(value: float) -> float:
+        return round(value, 4)      # the report's own amounts have two
+
+    labels = [CATEGORY_LABELS[key] for key in CATEGORIES]
+    notes = ["In the model's currency. Nothing is discounted.",
+             "Year 0 is what was bought before the first year. A length under "
+             "1 is a part-year at the end of the run."]
+    if start:
+        notes.append(f"Year 1 starts where the statistics start, at "
+                     f"{start:,.6g} {bundle.units}. Costs before that, and "
+                     "the first purchases, are not counted.")
+    if not flow.exact:
+        notes.append(f"Approximate: some years end between two samples. Set "
+                     f"Interim cost to record every "
+                     f"{interval(year, start):,.10g} {bundle.units}.")
+    means = mean_years(flow)
+    return [
+        Table("results.yearly_costs", "Yearly costs", RESULTS,
+              ["Year", "Length (years)", "Runs", *labels, "Total", "Total P10",
+               "Total P90"],
+              [[row["year"], row["length"], row["runs"],
+                *(money(row["costs"][key]) for key in CATEGORIES),
+                money(row["total"]), money(row["p10"]), money(row["p90"])]
+               for row in means],
+              section="Cost",
+              notes=[*notes, "Means over all the runs: a run that ended "
+                             "before a year counts as 0 in it."]),
+        Table("results.yearly_costs_runs", "Yearly costs by run", RESULTS,
+              ["Run", "Year", "Length (years)", *labels, "Total"],
+              [[item.run, item.year, item.length,
+                *(money(item.costs[key]) for key in CATEGORIES),
+                money(item.total)]
+               for item in flow.years],
+              section="Cost", notes=notes)]
+
+
 # --------------------------------------------------------------------------
 # catalogue and collection
 # --------------------------------------------------------------------------
@@ -1065,6 +1121,14 @@ def catalogue(rbd: Any, bundle: ResultsBundle | None = None, *,
         infos.append(TableInfo(
             "results.summary", "Summary and other result tables", RESULTS,
             0, available=False, reason="run a simulation first"))
+    elif (bundle is not None and not bundle.cost_runs
+          and any(row.get("grand_total") is not None
+                  for row in bundle.per_run[:1])):
+        from raptor.api.insight.periods import year_length
+        if year_length(bundle.units) is not None:
+            infos.append(TableInfo(
+                "results.yearly_costs", "Yearly costs", RESULTS, 0,
+                available=False, reason="record Interim cost and run again"))
     return infos
 
 

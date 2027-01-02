@@ -7387,5 +7387,8 @@
   "%1 expression": "式 %1 件",
   "%1 expressions": "式 %1 件",
   "An expression named %1 already exists.": "%1 という名前の式はすでに存在します。",
-  "Expressions…": "式…"
+  "Expressions…": "式…",
+  "Each year": "毎年",
+  "Record at the end of each year, for the Yearly costs table: a cash flow for a net present value.": "「年間コスト」表のために各年の終わりに記録します。正味現在価値の計算に使うキャッシュフローです。",
+  "Record interim cost at each year end": "各年の終わりに中間コストを記録"
 }

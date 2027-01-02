@@ -11827,6 +11827,14 @@ Kosten werden simuliert, wenn „Kosten“ in der Gruppe „Zu berechnende Ergeb
       <translation>Wie oft Zwischensummen der Kosten aufgezeichnet werden, in den Zeiteinheiten des Modells.</translation>
     </message>
     <message>
+      <source>Each year</source>
+      <translation>Jährlich</translation>
+    </message>
+    <message>
+      <source>Record at the end of each year, for the Yearly costs table: a cash flow for a net present value.</source>
+      <translation>Zeichnet am Ende jedes Jahres auf, für die Tabelle „Jährliche Kosten“: eine Zahlungsreihe für einen Kapitalwert.</translation>
+    </message>
+    <message>
       <source>When 'All runs' is off, store the full event log for this many runs only (0 = none). Every run still drives the downtime analysis; later runs' log text is not kept.</source>
       <translation>Wenn „Alle Läufe“ aus ist, wird das vollständige Ereignisprotokoll nur für so viele Läufe gespeichert (0 = keine). Die Ausfallzeitanalyse nutzt weiterhin jeden Lauf; der Protokolltext späterer Läufe wird nicht behalten.</translation>
     </message>
@@ -13035,6 +13043,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
     <message>
       <source>Interim cost sample interval</source>
       <translation>Abtastintervall der Zwischenkosten</translation>
+    </message>
+    <message>
+      <source>Record interim cost at each year end</source>
+      <translation>Zwischenkosten am Ende jedes Jahres aufzeichnen</translation>
     </message>
     <message>
       <source>Keep the event log for every run</source>

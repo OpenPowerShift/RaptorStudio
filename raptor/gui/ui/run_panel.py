@@ -166,7 +166,8 @@ class RunPanel(QWidget):
         # Run is the panel's last stop on Tab, after every setting: it is
         # built first (it sits on the top line) so it would otherwise be
         # the FIRST.
-        QWidget.setTabOrder(self._cost_interval, self._run_button)
+        QWidget.setTabOrder(self._cost_interval, self._cost_yearly)
+        QWidget.setTabOrder(self._cost_yearly, self._run_button)
         self._refresh()
 
     def _build_top_line(self, outer: QVBoxLayout) -> None:
@@ -880,7 +881,7 @@ class RunPanel(QWidget):
         return box
 
     def _value_row(self, grid: QGridLayout, row: int, text: str,
-                   field: QWidget) -> QWidget:
+                   field: QWidget, beside: QWidget | None = None) -> QWidget:
         """A value under its option, indented: 'System red cost: [13300]'."""
         holder = QWidget()
         lay = QHBoxLayout(holder)
@@ -889,6 +890,8 @@ class RunPanel(QWidget):
         label.setBuddy(field)
         lay.addWidget(label)
         lay.addWidget(self._cap(field, 140))
+        if beside is not None:
+            lay.addWidget(beside)
         lay.addStretch(1)
         grid.addWidget(holder, row, 0, 1, 2, Qt.AlignmentFlag.AlignTop)
         holder.setVisible(False)
@@ -1084,6 +1087,11 @@ class RunPanel(QWidget):
             "time units.")
         self._cost_interval.editingFinished.connect(
             self._on_cost_interval)
+        self._cost_yearly = QPushButton("Each year")
+        self._cost_yearly.setToolTip(
+            "Record at the end of each year, for the Yearly costs table: "
+            "a cash flow for a net present value.")
+        self._cost_yearly.clicked.connect(self._on_cost_yearly)
         self._event_log_runs = TidySpinBox()
         self._event_log_runs.setDecimals(0)
         self._event_log_runs.setRange(0, 1e9)
@@ -1127,7 +1135,8 @@ class RunPanel(QWidget):
             if key in intervals:
                 text, spin = intervals[key]
                 self._interval_holders[key] = self._value_row(
-                    grid, row, text, spin)
+                    grid, row, text, spin,
+                    self._cost_yearly if key == "cost_plot" else None)
                 row += 1
 
         # What the ticked recordings will take on disk for this many trials
@@ -1172,6 +1181,7 @@ class RunPanel(QWidget):
             (self._scope_button, "Isolation options"),
             (self._ao_interval, "Availability plot sample interval"),
             (self._cost_interval, "Interim cost sample interval"),
+            (self._cost_yearly, "Record interim cost at each year end"),
             (self._event_log_all,
              "Keep the event log for every run"),
             (self._event_log_runs,
@@ -1386,6 +1396,9 @@ class RunPanel(QWidget):
         self._display_unit = display_unit
         self._shown_units = display_unit or units or ""
         self._relabel_term()
+        from raptor.api.insight.periods import year_length
+        # Miles and cycles have no years.
+        self._cost_yearly.setVisible(year_length(self._native_units) is not None)
         # Re-show the converted values. Guarded so setting the units
         # during construction cannot fire the write-back signals.
         if self._loading:
@@ -1725,11 +1738,28 @@ class RunPanel(QWidget):
         self._refresh_storage()
         self.experiment_changed.emit(experiment)
 
+    def _on_cost_yearly(self) -> None:
+        """Record at the year ends, counted from where the statistics start."""
+        from raptor.api.insight.cash_flow import interval
+        from raptor.api.insight.periods import year_length
+        year = year_length(self._native_units)
+        if year is not None:
+            self._set_cost_interval(
+                interval(year, float(self._exp["start_stats"])))
+
     def _on_cost_interval(self) -> None:
+        # Leaving the box unchanged must not store its rounded value.
+        stored = float(self._exp["recording"]["cost_interval"])
+        if self._cost_interval.value() != round(
+                stored, self._cost_interval.decimals()):
+            self._set_cost_interval(self._cost_interval.value())
+
+    def _set_cost_interval(self, value: float) -> None:
         if self._loading or not self._enabled:
             return
         experiment = self.experiment()
-        experiment["recording"]["cost_interval"] = self._cost_interval.value()
+        experiment["recording"]["cost_interval"] = value
+        self._cost_interval.setValue(value)
         self._exp = experiment
         self._refresh_storage()
         self.experiment_changed.emit(experiment)

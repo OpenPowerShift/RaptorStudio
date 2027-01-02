@@ -11827,6 +11827,14 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>中間コストの合計を記録する頻度（モデルの時間単位）。</translation>
     </message>
     <message>
+      <source>Each year</source>
+      <translation>毎年</translation>
+    </message>
+    <message>
+      <source>Record at the end of each year, for the Yearly costs table: a cash flow for a net present value.</source>
+      <translation>「年間コスト」表のために各年の終わりに記録します。正味現在価値の計算に使うキャッシュフローです。</translation>
+    </message>
+    <message>
       <source>When 'All runs' is off, store the full event log for this many runs only (0 = none). Every run still drives the downtime analysis; later runs' log text is not kept.</source>
       <translation>「すべての実行」がオフのとき、完全なイベントログをこの実行数分だけ保存します（0 = なし）。すべての実行は引き続きダウンタイム分析に使用されますが、後の実行のログテキストは保持されません。</translation>
     </message>
@@ -13035,6 +13043,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>Interim cost sample interval</source>
       <translation>中間コストのサンプリング間隔</translation>
+    </message>
+    <message>
+      <source>Record interim cost at each year end</source>
+      <translation>各年の終わりに中間コストを記録</translation>
     </message>
     <message>
       <source>Keep the event log for every run</source>

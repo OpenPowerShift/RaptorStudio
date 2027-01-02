@@ -7387,5 +7387,8 @@
   "%1 expression": "%1 个表达式",
   "%1 expressions": "%1 个表达式",
   "An expression named %1 already exists.": "名为 %1 的表达式已存在。",
-  "Expressions…": "表达式…"
+  "Expressions…": "表达式…",
+  "Each year": "每年",
+  "Record at the end of each year, for the Yearly costs table: a cash flow for a net present value.": "在每年年末记录，用于“年度成本”表：计算净现值所用的现金流。",
+  "Record interim cost at each year end": "在每年年末记录中间成本"
 }

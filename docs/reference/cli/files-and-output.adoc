@@ -75,6 +75,7 @@ raptor tables [options] MODEL
 |`--run` |Run the model first and include result tables.
 |`--drivers` |With `--run`: also work out what caused each outage and who lost the capacity, adding the downtime-driver, lost-capacity and year-by-year tables (needs the model's event log recording).
 |`--capacity-rule` `proportional\|marginal\|first_failed` |With `--drivers`: how lost flow is shared among the elements down at once (default proportional, which sums to the engine's own lost flow).
+|`--yearly-costs` |With `--run`: also record the cost of each year, adding the yearly cost tables (a cash flow, for a net present value; needs cost analysis).
 |`--table` `KEY` |A table key (see `--list`); repeatable.
 |`--include` `LIST` |The tables of a report's sections, comma separated: a use case (study, decision, data, describe, record) or sections (basis, results, inputs, element_results, per_run, event_log, raw).
 |`--list` |List the available tables and exit.

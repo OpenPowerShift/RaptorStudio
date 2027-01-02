@@ -131,7 +131,7 @@ def use_case_of(sections: Iterable[str], has_results: bool = True) -> str:
 #: The tables of the model that belong to the basis, not the inputs.
 _BASIS = ("model.settings", "model.rates", "model.open_items")
 _PER_RUN = ("results.per_run", "results.period_runs",
-            "results.capacity_samples")
+            "results.capacity_samples", "results.yearly_costs_runs")
 _RAW = ("results.end_of_run", "results.interim_cost")
 #: First headers of a table with a row for each element.
 _ELEMENT_HEADERS = ("Block", "Node", "Event", "Hierarchy", "Element")

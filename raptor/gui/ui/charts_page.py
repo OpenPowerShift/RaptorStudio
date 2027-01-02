@@ -1370,6 +1370,10 @@ class ChartsPage(QWidget):
             self._partial_refresh = True
         self._rebuild()
 
+    def cost_runs(self) -> list[dict[str, Any]]:
+        """What `set_cost_series` was given, for the yearly cost tables."""
+        return self._cost_runs
+
     def set_y_floor(self, value: float) -> None:
         """The model's saved axis floor (no signal: loading is not an edit)."""
         self._y_floor = max(0.0, min(0.999999, float(value)))
