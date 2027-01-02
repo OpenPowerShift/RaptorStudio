@@ -565,21 +565,11 @@ class LiveOverlayMixin:
                              "is down."))
         if getattr(self, "_fev_view_open", False) \
                 and hasattr(model, "links_by_id"):
-            from raptor.core.engine.fev_causes import FevCauses
-            from raptor.gui.ui.fev_inspector import because
-            number = next(n for n, each in model.links_by_id.items()
-                          if each is link)
-            reason = because([(self._engine_name(model, *cause), cause)
-                              for cause in FevCauses(model).of_link(number)])
+            from raptor.gui.ui.fev_inspector import link_reason
+            reason = link_reason(model, link)
             if reason:
                 lines.append(say(reason))
         return "\n".join(lines)
-
-    @staticmethod
-    def _engine_name(model: Any, kind: str, oid: int) -> str:
-        element = {"block": model.blocks_by_id, "event": model.events_by_id,
-                   "node": model.nodes_by_id}[kind][oid]
-        return str(getattr(element, "node_name", "") or element.name)
 
     def _name_of_item(self: DiagramView, item: Any) -> str:  # type: ignore[misc]
         elements: dict[int, Any]

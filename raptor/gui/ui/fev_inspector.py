@@ -135,6 +135,15 @@ def because(causes: list[tuple[str, tuple[str, int]]]) -> str:
             else f"Due to {names}")
 
 
+def link_reason(model: Any, link: Any) -> str:
+    """"Due to Pump_1" for a link of the engine's model that is not up, or
+    nothing."""
+    number = next(n for n, each in model.links_by_id.items() if each is link)
+    elements = {"block": model.blocks_by_id, "event": model.events_by_id}
+    return because([(str(elements[kind][oid].name), (kind, oid))
+                    for kind, oid in FevCauses(model).of_link(number)])
+
+
 def _indent(row: Row) -> str:
     """Under its hierarchy, so that the two can be told apart. Not in the
     other grouping: its titles are in capitals, and the Hierarchy column
