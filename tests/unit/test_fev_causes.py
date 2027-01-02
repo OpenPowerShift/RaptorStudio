@@ -12,7 +12,7 @@ from raptor.core.engine.fev_causes import FevCauses
 from raptor.core.engine.fev_history import FevHistory
 from raptor.core.engine.fmeca import fmeca_entries
 from raptor.core.fileio.model_file import load_model_file
-from raptor.core.model import BlockStatus
+from raptor.core.model import BlockStatus, LinkStatus
 
 ROOT = Path(__file__).resolve().parents[2]
 SOLAR = ROOT / "new_docs" / "models" / "SolarFarm1.rbds"
@@ -150,3 +150,38 @@ def test_an_induced_state_is_due_to_what_it_depends_on(
     causes = FevCauses(session.model)
     assert causes.of("block", block.id) == [(kind, cause.id)]
     assert causes.of("node", node) == [(kind, cause.id)]
+
+
+@pytest.mark.parametrize("path", MODELS, ids=lambda p: p.parent.name + p.stem)
+def test_a_link_that_is_not_up_names_failures_only(path):
+    """Of each link: nothing while it is up, and else elements that failed."""
+    session = _session(path)
+    model = session.model
+    rng = random.Random(587)
+    named = 0
+    for _trial in range(6):
+        session.refresh_all()
+        for block in rng.sample(list(model.blocks_by_id),
+                                min(2, len(model.blocks_by_id))):
+            session.click_block(block)
+        causes = FevCauses(model)
+        for number, link in model.links_by_id.items():
+            found = causes.of_link(number)
+            assert len(found) == len(set(found))
+            if link.status == LinkStatus.UP:
+                assert found == []
+            named += bool(found)
+            for kind, oid in found:
+                if kind == "block":
+                    assert model.blocks_by_id[oid].op_status != BlockStatus.RUNNING
+                else:
+                    assert kind == "event"
+    assert named
+
+
+def test_the_link_out_of_a_failed_block_names_it():
+    session = _session(SOLAR)
+    block = session.block_by_name("Comb_07_01")
+    session.click_block(block.id)
+    assert FevCauses(session.model).of_link(block.downstream_link_id) \
+        == [("block", block.id)]
