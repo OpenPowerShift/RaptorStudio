@@ -1332,8 +1332,8 @@ _dialog_shot(_rec, "windfarm9-recommend")
 _rec.close()
 _wif = w._open_whatif_dialog()
 for _name, _change in (("Third crew", "resource:Crews.units=3"),
-                       ("Priority call-out", "rate:Crew_response=9"),
-                       ("Drivetrain monitoring", "rate:Crane_mobilisation=0")):
+                       ("Priority call-out", "expression:Crew_response=9"),
+                       ("Drivetrain monitoring", "expression:Crane_mobilisation=0")):
     _wif.add_scenario(_name, [_change])
 _study(_wif, _wif.start)
 _dialog_shot(_wif, "windfarm9-whatif")
@@ -1634,7 +1634,7 @@ print("shot hospital4-drivers")
 tab("_analyse_page_index")
 _wif = w._open_whatif_dialog()
 for _name, _change in (
-        ("Spare transformer", ["rate:IPS_delivery=0"]),
+        ("Spare transformer", ["expression:IPS_delivery=0"]),
         ("N+1 ceiling: perfect UPS", ["block:UPS.fail_params=999999999"]),
         ("2N ceiling: perfect feeder and board",
          ["block:Feeder.fail_params=999999999",
