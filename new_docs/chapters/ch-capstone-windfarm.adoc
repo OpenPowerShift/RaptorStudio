@@ -419,8 +419,8 @@ energy.
 * *No electrical losses or curtailment.* Both sides of the ratio are
   counted after them.
 * *No discounting*, no change of price, and no penalty in the model. For
-  a net present value, export the yearly costs (<<ch-cost-present-value>>):
-  the fixed costs have a column of their own.
+  a net present value (NPV), export the yearly costs, as the end of
+  <<ch-cost>> shows: the fixed costs have a column of their own.
 ====
 
 === Going further
