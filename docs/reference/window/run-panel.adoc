@@ -109,7 +109,8 @@ random stream or each has its own for the run — see <<seeds-and-streams>>.
 |Weak Link, Cost, Capacity, and Importance measures. Hover over one to see
 which results it gives, or, while it is off, which will be empty; a screen
 reader reads the same text. The model's own values sit under the analysis that
-uses them and appear only while it is on: **System red cost** under Cost,
+uses them and appear only while it is on: **System red cost** and
+<<fixed-costs,**Fixed yearly costs**>> under Cost,
 **Flow generated** under Capacity, and **Cost of lost flow** once both are on.
 While Importance measures is ticked, a line under it says how many extra
 batches it adds for this model.
@@ -140,6 +141,27 @@ the next run's first change; **Finish** completes every run that is left
 and shows the results of all of them. From Finish on, breakpoints and
 logpoints are off: the runs go to the end without stopping, and the
 Breakpoints dock and status bar say so.
+
+[[fixed-costs]]
+=== Fixed yearly costs
+
+What the system costs each year whatever fails: salaries, insurance, a land lease.
+Tick *Cost*, then click the button beside *Fixed yearly costs* to open the list. Give
+each cost a name and an amount a year. A row with no amount is not kept.
+
+* The simulation does not use them, so a change needs no new run.
+* The *Grand total* leaves them out. The *Cost* page shows *Fixed costs* and *Total
+  with fixed costs* under it, and so does the result table of that name.
+* They are counted for the same time as the *Grand total*: from *Statistics from* to
+  the end of each run.
+* <<yearly-costs,*Yearly costs*>> gains a column for them, for a net present value.
+* A model that counts miles or cycles has no years, so it cannot have them.
+
+They are saved in `.rbds` and `.rbdz` files. A `.rbd` file cannot hold them.
+
+From a terminal, use `raptor set MODEL 'fixed-cost:Insurance=40000' --in-place`; an
+amount of 0 removes the cost. Over MCP, use
+`configure_system(fixed_costs={"Insurance": 40000})`.
 
 [[recording]]
 == Recording

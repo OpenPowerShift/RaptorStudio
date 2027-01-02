@@ -7390,5 +7390,22 @@
   "Expressions…": "式…",
   "Each year": "毎年",
   "Record at the end of each year, for the Yearly costs table: a cash flow for a net present value.": "「年間コスト」表のために各年の終わりに記録します。正味現在価値の計算に使うキャッシュフローです。",
-  "Record interim cost at each year end": "各年の終わりに中間コストを記録"
+  "Record interim cost at each year end": "各年の終わりに中間コストを記録",
+  "Fixed yearly costs not supported in the .rbd format": ".rbd 形式は年間固定費に対応していません",
+  "The fixed yearly costs cannot be stored in the .rbd format and will be DROPPED when the file is reopened. The Grand total is unaffected. Save as .rbds to keep them.": "年間固定費は .rbd 形式に保存できず、ファイルを開き直すと失われます。総計には影響しません。残すには .rbds で保存してください。",
+  "Fixed Yearly Costs": "年間固定費",
+  "Costs paid each year whatever fails, such as salaries, insurance or a land lease. The results show them beside the Grand total, which leaves them out. A change needs no new run.": "給与、保険、土地の賃借料など、何が故障しても毎年かかる費用です。結果では総計の横に表示され、総計には含まれません。変更しても再実行は不要です。",
+  "Amount a year": "年額",
+  "Fixed yearly costs": "年間固定費",
+  "Add Cost": "費用を追加",
+  "Insurance": "保険",
+  "Name of the cost": "費用の名前",
+  "Give each cost a name.": "すべての費用に名前を付けてください。",
+  "Total a year: %1": "年間合計：%1",
+  "Two costs have the same name.": "同じ名前の費用が 2 つあります。",
+  "Costs paid each year whatever fails: salaries, insurance, a lease. The results show them beside the Grand total.": "何が故障しても毎年かかる費用です（給与、保険、賃借料）。結果では総計の横に表示されます。",
+  "%1 a year": "年間 %1",
+  "Edit the fixed yearly costs": "年間固定費を編集",
+  "Fixed yearly costs:": "年間固定費：",
+  "Fixed costs: %1 (%2 a year)   ·   Total with fixed costs: %3": "固定費：%1（年間 %2）   ·   固定費を含む合計：%3"
 }

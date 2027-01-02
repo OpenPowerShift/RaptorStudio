@@ -358,8 +358,10 @@ Put the new gearbox back:
   60300-3-3): at 8 % a year, a dollar in 10 years is worth about $0.46
   today. That makes the extra cost smaller, but does not change its sign
   for the long-run comparison. <<ch-cost-present-value>> shows how to do it.
-* *Fixed costs are not in the model.* Salaries, insurance and the land
-  lease are paid whatever fails. No option here changes them.
+* *Fixed costs are left out.* Salaries, insurance and the land lease are
+  paid whatever fails. No option here changes them. To see them beside
+  the *Grand total*, enter them under *Fixed yearly costs* in the *Run*
+  panel (<<ch-capstone-windfarm>>).
 * *Contracts.* Insurance, warranties and the O&M contract can move these
   costs. A breakdown policy pays a failure above its deductible; an
   availability guarantee pays damages for lost energy; either may not
@@ -427,8 +429,9 @@ third of the long-run amount, and those are the years that count most.
 
 The mean is not a promise. *Yearly costs by run* gives each trial's own
 years: 8 trials in 10 have a present value between $15.0 and $18.3
-million. To finish the NPV, add the farm's purchase price, its fixed costs
-and its income in the same spreadsheet. The two spares on the shelf in
+million. To finish the NPV, add the farm's purchase price and its income in
+the same spreadsheet. Its *Fixed yearly costs*, if you enter them in the
+*Run* panel, have a column of their own in the table. The two spares on the shelf in
 year 20 are worth something too.
 
 .From the command line

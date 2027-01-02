@@ -307,6 +307,7 @@
    "cost",
    "currency",
    "display_unit",
+   "fixed_costs",
    "flow_generated",
    "gy_threshold",
    "model_id",

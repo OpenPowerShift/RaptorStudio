@@ -900,7 +900,9 @@ class RunPanel(QWidget):
         label = QLabel(text)
         label.setBuddy(field)
         lay.addWidget(label)
-        lay.addWidget(self._cap(field, 140))
+        # A button's text can be longer than a number.
+        lay.addWidget(self._cap(
+            field, 240 if isinstance(field, QPushButton) else 140))
         if beside is not None:
             lay.addWidget(beside)
         lay.addStretch(1)
@@ -1898,16 +1900,18 @@ class RunPanel(QWidget):
         visible = (bool(experiment["recording"].get("event_log")),
                    bool(experiment["recording"].get("ao_plot")),
                    bool(experiment["recording"].get("cost_plot")),
-                   flow_on, cost_on, flow_on and cost_on)
+                   flow_on, cost_on, flow_on and cost_on,
+                   cost_on and not self._cost_yearly.isHidden())
         if visible != self._system_rows_visible:
             self._system_rows_visible = visible
-            log, ao, cost_plot, flow, red, lost = visible
+            log, ao, cost_plot, flow, red, lost, fixed = visible
             self._interval_holders["event_log"].setVisible(log)
             self._interval_holders["ao_plot"].setVisible(ao)
             self._interval_holders["cost_plot"].setVisible(cost_plot)
             self._system_rows["flow"].setVisible(flow)
             self._system_rows["red"].setVisible(red)
             self._system_rows["lost"].setVisible(lost)
+            self._system_rows["fixed"].setVisible(fixed)
             # Hiding a row changes the panel's preferred height, and the
             # dock caps itself to that height.
             self.size_changed.emit()

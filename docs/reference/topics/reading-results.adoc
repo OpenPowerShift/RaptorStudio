@@ -385,6 +385,9 @@ RAPTOR Studio does not discount.
   each run from the second table.
 * The years of a run add up to its Grand total.
 
+* <<fixed-costs,Fixed yearly costs>> have columns of their own at the end, with the
+  total that includes them.
+
 With another recording interval, a year can end between two records. Its cost is
 then an estimate, and the table says so.
 

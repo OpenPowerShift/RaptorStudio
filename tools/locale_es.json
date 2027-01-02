@@ -7291,5 +7291,22 @@
   "Expressions…": "Expresiones…",
   "Each year": "Cada año",
   "Record at the end of each year, for the Yearly costs table: a cash flow for a net present value.": "Graba al final de cada año, para la tabla Costes anuales: un flujo de caja para un valor actual neto.",
-  "Record interim cost at each year end": "Grabar el coste intermedio al final de cada año"
+  "Record interim cost at each year end": "Grabar el coste intermedio al final de cada año",
+  "Fixed yearly costs not supported in the .rbd format": "Los costes anuales fijos no se admiten en el formato .rbd",
+  "The fixed yearly costs cannot be stored in the .rbd format and will be DROPPED when the file is reopened. The Grand total is unaffected. Save as .rbds to keep them.": "Los costes anuales fijos no se pueden guardar en el formato .rbd y SE PERDERÁN al volver a abrir el archivo. El total general no cambia. Guarde como .rbds para conservarlos.",
+  "Fixed Yearly Costs": "Costes anuales fijos",
+  "Costs paid each year whatever fails, such as salaries, insurance or a land lease. The results show them beside the Grand total, which leaves them out. A change needs no new run.": "Costes que se pagan cada año falle lo que falle, como salarios, seguros o el alquiler del terreno. Los resultados los muestran junto al total general, que no los incluye. Un cambio no necesita otra ejecución.",
+  "Amount a year": "Importe anual",
+  "Fixed yearly costs": "Costes anuales fijos",
+  "Add Cost": "Añadir coste",
+  "Insurance": "Seguro",
+  "Name of the cost": "Nombre del coste",
+  "Give each cost a name.": "Dé un nombre a cada coste.",
+  "Total a year: %1": "Total anual: %1",
+  "Two costs have the same name.": "Dos costes tienen el mismo nombre.",
+  "Costs paid each year whatever fails: salaries, insurance, a lease. The results show them beside the Grand total.": "Costes que se pagan cada año falle lo que falle: salarios, seguros, un alquiler. Los resultados los muestran junto al total general.",
+  "%1 a year": "%1 al año",
+  "Edit the fixed yearly costs": "Editar los costes anuales fijos",
+  "Fixed yearly costs:": "Costes anuales fijos:",
+  "Fixed costs: %1 (%2 a year)   ·   Total with fixed costs: %3": "Costes fijos: %1 (%2 al año)   ·   Total con costes fijos: %3"
 }

@@ -11,7 +11,7 @@ and cost.*
 * Turn a tender's questions into options. Each option is one change to
   the same model.
 * Compare the options on cost a year and energy, with the SE of each
-  difference, and add the fixed costs that the model does not hold.
+  difference, and add the fixed yearly costs.
 * Test a guarantee three ways: the mean and its SE, the share of trials
   that meet it, and its scope.
 * Write a recommendation that gives each number with its uncertainty.
@@ -86,7 +86,7 @@ Saving*. You put each change back before *File → Save*.
 
 [cols="3,4,4",options="header"]
 |===
-|Option |Change in the model |Fixed costs a year, by hand
+|Option |Change in the model |Fixed costs a year
 |*The plan*: call out, 2 spares |None |Fee $40,000; holding $150,000
 |Own the crane |*Crane_mobilisation* 24; the crane's *Fixed cost per use*
 0 and *Cost per time unit* 0 |Owning $750,000; holding $150,000
@@ -96,18 +96,23 @@ $75,000
 $225,000
 |===
 
-The model has no field for a cost paid each year whatever fails, and
-*Statistics from* leaves out the costs charged at the start
-(<<ch-cost>>). So add the fixed costs by hand; they add no SE. Four runs
-are enough, because the crane and the spares act on different waits.
+These costs are paid each year whatever fails, so the simulation does not
+need them and they add no SE. Enter them as *Fixed yearly costs*: RAPTOR
+Studio shows them beside the *Grand total*. Four runs are enough, because
+the crane and the spares act on different waits.
 
 === Run 1: the plan
 
 . Select *File → Open* and open `models/WindFarm8.rbds`.
 . Select *File → Save As* and save a copy as `MyWindFarm8.rbds`.
+. Select the *Run* tab at the bottom. Under *Cost*, click the button beside
+  *Fixed yearly costs*.
+. Enter **Framework fee** with **40000**, click *Add Cost*, and enter
+  **Spares holding** with **150000**. Click *OK*.
 . Press kbd:[F5]. The run takes about 5 to 10 minutes on 8 cores.
 . In the *Results* panel, select the *Tables* tab, then *Cost* in
-  the list on the left. Note the *Grand total*.
+  the list on the left. Note the *Grand total* and, below it, the *Total
+  with fixed costs*: both are for 10 years.
 . Select *Summary* in the list. Note the *SEM* of *Total cost* and of *Mean
   flow*.
 . Select the *Overview* tab. Note the value on the *Delivered capacity
@@ -130,7 +135,7 @@ The energy's SE is the SEM of *Mean flow* ÷ 43,200 kW: 10 ÷ 43,200 =
 0.0002 (<<ch-capacity>>). On 8 cores you see about 0.97008. Compare the
 differences between runs, not the last digits.
 
-For one year, add the fixed costs:
+For one year, divide by 10. The *Total with fixed costs* gives:
 
 ****
 Plan = $2,024,900 (simulated) + $40,000 (fee) + $150,000 (holding)
@@ -159,7 +164,9 @@ hour. Do these savings pay $750,000 a year?
 
 The *Grand total* falls to about $15,420,000 (SEM about $48,000):
 $1,542,200 a year. The crane's line is now $0, and the lost energy falls
-by about $15,000 a year. Add the fixed costs:
+by about $15,000 a year. Change the *Fixed yearly costs*: remove the fee
+and add **Crane** with **750000**. The total changes at once, without a
+new run:
 
 ****
 Own = $1,542,200 + $750,000 + $150,000 = $2,442,200 a year
@@ -210,6 +217,8 @@ Put the call-out back:
 . Set *Cost per time unit* to **300**.
 . Click *Apply*.
 . Click *Close*.
+. In *Fixed yearly costs*, remove *Crane* and add **Framework fee** with
+  **40000**.
 
 === Decision 2: how many spare gearboxes
 
@@ -230,6 +239,10 @@ save?
 . Do the first six steps again with *Initial stock* **2** and *Order
   level* **1**.
 . Select *File → Save*.
+
+Each spare costs $75,000 a year to hold. To see each total in the
+results, set *Spares holding* in *Fixed yearly costs* to **75000** for one
+spare and **225000** for three, then back to **150000** before you save.
 
 For one year, from 1,000 trials:
 
@@ -405,7 +418,9 @@ energy.
   hour by what the wind could have produced.
 * *No electrical losses or curtailment.* Both sides of the ratio are
   counted after them.
-* *No discounting*, no change of price, and no penalty in the model.
+* *No discounting*, no change of price, and no penalty in the model. For
+  a net present value, export the yearly costs (<<ch-cost-present-value>>):
+  the fixed costs have a column of their own.
 ====
 
 === Going further
@@ -482,7 +497,7 @@ For one contract year, add `-t 96360` (11 years).
 === What you learned
 
 * Each option is one change to the same model. Compare cost a year, with
-  fixed costs added by hand, and energy. A difference within about 2 SE
+  the fixed yearly costs, and energy. A difference within about 2 SE
   is not a real difference.
 * When the money cannot choose, another criterion can: here the
   guarantee chose two spares.

@@ -69,6 +69,8 @@ class ResultsPagesMixin(_Base):
         _cap_table: Any
         _cost_blocks_label: Any  # really PySide6.QtWidgets.QLabel | None
         _cost_blocks_title: str
+        def _compact_report_rows(self) -> list[Any]: ...
+        _manifest: Any  # really dict | None
         _cost_tables: list[PySide6.QtWidgets.QTableWidget]
         _detail_tables: dict[str, PySide6.QtWidgets.QTableWidget]
         _details_tabs: PySide6.QtWidgets.QTabWidget

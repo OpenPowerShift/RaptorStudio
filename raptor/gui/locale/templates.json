@@ -893,6 +893,7 @@
 "Finalizing early terminate at t = %1 — results appear when ready": [],
 "Find and Replace — %1": [],
 "Fire probability this phase (%1..%2)": [],
+"Fixed costs: %1 (%2 a year)   ·   Total with fixed costs: %3": [],
 "Flow (live): %1": [
 201
 ],

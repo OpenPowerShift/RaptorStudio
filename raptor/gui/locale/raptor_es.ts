@@ -7297,6 +7297,14 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
       <translation>Los objetivos de disponibilidad y capacidad no se pueden guardar en el formato .rbd y SE PERDERÁN; las líneas discontinuas de objetivo desaparecen al volver a abrir el archivo. El modelo y sus resultados no se ven afectados. Guarde como .rbds para conservarlos.</translation>
     </message>
     <message>
+      <source>Fixed yearly costs not supported in the .rbd format</source>
+      <translation>Los costes anuales fijos no se admiten en el formato .rbd</translation>
+    </message>
+    <message>
+      <source>The fixed yearly costs cannot be stored in the .rbd format and will be DROPPED when the file is reopened. The Grand total is unaffected. Save as .rbds to keep them.</source>
+      <translation>Los costes anuales fijos no se pueden guardar en el formato .rbd y SE PERDERÁN al volver a abrir el archivo. El total general no cambia. Guarde como .rbds para conservarlos.</translation>
+    </message>
+    <message>
       <source>Currency not supported in the .rbd format</source>
       <translation>El formato .rbd no admite la moneda</translation>
     </message>
@@ -7567,6 +7575,46 @@ Los valores de los elementos se quedan como están, pero los elementos vinculado
     <message>
       <source>Zoom set to %1%</source>
       <translation>Zoom fijado en %1%</translation>
+    </message>
+    <message>
+      <source>Fixed Yearly Costs</source>
+      <translation>Costes anuales fijos</translation>
+    </message>
+    <message>
+      <source>Costs paid each year whatever fails, such as salaries, insurance or a land lease. The results show them beside the Grand total, which leaves them out. A change needs no new run.</source>
+      <translation>Costes que se pagan cada año falle lo que falle, como salarios, seguros o el alquiler del terreno. Los resultados los muestran junto al total general, que no los incluye. Un cambio no necesita otra ejecución.</translation>
+    </message>
+    <message>
+      <source>Amount a year</source>
+      <translation>Importe anual</translation>
+    </message>
+    <message>
+      <source>Fixed yearly costs</source>
+      <translation>Costes anuales fijos</translation>
+    </message>
+    <message>
+      <source>Add Cost</source>
+      <translation>Añadir coste</translation>
+    </message>
+    <message>
+      <source>Insurance</source>
+      <translation>Seguro</translation>
+    </message>
+    <message>
+      <source>Name of the cost</source>
+      <translation>Nombre del coste</translation>
+    </message>
+    <message>
+      <source>Give each cost a name.</source>
+      <translation>Dé un nombre a cada coste.</translation>
+    </message>
+    <message>
+      <source>Total a year: %1</source>
+      <translation>Total anual: %1</translation>
+    </message>
+    <message>
+      <source>Two costs have the same name.</source>
+      <translation>Dos costes tienen el mismo nombre.</translation>
     </message>
     <message>
       <source>Animating at Max — Esc pauses</source>
@@ -11815,6 +11863,10 @@ El coste se simula cuando Coste está activado en el grupo «Resultados que calc
       <translation>Demanda ofrecida en el nodo Start en cada unidad de tiempo; el análisis de capacidad la distribuye por la red.</translation>
     </message>
     <message>
+      <source>Costs paid each year whatever fails: salaries, insurance, a lease. The results show them beside the Grand total.</source>
+      <translation>Costes que se pagan cada año falle lo que falle: salarios, seguros, un alquiler. Los resultados los muestran junto al total general.</translation>
+    </message>
+    <message>
       <source>Recording</source>
       <translation>Grabación</translation>
     </message>
@@ -11861,6 +11913,10 @@ El coste se simula cuando Coste está activado en el grupo «Resultados que calc
     <message>
       <source>Experiment — one hierarchy, isolated</source>
       <translation>Experimento — una jerarquía, aislada</translation>
+    </message>
+    <message>
+      <source>%1 a year</source>
+      <translation>%1 al año</translation>
     </message>
     <message>
       <source>Preparing importance measures…</source>
@@ -13045,6 +13101,10 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
       <translation>Intervalo de muestreo del coste intermedio</translation>
     </message>
     <message>
+      <source>Edit the fixed yearly costs</source>
+      <translation>Editar los costes anuales fijos</translation>
+    </message>
+    <message>
       <source>Record interim cost at each year end</source>
       <translation>Grabar el coste intermedio al final de cada año</translation>
     </message>
@@ -13079,6 +13139,10 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     <message>
       <source>System red cost:</source>
       <translation>Coste con el sistema inactivo:</translation>
+    </message>
+    <message>
+      <source>Fixed yearly costs:</source>
+      <translation>Costes anuales fijos:</translation>
     </message>
     <message>
       <source>Flow generated:</source>
@@ -29085,6 +29149,10 @@ Basado solo en %2 de las ejecuciones; las demás no tuvieron ningún evento de c
     <message>
       <source> (isolated hierarchy: %1)</source>
       <translation> (jerarquía aislada: %1)</translation>
+    </message>
+    <message>
+      <source>Fixed costs: %1 (%2 a year)   ·   Total with fixed costs: %3</source>
+      <translation>Costes fijos: %1 (%2 al año)   ·   Total con costes fijos: %3</translation>
     </message>
     <message>
       <source>Blocks (%1)%2</source>

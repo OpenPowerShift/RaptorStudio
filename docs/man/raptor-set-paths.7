@@ -8,7 +8,7 @@ PATH GRAMMAR
 
   kind:selector.field=value
 
-  kinds     block, event, hier, hierarchy, link, node, pool, resource, system, expression
+  kinds     block, event, hier, hierarchy, link, node, pool, resource, system, fixed\-cost, expression
   selector  an element name (spaces and dots allowed) or a numeric id
   field     the friendly .rbds name or the .rbd column name; the text after the last dot
 
@@ -18,6 +18,7 @@ EXAMPLES
   \-\-set node:N3.k=2
   \-\-set system.runs=200 \-\-set system.length=8760
   \-\-set expression:MTBF=1200
+  \-\-set 'fixed\-cost:Land lease=90000'   (a year; 0 removes it)
 
 system FIELDS
   capacity, cost, flow, flow_generated, gy, length, lost_cost, num_runs, red_cost, run_length, runs, start_stats, stats_start, termination, units, weak, weak_link, yr

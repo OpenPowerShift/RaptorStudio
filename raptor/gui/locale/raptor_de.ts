@@ -7297,6 +7297,14 @@ Wenn Sie die Änderung behalten, werden sie verworfen; sie würden nicht mehr zu
       <translation>Die Ziele für Verfügbarkeit und Kapazität können im .rbd-Format nicht gespeichert werden und GEHEN VERLOREN; die gestrichelten Ziellinien verschwinden, wenn die Datei wieder geöffnet wird. Das Modell und seine Ergebnisse sind nicht betroffen. Speichern Sie als .rbds, um sie zu behalten.</translation>
     </message>
     <message>
+      <source>Fixed yearly costs not supported in the .rbd format</source>
+      <translation>Feste jährliche Kosten werden im .rbd-Format nicht unterstützt</translation>
+    </message>
+    <message>
+      <source>The fixed yearly costs cannot be stored in the .rbd format and will be DROPPED when the file is reopened. The Grand total is unaffected. Save as .rbds to keep them.</source>
+      <translation>Die festen jährlichen Kosten können im .rbd-Format nicht gespeichert werden und GEHEN VERLOREN, wenn die Datei erneut geöffnet wird. Die Gesamtsumme ist nicht betroffen. Speichern Sie als .rbds, um sie zu behalten.</translation>
+    </message>
+    <message>
       <source>Currency not supported in the .rbd format</source>
       <translation>Die Währung wird im .rbd-Format nicht unterstützt</translation>
     </message>
@@ -7567,6 +7575,46 @@ Die Werte der Elemente bleiben erhalten, aber verknüpfte Elemente folgen ihren 
     <message>
       <source>Zoom set to %1%</source>
       <translation>Zoom auf %1% gesetzt</translation>
+    </message>
+    <message>
+      <source>Fixed Yearly Costs</source>
+      <translation>Feste jährliche Kosten</translation>
+    </message>
+    <message>
+      <source>Costs paid each year whatever fails, such as salaries, insurance or a land lease. The results show them beside the Grand total, which leaves them out. A change needs no new run.</source>
+      <translation>Kosten, die jedes Jahr anfallen, egal was ausfällt, zum Beispiel Gehälter, Versicherung oder Pacht. Die Ergebnisse zeigen sie neben der Gesamtsumme, die sie nicht enthält. Eine Änderung braucht keinen neuen Lauf.</translation>
+    </message>
+    <message>
+      <source>Amount a year</source>
+      <translation>Betrag pro Jahr</translation>
+    </message>
+    <message>
+      <source>Fixed yearly costs</source>
+      <translation>Feste jährliche Kosten</translation>
+    </message>
+    <message>
+      <source>Add Cost</source>
+      <translation>Kosten hinzufügen</translation>
+    </message>
+    <message>
+      <source>Insurance</source>
+      <translation>Versicherung</translation>
+    </message>
+    <message>
+      <source>Name of the cost</source>
+      <translation>Name der Kosten</translation>
+    </message>
+    <message>
+      <source>Give each cost a name.</source>
+      <translation>Geben Sie allen Kosten einen Namen.</translation>
+    </message>
+    <message>
+      <source>Total a year: %1</source>
+      <translation>Summe pro Jahr: %1</translation>
+    </message>
+    <message>
+      <source>Two costs have the same name.</source>
+      <translation>Zwei Kosten haben denselben Namen.</translation>
     </message>
     <message>
       <source>Animating at Max — Esc pauses</source>
@@ -11815,6 +11863,10 @@ Kosten werden simuliert, wenn „Kosten“ in der Gruppe „Zu berechnende Ergeb
       <translation>Bedarf, der je Zeiteinheit am Start-Knoten anliegt; die Kapazitätsanalyse verteilt ihn über das Netz.</translation>
     </message>
     <message>
+      <source>Costs paid each year whatever fails: salaries, insurance, a lease. The results show them beside the Grand total.</source>
+      <translation>Kosten, die jedes Jahr anfallen, egal was ausfällt: Gehälter, Versicherung, Pacht. Die Ergebnisse zeigen sie neben der Gesamtsumme.</translation>
+    </message>
+    <message>
       <source>Recording</source>
       <translation>Aufzeichnung</translation>
     </message>
@@ -11861,6 +11913,10 @@ Kosten werden simuliert, wenn „Kosten“ in der Gruppe „Zu berechnende Ergeb
     <message>
       <source>Experiment — one hierarchy, isolated</source>
       <translation>Experiment — eine Hierarchie, isoliert</translation>
+    </message>
+    <message>
+      <source>%1 a year</source>
+      <translation>%1 pro Jahr</translation>
     </message>
     <message>
       <source>Preparing importance measures…</source>
@@ -13045,6 +13101,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
       <translation>Abtastintervall der Zwischenkosten</translation>
     </message>
     <message>
+      <source>Edit the fixed yearly costs</source>
+      <translation>Feste jährliche Kosten bearbeiten</translation>
+    </message>
+    <message>
       <source>Record interim cost at each year end</source>
       <translation>Zwischenkosten am Ende jedes Jahres aufzeichnen</translation>
     </message>
@@ -13079,6 +13139,10 @@ Grün = voll funktionsfähig · Gelb = beeinträchtigt · Rot = vollständig aus
     <message>
       <source>System red cost:</source>
       <translation>Kosten bei Systemausfall:</translation>
+    </message>
+    <message>
+      <source>Fixed yearly costs:</source>
+      <translation>Feste jährliche Kosten:</translation>
     </message>
     <message>
       <source>Flow generated:</source>
@@ -29085,6 +29149,10 @@ Beruht nur auf %2 der Läufe — die übrigen hatten kein Ausfallereignis, daher
     <message>
       <source> (isolated hierarchy: %1)</source>
       <translation> (isolierte Hierarchie: %1)</translation>
+    </message>
+    <message>
+      <source>Fixed costs: %1 (%2 a year)   ·   Total with fixed costs: %3</source>
+      <translation>Feste Kosten: %1 (%2 pro Jahr)   ·   Summe mit festen Kosten: %3</translation>
     </message>
     <message>
       <source>Blocks (%1)%2</source>
