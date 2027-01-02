@@ -101,6 +101,7 @@ def _seeds(rbd: Any, parent: int, members: dict[str, list[dict]]
 def _relayout_level(rbd: Any, parent: int, members: dict[str, list[dict]],
                     direction: str, max_columns: int | None = None) -> int:
     from raptor.core.fileio.legacy_layout import layout_container_positions
+    from raptor.core.patterns import hubs
     keys = {(kind, _int(row.get("ID")))
             for kind, rows in members.items() for row in rows}
     if not keys:
@@ -108,7 +109,8 @@ def _relayout_level(rbd: Any, parent: int, members: dict[str, list[dict]],
     starts, pins = _seeds(rbd, parent, members)
     pos = layout_container_positions(
         keys, _edges(rbd, parent), starts, pins=pins,
-        direction=direction, auto_compact=True, max_columns=max_columns)
+        direction=direction, auto_compact=True, max_columns=max_columns,
+        hubs=hubs(rbd))
     by_kind = {kind: {_int(r.get("ID")): r for r in rows}
                for kind, rows in members.items()}
     for key, (x, y) in pos.items():

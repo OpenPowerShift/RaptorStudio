@@ -19,7 +19,7 @@ COMMANDS = (
     "gui", "run", "simulate", "validate", "advise", "explain", "schema", "info", "describe", "get", "set",
     "convert", "sweep", "compare", "diff", "estimate", "report", "tables", "render",
     "spf", "fev", "step", "extract", "analytic", "whatif", "sensitivity", "recommend",
-    "optimise", "fit", "library", "edit", "mcp", "config",
+    "optimise", "fit", "library", "edit", "pattern", "mcp", "config",
     "completion", "doctor", "help", "register-file-types", "history",
     "health", "declassify", "tags", "import-table",
 )
@@ -101,9 +101,9 @@ def _register(sub: Any) -> None:
     from raptor.cli import (cmd_gui, cmd_info, cmd_misc, cmd_run, cmd_tools,
                             cmd_mcp, cmd_analytic, cmd_advise, cmd_scenarios,
                             cmd_optimise, cmd_library, cmd_edit, cmd_tags,
-                            cmd_import_table)
+                            cmd_import_table, cmd_pattern)
     for mod in (cmd_gui, cmd_run, cmd_info, cmd_advise, cmd_scenarios,
-                cmd_optimise, cmd_library, cmd_edit, cmd_tags,
+                cmd_optimise, cmd_library, cmd_edit, cmd_pattern, cmd_tags,
                 cmd_import_table, cmd_tools, cmd_mcp, cmd_misc, cmd_analytic):
         mod.add_parser(sub)
 

@@ -332,7 +332,7 @@ railway, a crash is also a safety event.
   strike, propeller nuts that one technician did not tighten, an ESC
   firmware fault, ice, a propeller that breaks and strikes the next arm.
   The 15 × _q_^2^ term assumes independent arms. A beta factor of 5 %
-  (<<ch-dependency>>) adds about 0.012 losses per 1,000 flights: 13 times
+  (<<ch-dependency>>; the *Patterns* tool can build it) adds about 0.012 losses per 1,000 flights: 13 times
   the independent pairs, but a tenth of the shared parts.
 * *Dependent load.* After a motor-out the other motors work harder and
   fail more often. At ten times the rate, the losses rise only from 0.126

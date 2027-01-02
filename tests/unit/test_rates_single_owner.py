@@ -147,7 +147,7 @@ class TestRateNameRule:
         assert problem and "letters, digits and underscores" in problem
 
     def test_empty_is_refused(self):
-        assert rate_name_problem("   ") == "rate name must be non-empty"
+        assert rate_name_problem("   ") == "expression name must be non-empty"
 
     def test_too_long_is_refused(self):
         from raptor.api.limits import MAX_RATE_NAME

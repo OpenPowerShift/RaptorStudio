@@ -49,8 +49,8 @@ in the long run, A = MTTF ÷ (MTTF + MTTR). See <<ch-repair>>.
 
 |Beta factor (β)
 |In a common-cause model, the share of each part's failure rate that
-stops all the similar parts at once, typically 2–10 %. See
-<<ch-dependency>>.
+stops all the similar parts at once, typically 2–10 %. The *Patterns* tool
+can work it out. See <<ch-dependency>>.
 
 |Birnbaum importance
 |The system's reliability if the part always works, minus its
@@ -92,7 +92,8 @@ second unit works all the time and ages as fast as the first. See
 |Common cause
 |One event or one part that can stop several redundant parts together.
 *Common-cause failure* is the failure of separate, similar parts from
-one root cause. See <<ch-dependency>>.
+one root cause. The *Patterns* tool can add a block for it. See
+<<ch-dependency>>.
 
 |Common random numbers
 |See *paired trials*.
@@ -147,8 +148,9 @@ only for a phased model. See <<ch-phasing>>.
 |Dependency
 |A *dependent* block follows another element, its *master*. When the
 master goes down, the dependent block goes Idle, fails or carries on,
-by the shares under *Effects (%)*. See <<ch-dependency>> and
-<<ch-events>>.
+by the shares under *Effects (%)*. Idle lasts until the master works again.
+A failure is only started by the master (_edge-triggered_): the block then
+has its own repair. See <<ch-dependency>> and <<ch-events>>.
 
 |Dispatch reliability
 |In a phased model, the share of scheduled missions that can start:
@@ -183,6 +185,11 @@ Analytical…*). It handles fewer models than the simulation. See
 |Exponential law
 |The life law with a constant hazard: R(_t_) = e^(−t/θ)^. Only 37 % of
 parts survive to the mean life. See <<ch-first-model>>.
+
+|Expression
+|A named value or formula in the model's *Expressions* library. A field
+that links to it shows `@` and its name, and changes with it. See
+<<ch-big-models>>.
 
 |Failure Effects View
 |A mode in which you fail parts by hand and see what the system does.
@@ -336,6 +343,10 @@ extra part is *redundant*. See <<ch-redundancy>>.
 |The place that keeps reusable parts and assemblies, in the model or in
 a shared `.rbdlib` file. See <<ch-hierarchy>>.
 
+|Patterns
+|The tool *Model ▸ Hierarchy ▸ Patterns…*. It builds a fault isolation or a
+common cause from ordinary blocks. See <<ch-capacity>> and <<ch-dependency>>.
+
 |PFD (probability of failure on demand)
 |The chance that one demand fails. See <<ch-events>>.
 
@@ -354,11 +365,6 @@ issues to fix. See <<ch-advisor>>.
 |Queue
 |Repairs that wait, failed, first come first served, for a resource in
 use. See <<ch-crews>>.
-
-|Rate
-|A named value in the model's *Rates* library. A field that links to it
-shows `@` and its name, and changes with it. Not a failure rate. See
-<<ch-big-models>>.
 
 |RAW (risk achievement worth)
 |The ratio of the system's unreliability (or unavailability) with the

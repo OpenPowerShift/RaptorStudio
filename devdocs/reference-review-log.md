@@ -36,6 +36,15 @@ dialog and topic chapters hold text that was reviewed before (see above) and
 moved. They were corrected where an entry's review showed a fault, but were not
 reviewed again line by line.
 
+## Patterns (2027-01-02)
+
+The topic chapter *Patterns*, the *Patterns* dialog entry, its command entry
+and `raptor pattern` are new. The author read them twice, once against the code
+and once for the technical English rules. No second person has reviewed the
+text. The rules for the beta factor came from a separate reliability review of
+the method, with its sources listed in the chapter; that review did not read
+the finished pages.
+
 ## How the reviews ran
 
 Each page was read by a technical reference reviewer against the source code

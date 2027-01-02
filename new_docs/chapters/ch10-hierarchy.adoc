@@ -2,7 +2,7 @@
 == Working with Big Models
 
 *Time: about 60 minutes, with three runs.*
-*New ideas: editing many rows at once in the Data Tables, and a rate:
+*New ideas: editing many rows at once in the Data Tables, and an expression:
 one named value that many fields use.*
 
 === You will learn
@@ -10,13 +10,13 @@ one named value that many fields use.*
 * Change one field on many parts, on every hierarchy level, with one
   edit in the *Data Tables*.
 * Check a bulk edit by its inputs: filter counts and a model diff.
-* Make a *rate*, link fields to it, and then change all of them with one
+* Make an *expression*, link fields to it, and then change all of them with one
   edit.
 * Tell which result shows a missed part, and which result hides it.
 
 === You need
 
-* <<ch-crews>> finished. This chapter uses WindFarm3, its rate
+* <<ch-crews>> finished. This chapter uses WindFarm3, its expression
   *Crane_mobilisation*, the turbine table (*Availability_Data* by
   *Hierarchy*) and the exact solver for one turbine.
 * <<ch-hierarchy>> (hierarchies and the Model Explorer) and
@@ -48,7 +48,7 @@ contractor's data pack:
   shape 2.5 and scale **85,000 hours** (mean 8.6 years). The lender
   wants both cases.
 
-The crane contract is one edit: its 36 fields link to a rate. The other
+The crane contract is one edit: its 36 fields link to an expression. The other
 two changes are 24 fields in 12 hierarchies. One block at a time in the
 Inspector, that is 24 edits, and 24 chances to miss one. As in
 <<ch-sparing>>, a turbine-hour lost is about $76.
@@ -70,9 +70,9 @@ Write down three guesses.
 . Select *File → Open* and open `models/WindFarm3.rbds`.
 . Select *File → Save As* and save a copy as `MyWindFarm4.rbds`. You
   change the copy.
-. Select *Data → Rates…*.
+. Select *Data → Expressions…*.
 . Select *Crane_mobilisation*. *Used by* says *36 links*.
-. Double-click the 336 in *Expression*, so that the number is selected.
+. Double-click the 336 in *Formula*, so that the number is selected.
 . Type **72**.
 . Click *Apply*.
 . Click *Close*.
@@ -126,28 +126,28 @@ The first count, *12 of 88*, says that the name filter found all 12
 converters. Compare it with the asset list: a filter finds names, not
 parts.
 
-=== New idea: a rate
+=== New idea: an expression
 
-A *rate* is a named value in the model's Rates library. A rate here is
-not a failure rate. It can hold any number: a delay, a life or a cost. A
-field that *links* to a rate shows `@` and the rate's name, for example
-`@Crane_mobilisation`, and takes the rate's value. When you change the
-rate and click *Apply*, every linked field changes. *Used by* counts the
+An *expression* is a named value or formula in the model's Expressions
+library. It can hold any number: a delay, a life or a cost. A field that *links* to an expression shows `@` and the expression's name, for
+example
+`@Crane_mobilisation`, and takes the expression's value. When you change
+the expression and click *Apply*, every linked field changes. *Used by* counts the
 links.
 
-The Data Tables change many numbers once. A rate keeps many numbers the
+The Data Tables change many numbers once. An expression keeps many numbers the
 same when they change again: the lender wants two gearbox cases, and the
 records change every year.
 
-==== Make the rate
+==== Make an expression
 
-. Select *Data → Rates…*.
-. Click *Add*. A rate named *NewRate* appears.
+. Select *Data → Expressions…*.
+. Click *Add*. An expression named *NewExpression* appears.
 . Set *Name* to **Gearbox_scale**.
-. Set *Expression* to **85000**. *Value* shows 85000.
+. Set *Formula* to **85000**. *Value* shows 85000.
 . Set *Description* to **Gearbox life, Weibull scale in hours (shape
   2.5). Contractor's fleet records; generic figure 70000**.
-. Click *Apply*. *Used by* says *Nothing links to this rate.*
+. Click *Apply*. *Used by* says *Nothing links to this expression.*
 . Click *Close*.
 
 ==== Link the 12 gearboxes
@@ -158,22 +158,22 @@ records change every year.
   Inspector shows Gearbox_01.
 . In the *Inspector*, select the *Failure* tab.
 . Set *Failure Scale (hours)* to **@Gearbox_scale**. (The clip button
-  beside the field does the same: select the rate, then click *Use this
-  rate*.)
+  beside the field does the same: select the expression, then click *Use this
+  expression*.)
 +
 *Mean (hours)* changes from 62,110 to 75,420.
 +
 [[fig-windfarm4-gearbox]]
-.Gearbox_01 linked to the rate
+.Gearbox_01 linked to the expression
 image::windfarm4-gearbox.png["The Inspector for Gearbox_01, Failure tab. Type Weibull; Failure Shape 2.5; Failure Scale (hours) @Gearbox_scale with a clip button beside it; Failure Location (hours) 0; Mean (hours) 75,420"]
 . Do steps 2 to 4 for Gearbox_02 to Gearbox_12, under T02 to T12.
-. Select *Data → Rates…*.
+. Select *Data → Expressions…*.
 . Select *Gearbox_scale*. *Used by* says *12 links* and names the first
   five.
 +
 [[fig-windfarm4-rates]]
-.The new rate and its 12 links
-image::windfarm4-rates.png["The Rates window. The list holds Crane_mobilisation and Gearbox_scale. For Gearbox_scale: Expression 85000, the description, Value 85000, and Used by: 12 links: Gearbox_01 (FParam2) to Gearbox_05 (FParam2) and 7 more"]
+.The new expression and its 12 links
+image::windfarm4-rates.png["The Expressions window. The list holds Crane_mobilisation and Gearbox_scale. For Gearbox_scale: Formula 85000, the description, Value 85000, and Used by: 12 links: Gearbox_01 (FParam2) to Gearbox_05 (FParam2) and 7 more"]
 . Click *Close*.
 
 The 12 links took 12 edits. You pay this cost once. After that, each
@@ -189,12 +189,12 @@ Compare your copy with the model you started from:
 . Read the summary: *48 elements changed; connections: same wiring*.
   *Elements (48)* is 4 parts in each of the 12 turbines: the bearing and
   the generator (crane delay), the converter (failure) and the gearbox
-  (failure, link and crane delay). *Rates (2)* is Crane_mobilisation and
+  (failure, link and crane delay). *Expressions (2)* is Crane_mobilisation and
   Gearbox_scale.
 . Click *Close*.
 
 `raptor diff` (Going further) gives one row for each change: 72 element
-rows, 6 for each turbine, and the two rates.
+rows, 6 for each turbine, and the two expressions.
 
 === Run it and read the answer
 
@@ -309,19 +309,19 @@ Put the converter back:
 
 The lender also wants the 70,000-hour figure. This is now one edit:
 
-. Select *Data → Rates…*.
+. Select *Data → Expressions…*.
 . Select *Gearbox_scale*.
-. Double-click the 85000 in *Expression*.
+. Double-click the 85000 in *Formula*.
 . Type **70000**.
 . Click *Apply*.
 . Click *Close*.
 . Press kbd:[F5].
 
-The turbines' average is about *0.9747*. Then put the rate back:
+The turbines' average is about *0.9747*. Then put the expression back:
 
-. Select *Data → Rates…*.
+. Select *Data → Expressions…*.
 . Select *Gearbox_scale*.
-. Double-click the 70000 in *Expression*.
+. Double-click the 70000 in *Formula*.
 . Type **85000**.
 . Click *Apply*.
 . Click *Close*.
@@ -372,7 +372,7 @@ The gearbox-scale doubt does not shrink: it is the same for all 12
 turbines and all ten years.
 
 Send the lender: about 97.6 % over the term, 97.5 % with 70,000 hours,
-and single years down to about 96.6 %. Keep the rate for next year's
+and single years down to about 96.6 %. Keep the expression for next year's
 records.
 
 .Limits of this model and of the tools
@@ -388,12 +388,12 @@ records.
 * *Start ages.* Every turbine starts new (<<ch-transients>>).
 * *Configuration control.* Keep the baseline. Save each case as its own
   file with a change note, and run *Differences…* before you send a
-  forecast. A rate's description is not a change log.
+  forecast. An expression's description is not a change log.
 * *Stale links.* Do not paste onto or type over a linked field. It keeps
-  its link, and a later *Apply* can write the rate into a different
+  its link, and a later *Apply* can write the expression into a different
   parameter (an exponential's location, a lognormal's sd). *Undo* does
   not recover it. To unlink a field, type a number in the Inspector.
-* *No delay or resource columns* in the Data Tables. Use a rate, the
+* *No delay or resource columns* in the Data Tables. Use an expression, the
   Inspector or `raptor set`.
 ====
 
@@ -411,7 +411,7 @@ two tags, *crane* and *crews*; your copy has none.
 |Mass Edit |*Data → Mass Edit…* |Change many blocks selected on one
 canvas level.
 |Paste Special |kbd:[Ctrl+Shift+V] |Copy chosen data from one block to
-the selected blocks on one level. The source's rate link is not copied;
+the selected blocks on one level. The source's expression link is not copied;
 a target's own link stays, so see Limits.
 |===
 
@@ -423,7 +423,7 @@ a target's own link stays, so see Limits.
   70,000 hours. By hand, about how many hours a year does T09 lose
   against the other turbines? Which checks find the mistake?
 . The lender asks for a case with a 26-week gearbox lead time. Do you
-  make a rate, or edit rows in the Data Tables?
+  make an expression, or edit rows in the Data Tables?
 . Next year the records give a scale of 95,000 hours. By hand, how many
   more hours a turbine-year does this save?
 . *In the tool:* the pitch maker offers new pitch batteries, with a mean
@@ -462,11 +462,11 @@ a target's own link stays, so see Limits.
   *Differences…* shows Gearbox_09 with no link row. The exact solver
   with *Hierarchy* T09 also gives a lower answer than T01.
 . Neither. The lead time is one field of the spare pool *Gearboxes*
-  (*Data → Spare Pools…*), as in <<ch-sparing>>. A rate pays when many
+  (*Data → Spare Pools…*), as in <<ch-sparing>>. An expression pays when many
   fields share a value.
 . About 5 hours. The mean is 95,000 × 0.887 = 84,300 hours, so 0.104
   failures a year instead of 0.116: 0.012 × 384 hours = 4.7 hours. It is
-  one edit of the rate.
+  one edit of the expression.
 . About 16 hours by hand: the pitch faults fall from 1.99 to 1.33 a year,
   and each costs 18 hours of crew response and 6 hours of repair. The
   filter `=4400` shows *13 of 88*: Grid_Connection also has 4400, so an
@@ -489,15 +489,15 @@ nothing if one row has an error, and makes the import one undo step.
 ----
 raptor import-table MyWindFarm4.rbds contractor-parts.xlsx
 raptor set MyWindFarm4.rbds --set-file gearbox-links.txt --in-place
-raptor run MyWindFarm4.rbds -n 1000 -j 8 --set rate:Gearbox_scale=70000
+raptor run MyWindFarm4.rbds -n 1000 -j 8 --set expression:Gearbox_scale=70000
 raptor analytic MyWindFarm4.rbds --mode availability --ignore spares,resources --hierarchy T07
 raptor diff models/WindFarm3.rbds MyWindFarm4.rbds
 ----
 
 `import-table` shows what it would change; add `--in-place` to write it.
-Each line of `gearbox-links.txt` links one field to a rate, for example
+Each line of `gearbox-links.txt` links one field to an expression, for example
 `block:Gearbox_01.fail_params[1]=@Gearbox_scale`. The MCP tools
-`manage_rates`, `update_elements`, `replace_in_table` and
+`manage_expressions`, `update_elements`, `replace_in_table` and
 `import_table_data` do the same for an assistant (<<ch-mcp>>).
 ====
 
@@ -506,7 +506,7 @@ Each line of `gearbox-links.txt` links one field to a rate, for example
 * The Data Tables, with *Whole model* and *Edit all levels*, change one
   field on many rows of every level with one edit.
 * Check a bulk edit by its inputs: filter counts and a model diff.
-* A rate is one named value that many fields link to. Make it before
+* An expression is one named value that many fields link to. Make it before
   the value changes again; *Used by* counts the links.
 * A missed part shows in its own turbine's row and in the exact solver
   for that turbine. The farm's availability and the turbines' average

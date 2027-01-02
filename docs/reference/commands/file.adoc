@@ -58,7 +58,7 @@ Undo:: Not undoable: the file on disk is replaced. Save a version first if you m
 Writes the model to its own file, in the file's own format. A model that has never been saved goes to *Save As* instead.
 
 * An `.rbdz` with *Save Results in File* on also stores the results on screen. The other formats keep the model only. To keep results, use <<cmd-file-save-as>> and choose `.rbdz`.
-* An `.rbd` cannot hold annotations, tags, rate definitions and some other data. RAPTOR Studio warns about each loss, but you can cancel only when it asks about the Part Library or about formulas and rates. After the other warnings, *OK* writes the file without that data. To keep everything, save as `.rbds`.
+* An `.rbd` cannot hold annotations, tags, expression definitions and some other data. RAPTOR Studio warns about each loss, but you can cancel only when it asks about the Part Library or about formulas and expressions. After the other warnings, *OK* writes the file without that data. To keep everything, save as `.rbds`.
 * Saving does not record a version. Use <<cmd-file-save-version>> for a checkpoint you can return to.
 
 If the file cannot be written, a *Save Failed* message gives the reason and the model stays open with its changes.

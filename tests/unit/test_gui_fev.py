@@ -612,3 +612,30 @@ def test_the_legend_lists_only_what_the_level_shows(win):
     win._on_fev_target_clicked(_id(win, "Inverter_10"), "click")
     keys = [key for key, _label, _colour in legend.entries]
     assert "Degraded" in keys and "Repairing" in keys and "Standby" not in keys
+
+
+def test_repair_works_on_a_block_that_a_dependency_forced_down(win):
+    """#899: *Repair* and, with no other outcome, a click bring it back while
+    what it depends on stays failed; an Idle one says what it waits for."""
+    win._fev_view_action.setChecked(True)
+    thermal, attitude = _id(win, "Thermal"), _id(win, "Attitude")
+    block = win._fev.model.blocks_by_id[attitude]
+    block.dep_fail_percent, block.dep_pm_percent = 100.0, 0.0
+    block.dep_idle_percent = block.dep_nothing_percent = 0.0
+    for act in (lambda: win._on_fev_act("repair", "block", attitude),
+                lambda: win._on_fev_target_clicked(attitude, "click")):
+        win._on_fev_erase_all()
+        win._on_fev_target_clicked(thermal, "click")
+        assert block.op_status.value == "Repairing" and block.run_state.fev_induced_by_dependency
+        act()
+        assert block.op_status.value == "Running"
+        assert win._fev.model.blocks_by_id[thermal].op_status.value == "Repairing"
+        win._fev_undo_stack.undo()
+        assert block.op_status.value == "Repairing"
+
+    block.dep_fail_percent, block.dep_idle_percent = 0.0, 100.0
+    win._on_fev_erase_all()
+    win._on_fev_target_clicked(thermal, "click")
+    win._on_fev_target_clicked(attitude, "click")
+    assert block.op_status.value == "Idle"
+    assert "until what it depends on works again" in win._statusbar.currentMessage()

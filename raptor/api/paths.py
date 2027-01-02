@@ -11,7 +11,7 @@ One grammar, shared by the command line (`raptor run --set`, `raptor get`,
     hier:Landing.name=Gear
     system.runs=200            (also: length, termination, stats_start, units,
                                 weak, cost, capacity, flow, gy, yr)
-    rate:MTBF=1200
+    expression:MTBF=1200
 
 ``kind:selector.field``: the selector is an element name (it may contain
 spaces and dots) or a numeric id; the field is the text after the LAST dot.
@@ -171,7 +171,8 @@ def _parse_aux(kind: str, rest: str, text: str) -> ParsedPath:
 
 
 def parse_path(text: str) -> ParsedPath:  # noqa: C901
-    """Split ``kind:selector.field`` / ``system.field`` / ``rate:NAME``."""
+    """Split ``kind:selector.field`` / ``system.field`` / ``expression:NAME``
+    (``rate:NAME``, its name before 0.14, means the same)."""
     text = text.strip()
     if not text:
         raise PathError("empty path")
@@ -183,12 +184,12 @@ def parse_path(text: str) -> ParsedPath:  # noqa: C901
     if ":" not in text:
         raise PathError(
             f"path {text!r} needs a kind prefix, e.g. block:NAME.field, "
-            f"node:NAME.field, system.runs or rate:NAME")
+            f"node:NAME.field, system.runs or expression:NAME")
     kind, rest = text.split(":", 1)
     kind = kind.strip().lower()
-    if kind == "rate":
+    if kind in ("expression", "rate"):
         if not rest:
-            raise PathError("rate: needs a name")
+            raise PathError(f"{kind}: needs a name")
         return ParsedPath("rate", rest, "")
     if kind in _AUX_KINDS:
         return _parse_aux(kind, rest, text)
@@ -196,7 +197,7 @@ def parse_path(text: str) -> ParsedPath:  # noqa: C901
         raise PathError(
             f"unknown kind {kind!r} in {text!r}; use one of "
             f"{', '.join(sorted(_ELEMENT_KINDS))}, "
-            f"{', '.join(sorted(_AUX_KINDS))}, system or rate")
+            f"{', '.join(sorted(_AUX_KINDS))}, system or expression")
     if "." not in rest:
         raise PathError(
             f"path {text!r} needs a field after the element, "
@@ -519,7 +520,7 @@ def get_value(workspace: Workspace, model_id: str,  # noqa: C901, PLR0912
     if p.kind == "rate":
         idx = rates.find_rate(rbd.rates or [], p.selector)
         if idx is None:
-            raise PathError(f"no rate named {p.selector!r}")
+            raise PathError(f"no expression named {p.selector!r}")
         return rbd.rates[idx]
     if p.kind in _AUX_KINDS:
         section = _AUX_KINDS[p.kind][0]
@@ -598,7 +599,7 @@ def help_text() -> str:
         "  kind:selector.field=value",
         "",
         "  kinds     " + ", ".join(sorted([*_ELEMENT_KINDS, *_AUX_KINDS]))
-        + ", system, rate",
+        + ", system, expression",
         "  selector  an element name (spaces and dots allowed) or a numeric id",
         "  field     the friendly .rbds name or the .rbd column name; the text "
         "after the last dot",
@@ -609,7 +610,7 @@ def help_text() -> str:
         "  --set 'block:12.repair_params[0]=36'",
         "  --set node:N3.k=2",
         "  --set system.runs=200 --set system.length=8760",
-        "  --set rate:MTBF=1200",
+        "  --set expression:MTBF=1200",
         "",
         "system FIELDS",
         "  " + ", ".join(sorted(SYSTEM_FIELDS)),
@@ -622,7 +623,7 @@ def help_text() -> str:
         "",
         "VALUES",
         "  numbers, a,b,c lists, true/false, distribution names "
-        "(exponential, weibull, lognormal, ...), or a rate expression "
+        "(exponential, weibull, lognormal, ...), or a formula "
         "such as @MTBF*2",
     ]
     return "\n".join(lines)
@@ -645,7 +646,7 @@ def planned_changes(rbd: Any, texts: list[str]) -> dict[str, Any]:
     as `cell_changes`, "rates": the new rates library or None, "formulas":
     the new formula links or None}``.
 
-    A ``rate:`` change sets the rate and every field linked to it. Only
+    An ``expression:`` change sets the expression and every field linked to it. Only
     the fields were applied: the rate kept its old value, and the next run
     took the linked fields from it again, so an applied What If change
     vanished."""

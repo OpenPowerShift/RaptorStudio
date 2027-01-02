@@ -22,7 +22,7 @@ model per chapter and explains why each feature exists.
 |Where a command is, when you know its name |xref:reference:command-index.adoc[Command index]
 |What a dialog asks for |xref:reference:dialogs.adoc[Dialogs]
 |What a panel shows |xref:reference:panels.adoc[Panels]
-|How several features work together |Topics: xref:reference-topics:building-diagrams.adoc[building a diagram], xref:reference-topics:hierarchies.adoc[hierarchies], xref:reference-topics:running.adoc[runs, cores and seeds], xref:reference-topics:reading-results.adoc[reading results], xref:reference-topics:choosing-an-analysis.adoc[choosing an analysis], xref:reference-topics:stepping.adoc[stepping], xref:reference-topics:files.adoc[files], xref:reference-topics:standards-and-fidelity.adoc[standards and fidelity]
+|How several features work together |Topics: xref:reference-topics:building-diagrams.adoc[building a diagram], xref:reference-topics:hierarchies.adoc[hierarchies], xref:reference-topics:patterns.adoc[patterns], xref:reference-topics:running.adoc[runs, cores and seeds], xref:reference-topics:reading-results.adoc[reading results], xref:reference-topics:choosing-an-analysis.adoc[choosing an analysis], xref:reference-topics:stepping.adoc[stepping], xref:reference-topics:files.adoc[files], xref:reference-topics:standards-and-fidelity.adoc[standards and fidelity]
 |How to run RAPTOR Studio from a terminal or script |xref:reference-cli:conventions.adoc[Command-line conventions], then the chapter for the command
 |What a word or abbreviation means |xref:user-guide-appendices:appendix-glossary.adoc[Glossary]
 |How to check a number by hand |xref:user-guide-appendices:appendix-hand-checks.adoc[Hand-check formulas]

@@ -40,7 +40,8 @@ def _linked(rbd, rate):
     return out
 
 
-def test_apply_of_a_rate_change_sets_the_rate_and_its_fields(qapp):
+@pytest.mark.parametrize("kind", ["expression", "rate"])    # "rate:" is the name before #900
+def test_apply_of_a_rate_change_sets_the_rate_and_its_fields(qapp, kind):
     from raptor.api.rates import propagate_rates
     from raptor.gui.ui.analysis_dialog import apply_changes
     from raptor.gui.ui.main_window import MainWindow
@@ -50,7 +51,7 @@ def test_apply_of_a_rate_change_sets_the_rate_and_its_fields(qapp):
     assert _linked(rbd, "Crane_mobilisation") and \
         set(_linked(rbd, "Crane_mobilisation")) == {336.0}
 
-    assert apply_changes(win, ["rate:Crane_mobilisation=24"], "Fast crane") is None
+    assert apply_changes(win, [f"{kind}:Crane_mobilisation=24"], "Fast crane") is None
     rbd = win._diagram_dock.view._rbd_ref
     assert float(_rate(rbd, "Crane_mobilisation")["expr"]) == 24
     assert set(_linked(rbd, "Crane_mobilisation")) == {24.0}

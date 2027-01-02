@@ -207,7 +207,7 @@ class ConfigureSystemInput(BaseModel):
     )
 
 
-class ManageRatesInput(BaseModel):
+class ManageExpressionsInput(BaseModel):
     model_id: str
     action: str = Field(description="'list', 'add', 'update', or 'delete'")
     name: str | None = None

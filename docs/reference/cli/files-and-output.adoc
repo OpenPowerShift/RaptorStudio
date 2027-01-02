@@ -26,7 +26,7 @@ raptor convert [options] IN OUT
 |Option |What it does
 
 |`--to` `rbd\|rbds\|awb` |Format to write; it must match OUT's extension, which is the default.
-|`--allow-lossy` |.rbds-only content (annotations, experiment settings, rate definitions) is dropped in .rbd; AWB conversions report their losses instead and do not need this switch.
+|`--allow-lossy` |.rbds-only content (annotations, experiment settings, expression definitions) is dropped in .rbd; AWB conversions report their losses instead and do not need this switch.
 |`--strict` |AWB only: write nothing and exit 4 if the summary reports any feature the destination cannot use, or if the sidecar beside the .awb was not used.
 |`-f`, `--format` `text\|json\|markdown` |AWB summary format (default text).
 |`--report` `FILE` |AWB only: also write the summary as Markdown to FILE.
@@ -43,7 +43,7 @@ raptor convert plant.rbds plant.awb --dry-run
 raptor convert plant.awb plant.rbds --strict
 ----
 
-* *To `.rbd`:* annotations, rate definitions, tags, targets and some settings have no place in that format. The conversion is refused unless you accept the loss with `--allow-lossy`.
+* *To `.rbd`:* annotations, expression definitions, tags, targets and some settings have no place in that format. The conversion is refused unless you accept the loss with `--allow-lossy`.
 * *To or from `.awb`* (Availability Workbench): a summary lists what the other program cannot represent. When you write an `.awb` file, `--dry-run` shows it and writes nothing. Writing `.awb` also makes a second file, `PROJECT.awb.raptor.json`, with the whole RAPTOR Studio model: keep the two together if you will convert the project back. If the `.awb` was changed after the export, its values win and the second file is not used; a warning says so. `--no-sidecar` does not delete a second file that an earlier export left: the summary names it. `--strict` writes nothing, and exits with code 4, if the list is not empty or the second file was not used.
 
 With `--dry-run`, nothing is written. The summary shows what the conversion would lose.
@@ -221,7 +221,7 @@ raptor declassify [options] MODEL OUTPUT
 |`--keep-comments` |Keep element comments.
 |`--keep-metadata` |Keep the print title block and project preferences.
 |`--keep-advisor` |Keep the reasons attached to dismissed Advisor findings.
-|`--keep-rates` |Keep the rate library and field formulas.
+|`--keep-expressions`, `--keep-rates` |Keep the expressions library and field formulas (`--keep-rates` is the same option).
 |===
 // END GENERATED declassify
 

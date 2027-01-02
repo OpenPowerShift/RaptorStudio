@@ -1038,7 +1038,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         icon="sweep_icon:accent",
         tooltip=(
             "Run the model once per value of one number -- a failure or "
-            "repair parameter, a rate, the k of a k-of-n node -- and see the "
+            "repair parameter, an expression, the k of a k-of-n node -- and see the "
             "results as a table and a chart. Choose the table's columns, "
             "then export just those as CSV or XLSX. Full speed, on the "
             "cores in the Cores box. Runs on copies: the open model is not "
@@ -1128,6 +1128,18 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "Runs on copies; Apply writes the size in."),
         handler="_open_optimise_crews",
         enabled_when="can_start_batch"),
+    CommandSpec(
+        id="model.patterns",
+        attr="_patterns_action",
+        text="Patterns…",
+        icon="patterns_icon:accent",
+        tooltip=(
+            "Build a common arrangement from ordinary blocks: fault isolation, or "
+            "a common cause that stops units that back each other up. Uses the "
+            "selected blocks, or makes new ones. With a placed pattern selected, "
+            "changes its answers."),
+        handler="_on_patterns",
+        enabled_when="can_use_patterns"),
     CommandSpec(
         id="sim.extract_hierarchy",
         attr="_extract_hierarchy_action",
@@ -1894,6 +1906,9 @@ LAYOUT: tuple[Page, ...] = (
                           Btn("arrange.anno_image")), priority=3),
        Group("Hierarchy", (Btn("model.import_rbd"),
                            Btn("sim.extract_hierarchy"),
+                           # a large button in Build shrank this group at
+                           # 1600 px; here it fills a free place
+                           Btn("model.patterns"),
                            Btn("model.hier_up"), Btn("model.hier_home"),
                            Custom("_build_goto_combo")), priority=2)),
     _p("Arrange", "_arrange_page_index",

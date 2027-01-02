@@ -515,6 +515,9 @@ same or less?
 
 ==== Two blocks for each cable section
 
+The *Patterns* tool can build these blocks for you
+(<<sec-isolation-own-model>>). Here you see how they work.
+
 One block has one repair time. Here one fault has two effects that end at
 different times, so each section of the cable gets two blocks:
 
@@ -530,7 +533,13 @@ different times, so each section of the cable gets two blocks:
 In <<ch-dependency>>, the dependent block went *Idle* and came back with
 its master. That is wrong here: the whole feeder would wait for the cable.
 A block with an induced failure has its own repair, so it comes back after
-4 hours, while the cable is still down.
+4 hours, while the cable is still down. This kind of dependency is
+*edge-triggered*: the cable's failure _starts_ the switching, at one moment,
+and does not hold it.
+
+You can test this in *Failure Effects View*. Click Cable_3: Switching_3 goes
+down with it. Then click Switching_3 in the hierarchy Switching: it works
+again, and only the towers beyond Cable_3 are still cut off.
 
 [[fig-feeder-radial]]
 .FeederRadial: a block inside Switching stops everything; a cable section stops only the towers beyond it
@@ -635,6 +644,7 @@ This answer is for 48-hour repairs. With two-week repairs, the radial
 feeders lose about $45,000 a year even with isolation, and the full-size
 ring saves about $43,000 of it. Know your repair time before you decide.
 
+[[sec-isolation-own-model]]
 ==== Use it in your own model
 
 The same pattern fits a system where a fault stops everything until
@@ -643,8 +653,20 @@ water main with section valves, a factory's power ring or a compressed-air
 main.
 
 First split the line into its sections: one block for each length between
-two switches, with a node after it for the load that it feeds. Then, for
-each section:
+two switches, with a node after it for the load that it feeds, and a link
+from each node to the place where the flows meet.
+
+One way to do the rest is the *Patterns* tool. Select the sections, then *Model ▸
+Hierarchy ▸ Patterns…*. Choose
+*Fault isolation*, and enter the time to isolate a fault. If the far end
+has a second feed, tick *The far end can be fed another way*. The dialog
+counts the time to the second feed from the *isolation*, not from the
+fault: for FeederRing, 4 hours to isolate and then 4 more. Click a section
+to see what its fault stops. The pattern adds the switching blocks and
+their dependencies, and puts them in a hierarchy. With nothing selected, it
+makes the sections too. See xref:reference-topics:patterns.adoc[Patterns].
+
+The other way is to build it yourself. For each section:
 
 . Give the section its real failure law. As its repair, give the time
   until the things *beyond it* work again.

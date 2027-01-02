@@ -17,6 +17,10 @@ What FEV is (and the run engine is not):
   its worst-case outcome (failure, else PM, else idle, taking the first whose
   percentage is above zero), and is marked `FevDepMode` ("hatched"). Clicking a
   hatched block cycles its alternative outcomes (`click_block`).
+* `repair_block` repairs any failed block, hatched or not, and a click repairs a
+  hatched block whose dependency allows no other outcome. Raptor 7 ignores that
+  click, although a run repairs such a block while its master stays failed: a
+  failure or PM dependency only starts the outage (issue #899).
 
 Cold-standby nodes work: `SetSwitchTime` is skipped in FEV, so every link keeps
 `switchStatus "ready"` and a switch is immediate, with no process (a captured
@@ -356,7 +360,10 @@ class FevSession:
         self._capacity_cache = None
         b = self.model.blocks_by_id[block_id]
         if b.run_state.fev_induced_by_dependency:
+            before = b.op_status
             self._cycle_hatched(b)
+            if b.op_status == before:
+                self._repair_hatched(b)
         else:
             self._unhatch_all()
             if b.op_status == BlockStatus.RUNNING or (
@@ -367,6 +374,31 @@ class FevSession:
                 self._set_block(b, BlockStatus.RUNNING)
         self._analyze()
         return self._delta(f"click {b.name}", b)
+
+    def repair_block(self, block_id: int) -> FevDelta:
+        """*Repair*: a failed or PM block works again, also when a dependency
+        forced it down, whatever its percentages. Its master stays as it is."""
+        b = self.model.blocks_by_id[block_id]
+        if not b.run_state.fev_induced_by_dependency:
+            return self.click_block(block_id) if b.op_status in (
+                BlockStatus.REPAIRING, BlockStatus.PM) else self._delta(f"repair {b.name}", b)
+        self._capacity_cache = None
+        self._repair_hatched(b)
+        self._analyze()
+        return self._delta(f"repair {b.name}", b)
+
+    def _repair_hatched(self, b: RBDBlock) -> None:
+        """An induced block that failed or is in PM works again, and is no longer
+        induced. An Idle block waits for its master, as it does in a run."""
+        if b.op_status not in (BlockStatus.REPAIRING, BlockStatus.PM):
+            return
+        b.ignore_dep = True
+        try:
+            self._set_block(b, BlockStatus.RUNNING)
+        finally:
+            b.ignore_dep = False
+        b.run_state.fev_induced_by_dependency = False
+        self.fev_dep_group[:] = [x for x in self.fev_dep_group if x is not b]
 
     def _cycle_hatched(self, b: RBDBlock) -> None:
         """Click on a hatched (induced) block: the next dependency outcome whose

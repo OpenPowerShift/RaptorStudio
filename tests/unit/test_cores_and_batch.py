@@ -99,7 +99,7 @@ def test_sweep_lists_rates_blocks_and_values():
     from raptor.gui.ui.batch_dialogs import element_choices, sweep_values
     rbd = load_rbds("new_docs/models/HospitalPower.rbds")
     choices = dict(element_choices(rbd))
-    assert choices["Rate  @GenMTBF"][0].path == "rate:GenMTBF"
+    assert choices["Expression  @GenMTBF"][0].path == "expression:GenMTBF"
     grid = choices["Block  Utility_Grid"]
     assert grid[0].path == "block:1.fail_params[0]"
     assert "linked to @UtilityMTBF" in grid[0].note

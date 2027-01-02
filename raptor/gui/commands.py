@@ -227,6 +227,7 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
     # Zoom to Hierarchy enters a selected oval.
     "can_zoom_hierarchy": lambda s: (s.model_open
                                      and s.selected_hierarchies >= 1),
+    "can_use_patterns": lambda s: s.model_open and s.run == "idle",
     # Extract Hierarchy: one hierarchy oval selected, nothing running.
     "can_extract_hierarchy": lambda s: (s.model_open and s.run == "idle"
                                         and s.selected_hierarchies == 1),
@@ -394,6 +395,9 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
         "open or create a model first" if not s.model_open else
         "there are no hierarchies at this level" if not s.hierarchies_here
         else "select a hierarchy oval first"),
+    "can_use_patterns": lambda s: (
+        "open or create a model first" if not s.model_open else
+        "a run is in progress — stop it first"),
     "can_extract_hierarchy": lambda s: (
         "open or create a model first" if not s.model_open else
         "a run is in progress — stop it first" if s.run != "idle" else

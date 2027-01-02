@@ -86,6 +86,7 @@
 ** xref:reference-topics:index.adoc[How it works]
 *** xref:reference-topics:building-diagrams.adoc[Building a diagram]
 *** xref:reference-topics:hierarchies.adoc[Hierarchies]
+*** xref:reference-topics:patterns.adoc[Patterns]
 *** xref:reference-topics:running.adoc[Cores, seeds and repeatable runs]
 *** xref:reference-topics:reading-results.adoc[Reading results]
 *** xref:reference-topics:choosing-an-analysis.adoc[Choosing an analysis]

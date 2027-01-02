@@ -4,7 +4,7 @@ _raptor() {
     case "${COMP_WORDS[i]}" in -*) ;; *) cmd="${COMP_WORDS[i]}"; break;; esac
   done
   if [[ -z "$cmd" ]]; then
-    COMPREPLY=( $(compgen -W "advise analytic compare completion config convert declassify describe diff doctor edit estimate explain extract fev fit get gui health help history import-table info library mcp optimise recommend register-file-types render report run schema sensitivity set simulate spf step sweep tables tags validate whatif --color --config --debug --dev-features --help --log-file --log-level --no-config --quiet --verbose --version" -- "$cur") ); return
+    COMPREPLY=( $(compgen -W "advise analytic compare completion config convert declassify describe diff doctor edit estimate explain extract fev fit get gui health help history import-table info library mcp optimise pattern recommend register-file-types render report run schema sensitivity set simulate spf step sweep tables tags validate whatif --color --config --debug --dev-features --help --log-file --log-level --no-config --quiet --verbose --version" -- "$cur") ); return
   fi
   case "$cmd" in
     advise) opts="--format --help --ignore --jobs --list-rules --min-severity --only --progress --reason --restore --simulate --skip --strict --target --why" ;;
@@ -13,7 +13,7 @@ _raptor() {
     completion) opts="--help" ;;
     config) opts="--help" ;;
     convert) opts="--allow-lossy --dry-run --format --help --no-sidecar --normalize-out --report --strict --to" ;;
-    declassify) opts="--annotations --help --keep-advisor --keep-comments --keep-metadata --keep-names --keep-rates" ;;
+    declassify) opts="--annotations --help --keep-advisor --keep-comments --keep-expressions --keep-metadata --keep-names --keep-rates" ;;
     describe) opts="--element --format --help" ;;
     diff) opts="--all --exit-code --format --help --ignore --match --only" ;;
     doctor) opts="--format --help" ;;
@@ -33,6 +33,7 @@ _raptor() {
     library) opts="--help" ;;
     mcp) opts="" ;;
     optimise) opts="--help" ;;
+    pattern) opts="--help" ;;
     recommend) opts="--format --help --jobs --min-gain --play --progress --run --seed --timeout --top --trials --workspace" ;;
     register-file-types) opts="--dry-run --force --help --unregister" ;;
     render) opts="--capacity-rule --help --highlight --jobs --layer --level --max-px --no-annotations --output --seed --theme --trials --zoom-to" ;;

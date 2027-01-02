@@ -184,6 +184,263 @@ raptor edit plant.rbds out-of-service Pump_B --state in-service --in-place
 
 `cut` means down for the whole run; `linked` means it never fails. The state is saved in `.rbds` and `.rbdz` files. *In the window:* <<menu-out-of-service>>.
 
+[[cli-pattern]]
+== raptor pattern
+
+Places, edits and lists <<patterns-what,patterns>>: fault isolation and common cause, built from ordinary blocks. The model name comes before the action: `raptor pattern MODEL ACTION`. Without `--in-place`, a command shows what it would do and changes nothing. A `.rbd` file cannot keep a pattern's answers, so `--in-place` needs a `.rbds` file.
+
+Times are in the model's own time unit and flows in its own flow unit. A value can be a number, a saved expression (`@Name`) or a formula.
+
+[[cli-pattern-fault-isolation]]
+=== raptor pattern fault-isolation
+
+Places a <<pattern-fault-isolation,fault isolation>> pattern on the blocks you name, or on new ones.
+
+// BEGIN GENERATED pattern fault-isolation
+[source,console]
+----
+raptor pattern MODEL fault-isolation [options] [BLOCK...]
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`BLOCK` |Blocks the model already has; none makes new blocks. You can give more than one.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--in-place` |Write the result back to MODEL.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--isolate` `T` |Time to isolate a fault.
+|`--isolate-sd` `T` |Its standard deviation.
+|`--second-feed` |The far end can be fed another way.
+|`--no-second-feed` |It cannot.
+|`--extra` `T` |Time from the isolation until the second feed is on (0: at once).
+|`--extra-sd` `T` |Its standard deviation.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--count` `N` |How many blocks; more or fewer are added or taken out at the end.
+|`--name` `TEXT` |Name for new blocks, before their number (default Section or Unit).
+|`--node-name` `TEXT` |Fault isolation: name for the node after each new section (default Load).
+|`--level` `HIER_ID` |The hierarchy to put new blocks in (default: top level).
+|`--no-hierarchy` |Do not put the pattern in a hierarchy of its own.
+|`--upstream` `FLOW` |Flow that reaches the pattern.
+|`--flows` `LIST` |Comma list: each block's flow, or one for all.
+|`--flow-as` `flow\|share` |`--flows` are amounts, or per cent of `--upstream`.
+|`--failure-mean` `T` |Mean life of every block (exponential).
+|`--failure-rate` `R` |Or its failure rate.
+|`--repair-mean` `T` |Mean repair time of every block.
+|`--repair-rate` `R` |Or its repair rate.
+|`--repair-sd` `T` |Standard deviation of the repair time.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--simulate` `N` |Run the pattern on its own N times, with and without its effect.
+|`--span` `T` |Length of each of those runs.
+|`--seed` `N` |Random seed, or 'new' (default 1).
+|===
+// END GENERATED pattern fault-isolation
+
+[source,console]
+----
+raptor pattern line.rbds fault-isolation Cable_1 Cable_2 Cable_3 --isolate 4 --isolate-sd 1 --simulate 500
+raptor pattern line.rbds fault-isolation --count 6 --upstream 600 --second-feed --extra 2 --in-place
+----
+
+[[cli-pattern-common-cause]]
+=== raptor pattern common-cause
+
+Places a <<pattern-common-cause,common cause>> pattern. `--beta` has <<beta-factor,rules>>: the command prints a note when the result is approximate, and the reason when a beta factor cannot be used.
+
+// BEGIN GENERATED pattern common-cause
+[source,console]
+----
+raptor pattern MODEL common-cause [options] [BLOCK...]
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`BLOCK` |Blocks the model already has; none makes new blocks. You can give more than one.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--in-place` |Write the result back to MODEL.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--needed` `K` |Units needed.
+|`--between` `T` |Mean time between events that stop all units.
+|`--beta` `PERCENT` |Beta factor, instead of `--between`: the share of a unit's failures that stop all units.
+|`--restore` `T` |Time until units run again.
+|`--restore-sd` `T` |Its standard deviation.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--count` `N` |How many blocks; more or fewer are added or taken out at the end.
+|`--name` `TEXT` |Name for new blocks, before their number (default Section or Unit).
+|`--node-name` `TEXT` |Fault isolation: name for the node after each new section (default Load).
+|`--level` `HIER_ID` |The hierarchy to put new blocks in (default: top level).
+|`--no-hierarchy` |Do not put the pattern in a hierarchy of its own.
+|`--upstream` `FLOW` |Flow that reaches the pattern.
+|`--flows` `LIST` |Comma list: each block's flow, or one for all.
+|`--flow-as` `flow\|share` |`--flows` are amounts, or per cent of `--upstream`.
+|`--failure-mean` `T` |Mean life of every block (exponential).
+|`--failure-rate` `R` |Or its failure rate.
+|`--repair-mean` `T` |Mean repair time of every block.
+|`--repair-rate` `R` |Or its repair rate.
+|`--repair-sd` `T` |Standard deviation of the repair time.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--simulate` `N` |Run the pattern on its own N times, with and without its effect.
+|`--span` `T` |Length of each of those runs.
+|`--seed` `N` |Random seed, or 'new' (default 1).
+|===
+// END GENERATED pattern common-cause
+
+[source,console]
+----
+raptor pattern plant.rbds common-cause Pump_A Pump_B --needed 1 --beta 5 --in-place
+----
+
+[[cli-pattern-edit]]
+=== raptor pattern edit
+
+Changes the answers of a pattern. Only the options you give change. If somebody changed a value that the pattern had set, the command stops and names it; `--overwrite` replaces it.
+
+// BEGIN GENERATED pattern edit
+[source,console]
+----
+raptor pattern MODEL edit [options] PATTERN
+----
+
+[cols="2,4",options="header"]
+|===
+|Argument |What it does
+
+|`PATTERN` |Its hierarchy's name, or its reference from 'list' (hier:12).
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--in-place` |Write the result back to MODEL.
+|`-f`, `--format` `text\|json` |Output format (default text).
+|`--overwrite` |Replace values that were changed by hand since.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--isolate` `T` |Time to isolate a fault.
+|`--isolate-sd` `T` |Its standard deviation.
+|`--second-feed` |The far end can be fed another way.
+|`--no-second-feed` |It cannot.
+|`--extra` `T` |Time from the isolation until the second feed is on (0: at once).
+|`--extra-sd` `T` |Its standard deviation.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--needed` `K` |Units needed.
+|`--between` `T` |Mean time between events that stop all units.
+|`--beta` `PERCENT` |Beta factor, instead of `--between`: the share of a unit's failures that stop all units.
+|`--restore` `T` |Time until units run again.
+|`--restore-sd` `T` |Its standard deviation.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--count` `N` |How many blocks; more or fewer are added or taken out at the end.
+|`--name` `TEXT` |Name for new blocks, before their number (default Section or Unit).
+|`--node-name` `TEXT` |Fault isolation: name for the node after each new section (default Load).
+|`--upstream` `FLOW` |Flow that reaches the pattern.
+|`--flows` `LIST` |Comma list: each block's flow, or one for all.
+|`--flow-as` `flow\|share` |`--flows` are amounts, or per cent of `--upstream`.
+|`--failure-mean` `T` |Mean life of every block (exponential).
+|`--failure-rate` `R` |Or its failure rate.
+|`--repair-mean` `T` |Mean repair time of every block.
+|`--repair-rate` `R` |Or its repair rate.
+|`--repair-sd` `T` |Standard deviation of the repair time.
+|===
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`--simulate` `N` |Run the pattern on its own N times, with and without its effect.
+|`--span` `T` |Length of each of those runs.
+|`--seed` `N` |Random seed, or 'new' (default 1).
+|===
+// END GENERATED pattern edit
+
+[source,console]
+----
+raptor pattern line.rbds edit Fault_Isolation --isolate 2 --in-place
+----
+
+[[cli-pattern-list]]
+=== raptor pattern list
+
+Lists the patterns with their blocks and any value that was changed by hand.
+
+// BEGIN GENERATED pattern list
+[source,console]
+----
+raptor pattern MODEL list [options]
+----
+
+[cols="2,4",options="header"]
+|===
+|Option |What it does
+
+|`-f`, `--format` `text\|json` |Output format (default text).
+|===
+// END GENERATED pattern list
+
+[source,console]
+----
+raptor pattern line.rbds list -f json
+----
+
 [[cli-tags]]
 == raptor tags
 

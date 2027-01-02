@@ -1,0 +1,196 @@
+= Patterns
+
+A pattern is a common arrangement that RAPTOR Studio builds from ordinary
+blocks, nodes and links. This chapter says what each pattern places, how the
+figures are worked out, and where a pattern stops being a good model. The
+controls are in <<dialog-patterns>>.
+
+[[patterns-what]]
+== What a pattern places
+
+Everything that a pattern places is an ordinary element. The simulation, the
+reports and Raptor 7 need nothing new. You can select, edit, tag or step each
+element like any other.
+
+By default, a pattern goes in a hierarchy of its own, so that you can open it,
+run it alone or collapse it into one oval. The model also keeps the *answers*
+that you gave, so that *Edit Pattern…* can show them again. When you dissolve
+or delete that hierarchy, the answers go with it. The blocks stay when you
+dissolve it, but they are no longer a pattern.
+
+On the canvas, a round purple mark is on every block and hierarchy that is part
+of a pattern. Inside the pattern's hierarchy, a button at the top left names the
+pattern and opens its answers. <<cmd-model-auto-layout,Auto Layout>> draws a
+fault isolation line in rows of equal length, with the links of its loads on
+one shared row.
+
+The answers are saved in `.rbds` files only. A `.rbd` file keeps the blocks and
+loses the answers.
+
+[[pattern-fault-isolation]]
+== Fault isolation
+
+Use it for a line where a fault stops *everything* until switches isolate it.
+The part before the fault then works again. The part beyond it waits for the
+repair, or for a second feed.
+
+The pattern adds the hierarchy *Isolation* at the head of the line. It holds
+one *Isolate_…* block for each section, in series:
+
+* Each isolation block depends on *its own section*: its <<panel-inspector,
+  dependency>> is set to *Failure % 100*. When the section fails, its isolation
+  block fails at the same moment. You do not make two things fail.
+* Its repair time is the time to isolate the fault. When it ends, the line
+  works again up to the failed section.
+* Its own life is *Fixed*, far longer than the run, so that it never fails by
+  itself.
+
+The dependency is *edge-triggered*: the section's failure only _starts_ the
+isolation. It does not hold it. The isolation block runs its own time and then
+works again, while the section is still under repair
+(<<inspector-dependency>>).
+
+There is one isolation block for each section because a block can depend on
+only one other block.
+
+With a second feed (*The far end can be fed another way*), the blocks and links
+are the same. Only the repair law of each section changes: it becomes the time
+until the loads beyond it have flow again, which is the isolation time plus the
+time to the second feed. The section's own repair is then not in the model. It
+is kept with the answers, and comes back if you clear the tick box.
+
+A section beyond a fault has no flow, but it still ages and can fail. That
+fault also stops the line for its isolation time. This makes the result
+slightly pessimistic, and it matters only if failures are very frequent.
+
+[NOTE]
+====
+The <<panel-failure-effects,Failure Effects View>> has no clock. Click a section, and
+it shows the moment of the fault: the section and its isolation block are both
+down, and the line is off. Then click the isolation block to repair it. The
+section stays failed, and you see the line after the isolation.
+
+To see the same in time, step through a run (<<stepping>>), or click the times in
+the *Patterns* dialog.
+====
+
+[[pattern-common-cause]]
+== Common cause
+
+Use it for units that back each other up, when one cause can stop all of them.
+The pattern adds one block, *Common_Cause*, in series after the node where the
+units meet. When it fails, the whole group stops.
+
+There are two ways to say how often that happens:
+
+* *An outside event*: enter the mean time between events.
+* *The same weakness in every unit*: enter a beta factor.
+
+[[beta-factor]]
+=== The beta factor
+
+The beta factor, β, is the share of a unit's failures that stop all units
+together. With n units of failure rate λ~1~ to λ~n~, where λ is 1 ÷ the mean
+life:
+
+[cols="2,3,3",options="header"]
+|===
+|The units |Rate of the common cause |Rate of each unit after that
+
+|Exponential lives, all alike |βλ |(1 − β)λ
+|Exponential lives, different means |β × the geometric mean, (λ~1~ × … × λ~n~)^1/n^ |λ~i~ less the rate of the common cause
+|Any life that is not exponential |β × the geometric mean of 1 ÷ mean life |Not changed
+|===
+
+Each exponential unit therefore keeps its total failure rate.
+
+*Units with different rates.* No standard gives an exact rule. The geometric
+mean is a convention, and a common one. It has no proper theoretical basis, so
+use it only when the rates are similar. The dialog says *Approximate* when it
+uses it. If the units are of different makes, they share fewer weaknesses: use
+a lower β.
+
+*Lives that are not exponential.* The common cause has a constant rate, and
+the unit lives are not changed. Failures are then over-counted by about β. For
+lives that wear out, a run shorter than the mean life can show far too many
+common cause failures. For two units with a Weibull shape of 2, a run of a
+tenth of the mean life shows about 12 times too many system failures; a run of
+half the mean life shows about 1.8 times too many, and a run of the whole mean
+life about 1.2 times.
+
+The dialog refuses a beta factor, says why, and asks for the mean time between
+events instead, when:
+
+* the highest unit rate is more than 10 times the lowest
+* the rate of the common cause would be as high as the rate of a unit
+* a unit has planned maintenance and a life that is not exponential, because
+  its failure rate in service is not 1 ÷ mean life
+* a unit has a *Fixed* or *Point Estimate* life, or a life with no mean
+* a unit changes with the phase, or has a duty cycle or a standby stress
+  factor: the unit and the common cause would not see the same exposure.
+
+The limit of 10 and the rules for other life laws are RAPTOR Studio's own.
+
+*More than two units.* One event stops every unit. This is usually pessimistic
+if one working unit is enough: for three units of which one is needed, it can
+show more than twice the system failures of a method with voting factors. It
+can be optimistic if most units must work, by about 15 to 30 %. RAPTOR Studio
+does not apply voting factors.
+
+*A usual value* is 0.5 to 10 %. Use a β that comes from data or from a
+checklist for your equipment, and write down its source.
+
+[[patterns-limits]]
+=== Limits of the common cause
+
+* The units themselves do not fail when the common cause does. They stop, and
+  run again when it ends. Their repairs, spares, crews and costs for that event
+  are not counted.
+* With a beta factor, the failure count of a unit shows only its own share,
+  1 − β. The rest are the failures of *Common_Cause*.
+* When most units must work, such as three out of four, a beta factor can make
+  the system *more* reliable. This is real: failures that would have come one
+  at a time now come together.
+
+*Sources:*
+https://nrcoe.inl.gov/publicdocs/CCF/NUREGCR-5485_Guidelines%20on%20Modeling%20Common-Cause%20Failures%20in%20PRA.pdf[NUREG/CR-5485]
+(common cause failures in risk assessment),
+https://pds-forum.com/wp-content/uploads/2022/09/SINTEF-pds-report-example-collection.pdf[SINTEF A17956]
+(different units: the geometric mean and its weakness) and
+https://lundteig.folk.ntnu.no/Presentations/SIS-book/chapt10-1-CCFs-new.pdf[Lundteigen and Rausand]
+(the beta factor model).
+
+[[pattern-figures]]
+== The figures in the dialog
+
+The *quick simulation* extracts the pattern, as *Extract Hierarchy* does, and
+runs it on its own. Spares, maintenance and every failure law count. It then
+runs the same model without the effect of the pattern: no isolation blocks, or
+no common cause. Both use the same seed. The figure in bold is the difference
+in mean flow, in the model's own flow unit, with its 95 % interval. The input
+of the pattern is always available in these runs, so the result is the pattern
+alone and not its part in the whole system.
+
+The *figure by hand* is the lost flow in the long run:
+
+* Fault isolation: for each section, the flow lost for one fault ÷ (mean life +
+  time until the flow is back), added up. It ignores faults at the same time.
+* Common cause: the exact sum over every combination of working units, times
+  the availability of the common cause.
+
+There is no figure by hand when a block has planned maintenance, limited
+spares, crews or other things that the formula does not cover. The dialog says
+which. The two figures can also differ because the simulation starts with new
+blocks and covers only the time that you give.
+
+[[patterns-rules]]
+== Which existing blocks can be used
+
+*Fault isolation* needs two or more blocks in one line on one level, each with
+a node after it. Each node has a link to the place where the flows meet.
+*Common cause* needs two or more blocks side by side that feed one node. Select
+only those blocks; the order does not matter.
+
+The blocks keep their own failure and repair laws, spares and maintenance. The
+pattern turns capacity analysis on if it is off, because the flow to each load
+is what the pattern is about. A pattern holds 2 to 200 blocks.

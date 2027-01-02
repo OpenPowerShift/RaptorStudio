@@ -262,7 +262,7 @@ def test_duplicate_name_rejected(w):
 
 def test_picker_mode_returns_picked_name(w, monkeypatch):
     """`pick_rate` constructs its own dialog internally -- simulate a
-    user selecting the first row and clicking "Use this rate" by
+    user selecting the first row and clicking "Use this expression" by
     patching `exec()` to drive that same selection on WHICHEVER
     instance it's called on, then checking the real return value."""
     w._rbd.rates.append({"name": "Highway", "expr": "1+1", "value": 2.0})
@@ -399,7 +399,7 @@ def _add(dlg, name, expr="1"):
 
     `_commit_current` is the step that pushes the name/expression fields
     into the buffer row; without it Apply writes the auto-generated
-    `NewRate`.
+    `NewExpression`.
     """
     dlg._add_rate()
     dlg.name_edit.setText(name)
@@ -446,12 +446,12 @@ def test_a_genuinely_new_name_is_still_accepted(w):
 
 
 def test_the_auto_namer_does_not_generate_a_collision(w):
-    """`_add_rate` picked `NewRate`, then `NewRate2`, ... using a
-    case-SENSITIVE set. Given an existing `newrate`, `name in existing` is
-    False for `NewRate`, so the dialog invented a second rate whose name
+    """`_add_rate` picked `NewExpression`, then `NewExpression2`, ... using a
+    case-SENSITIVE set. Given an existing `newexpression`, `name in existing` is
+    False for `NewExpression`, so the dialog invented a second rate whose name
     `find_rate` then refuses to address."""
     dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
-    _add(dlg, "newrate")
+    _add(dlg, "newexpression")
     QApplication.processEvents()
     dlg._add_rate()
     QApplication.processEvents()
@@ -558,10 +558,10 @@ def test_detail_pane_says_what_links_to_a_rate(w):
     dlg = _linked_dialog(w)
     text = dlg.usage_label.text()
     assert text.startswith("3 links:"), text
-    assert "(FParam1)" in text and "rate Derived" in text
+    assert "(FParam1)" in text and "expression Derived" in text
     dlg.listw.setCurrentRow(2)
     QApplication.processEvents()
-    assert dlg.usage_label.text() == "Nothing links to this rate."
+    assert dlg.usage_label.text() == "Nothing links to this expression."
 
 
 def test_deleting_a_linked_rate_asks_and_cancel_keeps_it(w, monkeypatch):
@@ -575,7 +575,7 @@ def test_deleting_a_linked_rate_asks_and_cancel_keeps_it(w, monkeypatch):
     dlg = _linked_dialog(w)
     dlg._delete_rate()
     assert len(asked) == 1 and "used by 3 links" in asked[0]
-    assert "rate Derived" in asked[0]
+    assert "expression Derived" in asked[0]
     assert [r["name"] for r in dlg.rates] == ["Highway", "Derived", "Free"]
 
 
@@ -601,6 +601,6 @@ def test_replacing_links_says_how_many_became_values(w, monkeypatch):
         f"links to the deleted rate survived: {w._rbd.formulas}")
     derived = w._rbd.rates[0]
     assert derived["name"] == "Derived" and derived["expr"] == "6"
-    msg = "Deleted rate Highway: 3 links replaced with their current values."
+    msg = "Deleted expression Highway: 3 links replaced with their current values."
     assert w.statusBar().currentMessage() == msg
     assert dlg.notice_label.text() == msg

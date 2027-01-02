@@ -2180,6 +2180,24 @@ def extract_hierarchy_icon(colour: str) -> QIcon:
     return _icon("extracthier", colour, draw)
 
 
+def patterns_icon(colour: str) -> QIcon:
+    """Patterns: blocks in one line, each with its own way out, and one block
+    that stands for all of them."""
+    def draw(p: QPainter, c: QColor):
+        _stroke(p, c, 3)
+        p.drawRect(QRectF(4, 8, 11, 10))
+        p.drawRect(QRectF(20, 8, 11, 10))
+        p.drawLine(15, 13, 20, 13)
+        p.drawLine(31, 13, 42, 13)
+        for x in (17, 36):
+            p.drawLine(x, 13, x, 36)
+        p.drawLine(17, 36, 42, 36)
+        p.setBrush(c)
+        p.drawEllipse(QPointF(42, 36), 4, 4)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+    return _icon("patterns", colour, draw)
+
+
 def import_lib_icon(colour: str) -> QIcon:
     """Import Library: book with an arrow coming in (mirror of
     `export_lib_icon`)."""
@@ -2194,8 +2212,8 @@ def import_lib_icon(colour: str) -> QIcon:
 
 
 def rates_icon(colour: str) -> QIcon:
-    """Rates library: lambda, the failure-rate symbol."""
-    return _text_glyph("λ", "rates", colour)
+    """Expressions library: fx, as spreadsheets mark a formula."""
+    return _text_glyph("fx", "rates", colour)
 
 
 # ---- Simulate / Debug ---------------------------------------------------

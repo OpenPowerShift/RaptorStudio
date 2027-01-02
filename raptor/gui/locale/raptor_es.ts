@@ -946,8 +946,8 @@
       <translation>Barrido…</translation>
     </message>
     <message>
-      <source>Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
-      <translation>Ejecutar el modelo una vez por cada valor de un número -- un parámetro de fallo o reparación, una tasa, la k de un nodo k de n -- y ver los resultados como tabla y gráfico. Elija las columnas de la tabla y exporte solo esas como CSV o XLSX. A toda velocidad, en los núcleos del cuadro Núcleos. Trabaja con copias: el modelo abierto no cambia.</translation>
+      <source>Run the model once per value of one number -- a failure or repair parameter, an expression, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
+      <translation>Ejecutar el modelo una vez por cada valor de un número -- un parámetro de fallo o reparación, una expresión, la k de un nodo k de n -- y ver los resultados como tabla y gráfico. Elija las columnas de la tabla y exporte solo esas como CSV o XLSX. A toda velocidad, en los núcleos del cuadro Núcleos. Trabaja con copias: el modelo abierto no cambia.</translation>
     </message>
     <message>
       <source>Compare…</source>
@@ -1004,6 +1004,14 @@
     <message>
       <source>How many units of each repair crew or tool are needed to meet an availability target with 95 % confidence, found with paired runs. Runs on copies; Apply writes the size in.</source>
       <translation>Cuántas unidades de cada equipo de reparación o herramienta hacen falta para cumplir un objetivo de disponibilidad con un 95 % de confianza, halladas con ejecuciones pareadas. Trabaja con copias; Aplicar escribe la cantidad.</translation>
+    </message>
+    <message>
+      <source>Patterns…</source>
+      <translation>Patrones…</translation>
+    </message>
+    <message>
+      <source>Build a common arrangement from ordinary blocks: fault isolation, or a common cause that stops units that back each other up. Uses the selected blocks, or makes new ones. With a placed pattern selected, changes its answers.</source>
+      <translation>Construir una disposición habitual con bloques corrientes: aislamiento de fallos o una causa común que detiene a la vez unidades que se respaldan entre sí. Usa los bloques seleccionados o crea otros nuevos. Con un patrón colocado seleccionado, cambia sus respuestas.</translation>
     </message>
     <message>
       <source>Extract Hierarchy…</source>
@@ -1931,6 +1939,10 @@
     <message>
       <source>Crews…</source>
       <translation>Equipos…</translation>
+    </message>
+    <message>
+      <source>Patterns…</source>
+      <translation>Patrones…</translation>
     </message>
     <message>
       <source>Extract Hierarchy…</source>
@@ -3177,8 +3189,8 @@
       <translation>Deteniendo tras la ejecución actual…</translation>
     </message>
     <message>
-      <source>This model has no rates, block parameters, k-of-n nodes or spare pools to sweep.</source>
-      <translation>Este modelo no tiene tasas, parámetros de bloque, nodos k de n ni reservas de repuestos que barrer.</translation>
+      <source>This model has no expressions, block parameters, k-of-n nodes or spare pools to sweep.</source>
+      <translation>Este modelo no tiene expresiones, parámetros de bloque, nodos k de n ni reservas de repuestos que barrer.</translation>
     </message>
     <message>
       <source>Look in:</source>
@@ -5465,6 +5477,14 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Nivel superior</translation>
     </message>
     <message>
+      <source>Edit Pattern…</source>
+      <translation>Editar patrón…</translation>
+    </message>
+    <message>
+      <source>Change the answers this pattern was built from</source>
+      <translation>Cambiar las respuestas con las que se construyó este patrón</translation>
+    </message>
+    <message>
       <source>Open Hierarchy</source>
       <translation>Abrir jerarquía</translation>
     </message>
@@ -7257,6 +7277,14 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
       <translation>Las etiquetas de componentes no se pueden guardar en el formato .rbd y SE PERDERÁN. Son solo metadatos de navegación; el modelo y sus resultados no se ven afectados. Guarde como .rbds o .rbdz para conservarlas.</translation>
     </message>
     <message>
+      <source>Pattern answers not supported in the .rbd format</source>
+      <translation>El formato .rbd no admite las respuestas de los patrones</translation>
+    </message>
+    <message>
+      <source>The blocks of each pattern are saved, but the answers they were built from will be DROPPED: Edit Pattern will not be available when this .rbd file is reopened. The model and its results are unaffected. Save as .rbds to keep them.</source>
+      <translation>Los bloques de cada patrón se guardan, pero las respuestas con las que se construyeron SE PERDERÁN: «Editar patrón» no estará disponible al volver a abrir este archivo .rbd. El modelo y sus resultados no cambian. Guarde como .rbds para conservarlas.</translation>
+    </message>
+    <message>
       <source>Display unit not supported in the .rbd format</source>
       <translation>El formato .rbd no admite la unidad de visualización</translation>
     </message>
@@ -7317,8 +7345,8 @@ Conservar la edición implica descartarlos; ya no corresponderían al modelo.</t
       <translation>La importación falló</translation>
     </message>
     <message>
-      <source>The sidecar (.raptor.json) beside the project was not used, so the model has only what the .awb file holds. AWB cannot hold costs, waits, flows, tags or rates: they are not in this model. The details give the reason.</source>
-      <translation>No se usó el archivo complementario (.raptor.json) que está junto al proyecto, así que el modelo solo tiene lo que contiene el archivo .awb. AWB no puede guardar costes, esperas, flujos, etiquetas ni tasas: no están en este modelo. Los detalles indican el motivo.</translation>
+      <source>The sidecar (.raptor.json) beside the project was not used, so the model has only what the .awb file holds. AWB cannot hold costs, waits, flows, tags or expressions: they are not in this model. The details give the reason.</source>
+      <translation>No se usó el archivo complementario (.raptor.json) que está junto al proyecto, así que el modelo solo tiene lo que contiene el archivo .awb. AWB no puede guardar costes, esperas, flujos, etiquetas ni expresiones: no están en este modelo. Los detalles indican el motivo.</translation>
     </message>
     <message>
       <source>Part Library not supported in the .rbd format</source>
@@ -7861,8 +7889,8 @@ Descargue la última edición del sitio de documentación, o reinstale desde un 
       <translation>Ajustes del sistema</translation>
     </message>
     <message>
-      <source>Rates</source>
-      <translation>Tasas</translation>
+      <source>Expressions</source>
+      <translation>Expresiones</translation>
     </message>
     <message>
       <source>Spare pools</source>
@@ -8859,8 +8887,12 @@ Asintótico: la vida media va de su valor inicial hacia el Límite, más rápido
       <translation>Añadir, renombrar o eliminar fases de misión</translation>
     </message>
     <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>Use una tasa guardada o escriba una fórmula (p. ej., "0.00015 * 20000 / 8760  # 0.00015 fallos/km, 20000 km/año")</translation>
+      <source>Use a saved expression, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>Use una expresión guardada o escriba una fórmula (p. ej., "0.00015 * 20000 / 8760  # 0.00015 fallos/km, 20000 km/año")</translation>
+    </message>
+    <message>
+      <source>Pattern:</source>
+      <translation>Patrón:</translation>
     </message>
     <message>
       <source>Define Phases…</source>
@@ -9615,6 +9647,498 @@ Continue?</source>
       <translation>Reemplazar etiquetas</translation>
     </message>
     <message>
+      <source>Pattern diagram</source>
+      <translation>Diagrama del patrón</translation>
+    </message>
+    <message>
+      <source>In</source>
+      <translation>Entrada</translation>
+    </message>
+    <message>
+      <source>Isolation</source>
+      <translation>Aislamiento</translation>
+    </message>
+    <message>
+      <source>flow to each load</source>
+      <translation>flujo a cada carga</translation>
+    </message>
+    <message>
+      <source>One ordinary block for each section. It fails with its section, and its repair time is the time to isolate.</source>
+      <translation>Un bloque corriente por cada sección. Falla con su sección, y su tiempo de reparación es el tiempo de aislamiento.</translation>
+    </message>
+    <message>
+      <source>line off</source>
+      <translation>línea parada</translation>
+    </message>
+    <message>
+      <source>Click to stop all units at once</source>
+      <translation>Haga clic para detener todas las unidades a la vez</translation>
+    </message>
+    <message>
+      <source>failed</source>
+      <translation>fallado</translation>
+    </message>
+    <message>
+      <source>Click to go to {name}</source>
+      <translation>Haga clic para ir a {name}</translation>
+    </message>
+    <message>
+      <source>{name}, {number} of {count}: click to make it fail</source>
+      <translation>{name}, {number} de {count}: haga clic para que falle</translation>
+    </message>
+    <message>
+      <source>{count} blocks</source>
+      <translation>{count} bloques</translation>
+    </message>
+    <message>
+      <source>{count} more</source>
+      <translation>{count} más</translation>
+    </message>
+    <message>
+      <source>{first} to {last}</source>
+      <translation>{first} a {last}</translation>
+    </message>
+    <message>
+      <source>no flow</source>
+      <translation>sin flujo</translation>
+    </message>
+    <message>
+      <source>flow {flow}</source>
+      <translation>flujo {flow}</translation>
+    </message>
+    <message>
+      <source>stopped</source>
+      <translation>parado</translation>
+    </message>
+    <message>
+      <source>{name} loses {flow} on average</source>
+      <translation>{name} pierde {flow} de media</translation>
+    </message>
+    <message>
+      <source>Units needed</source>
+      <translation>Unidades necesarias</translation>
+    </message>
+    <message>
+      <source>Upstream flow</source>
+      <translation>Flujo de entrada</translation>
+    </message>
+    <message>
+      <source>The common cause takes {amount} off the mean flow</source>
+      <translation>La causa común resta {amount} al flujo medio</translation>
+    </message>
+    <message>
+      <source>Make new blocks instead</source>
+      <translation>Crear bloques nuevos en su lugar</translation>
+    </message>
+    <message>
+      <source>Standard deviation. 0 makes the time fixed.</source>
+      <translation>Desviación estándar. Con 0 el tiempo es fijo.</translation>
+    </message>
+    <message>
+      <source>You can then run it on its own and open it as one shape. Dissolving the hierarchy keeps the blocks and forgets the pattern.</source>
+      <translation>Así puede simularlo solo y abrirlo como una sola figura. Al disolver la jerarquía se conservan los bloques y se olvida el patrón.</translation>
+    </message>
+    <message>
+      <source>Time until units run again</source>
+      <translation>Tiempo hasta que las unidades vuelven a funcionar</translation>
+    </message>
+    <message>
+      <source>How many</source>
+      <translation>Cuántos</translation>
+    </message>
+    <message>
+      <source>Blocks of the pattern</source>
+      <translation>Bloques del patrón</translation>
+    </message>
+    <message>
+      <source>Flow amounts</source>
+      <translation>Cantidades de flujo</translation>
+    </message>
+    <message>
+      <source>% of the upstream flow</source>
+      <translation>% del flujo de entrada</translation>
+    </message>
+    <message>
+      <source>Flow entered as</source>
+      <translation>Flujo introducido como</translation>
+    </message>
+    <message>
+      <source>Previous block</source>
+      <translation>Bloque anterior</translation>
+    </message>
+    <message>
+      <source>Next block</source>
+      <translation>Bloque siguiente</translation>
+    </message>
+    <message>
+      <source>Go to block number</source>
+      <translation>Ir al bloque número</translation>
+    </message>
+    <message>
+      <source>More Runs</source>
+      <translation>Más ejecuciones</translation>
+    </message>
+    <message>
+      <source>Run it again for longer, for a narrower interval</source>
+      <translation>Simular más tiempo para un intervalo más estrecho</translation>
+    </message>
+    <message>
+      <source>Choose Another Pattern</source>
+      <translation>Elegir otro patrón</translation>
+    </message>
+    <message>
+      <source>All units stop</source>
+      <translation>Todas las unidades se detienen</translation>
+    </message>
+    <message>
+      <source>Isolated: the loads beyond it wait</source>
+      <translation>Aislado: las cargas posteriores esperan</translation>
+    </message>
+    <message>
+      <source>The second feed is on</source>
+      <translation>La segunda alimentación está conectada</translation>
+    </message>
+    <message>
+      <source>Repaired</source>
+      <translation>Reparado</translation>
+    </message>
+    <message>
+      <source>Back in service</source>
+      <translation>De nuevo en servicio</translation>
+    </message>
+    <message>
+      <source>The isolation time takes {amount} off the mean flow</source>
+      <translation>El tiempo de aislamiento resta {amount} al flujo medio</translation>
+    </message>
+    <message>
+      <source>Edit Pattern</source>
+      <translation>Editar patrón</translation>
+    </message>
+    <message>
+      <source>Patterns</source>
+      <translation>Patrones</translation>
+    </message>
+    <message>
+      <source>What happens in your system?</source>
+      <translation>¿Qué ocurre en su sistema?</translation>
+    </message>
+    <message>
+      <source>Fault isolation</source>
+      <translation>Aislamiento de fallos</translation>
+    </message>
+    <message>
+      <source>A fault stops a whole line until switches isolate it. Then only the loads beyond it wait for the repair.</source>
+      <translation>Un fallo detiene toda una línea hasta que los interruptores lo aíslan. Después solo esperan la reparación las cargas posteriores.</translation>
+    </message>
+    <message>
+      <source>Pipes, cables, conveyors, data links</source>
+      <translation>Tuberías, cables, cintas transportadoras, enlaces de datos</translation>
+    </message>
+    <message>
+      <source>Common cause</source>
+      <translation>Causa común</translation>
+    </message>
+    <message>
+      <source>Units back each other up, but one event or a shared weakness can stop all of them at once.</source>
+      <translation>Las unidades se respaldan entre sí, pero un suceso o una debilidad compartida puede detenerlas todas a la vez.</translation>
+    </message>
+    <message>
+      <source>Flood, shared supply, shared software, the same batch</source>
+      <translation>Inundación, suministro compartido, software compartido, el mismo lote</translation>
+    </message>
+    <message>
+      <source>Time to isolate a fault</source>
+      <translation>Tiempo para aislar un fallo</translation>
+    </message>
+    <message>
+      <source>Then, time to the second feed</source>
+      <translation>Después, tiempo hasta la segunda alimentación</translation>
+    </message>
+    <message>
+      <source>Counted from the isolation. 0 if it is on at once.</source>
+      <translation>Se cuenta desde el aislamiento. 0 si se conecta al instante.</translation>
+    </message>
+    <message>
+      <source>Put the pattern in its own hierarchy</source>
+      <translation>Poner el patrón en su propia jerarquía</translation>
+    </message>
+    <message>
+      <source>A field takes a number, a saved expression (@name) or a formula.</source>
+      <translation>Un campo admite un número, una expresión guardada (@name) o una fórmula.</translation>
+    </message>
+    <message>
+      <source>What can stop all units at once?</source>
+      <translation>¿Qué puede detener todas las unidades a la vez?</translation>
+    </message>
+    <message>
+      <source>These are the blocks you selected. You can add more after the pattern is placed.</source>
+      <translation>Estos son los bloques que ha seleccionado. Puede añadir más después de colocar el patrón.</translation>
+    </message>
+    <message>
+      <source>Fails every</source>
+      <translation>Falla cada</translation>
+    </message>
+    <message>
+      <source>Repair time</source>
+      <translation>Tiempo de reparación</translation>
+    </message>
+    <message>
+      <source>Select several rows to change them together.</source>
+      <translation>Seleccione varias filas para cambiarlas juntas.</translation>
+    </message>
+    <message>
+      <source>Green: has flow. Brown: no flow, but not broken. Red: failed.</source>
+      <translation>Verde: tiene flujo. Marrón: sin flujo, pero no averiado. Rojo: fallado.</translation>
+    </message>
+    <message>
+      <source>Quick simulation</source>
+      <translation>Simulación rápida</translation>
+    </message>
+    <message>
+      <source>Simulate for the first</source>
+      <translation>Simular durante los primeros</translation>
+    </message>
+    <message>
+      <source>Length of each quick run</source>
+      <translation>Duración de cada ejecución rápida</translation>
+    </message>
+    <message>
+      <source>What changes in the model</source>
+      <translation>Qué cambia en el modelo</translation>
+    </message>
+    <message>
+      <source>Assumes switches that always work and a crew for every fault.</source>
+      <translation>Supone interruptores que siempre funcionan y un equipo para cada fallo.</translation>
+    </message>
+    <message>
+      <source>The units themselves do not fail when the cause does: they stop, and run again when it ends.</source>
+      <translation>Las unidades no fallan cuando actúa la causa: se detienen y vuelven a funcionar cuando termina.</translation>
+    </message>
+    <message>
+      <source>Place in Model</source>
+      <translation>Colocar en el modelo</translation>
+    </message>
+    <message>
+      <source>The whole line is off</source>
+      <translation>Toda la línea está parada</translation>
+    </message>
+    <message>
+      <source>It fails alone</source>
+      <translation>Falla solo</translation>
+    </message>
+    <message>
+      <source>By hand, in the long run: {lost} of {full} lost.</source>
+      <translation>A mano, a largo plazo: se pierden {lost} de {full}.</translation>
+    </message>
+    <message>
+      <source>The two agree.</source>
+      <translation>Los dos coinciden.</translation>
+    </message>
+    <message>
+      <source>The simulation differs: it starts with new blocks and covers only the time you gave.</source>
+      <translation>La simulación difiere: empieza con bloques nuevos y abarca solo el tiempo indicado.</translation>
+    </message>
+    <message>
+      <source>No blocks are selected, so the pattern makes new ones. To use blocks you already have, close this window and select them first.</source>
+      <translation>No hay bloques seleccionados, así que el patrón crea otros nuevos. Para usar bloques que ya tiene, cierre esta ventana y selecciónelos primero.</translation>
+    </message>
+    <message>
+      <source>A fault stops the whole line until it is isolated. Then only the loads beyond it wait.</source>
+      <translation>Un fallo detiene toda la línea hasta que se aísla. Después solo esperan las cargas posteriores.</translation>
+    </message>
+    <message>
+      <source>The units back each other up, but one cause can stop them all.</source>
+      <translation>Las unidades se respaldan entre sí, pero una causa puede detenerlas todas.</translation>
+    </message>
+    <message>
+      <source>The far end can be fed another way</source>
+      <translation>El extremo lejano puede alimentarse por otra vía</translation>
+    </message>
+    <message>
+      <source>An outside event, such as a flood or a lost shared supply</source>
+      <translation>Un suceso externo, como una inundación o la pérdida de un suministro compartido</translation>
+    </message>
+    <message>
+      <source>The same weakness in every unit (beta factor)</source>
+      <translation>La misma debilidad en todas las unidades (factor beta)</translation>
+    </message>
+    <message>
+      <source>Mean time between events</source>
+      <translation>Tiempo medio entre sucesos</translation>
+    </message>
+    <message>
+      <source>Beta factor</source>
+      <translation>Factor beta</translation>
+    </message>
+    <message>
+      <source>The share of a unit's failures that stop all units together. The common cause gets β × the geometric mean of the unit rates, and each exponential unit keeps the rest of its own.</source>
+      <translation>La parte de los fallos de una unidad que detiene todas las unidades a la vez. La causa común recibe β × la media geométrica de las tasas de las unidades, y cada unidad exponencial conserva el resto de la suya.</translation>
+    </message>
+    <message>
+      <source>Sections</source>
+      <translation>Secciones</translation>
+    </message>
+    <message>
+      <source>Click a section to see what its failure does</source>
+      <translation>Haga clic en una sección para ver qué provoca su fallo</translation>
+    </message>
+    <message>
+      <source>Click a unit, or the common cause, to make it fail</source>
+      <translation>Haga clic en una unidad, o en la causa común, para que falle</translation>
+    </message>
+    <message>
+      <source>of {count}</source>
+      <translation>de {count}</translation>
+    </message>
+    <message>
+      <source>Flow, % of upstream</source>
+      <translation>Flujo, % de la entrada</translation>
+    </message>
+    <message>
+      <source>Flow {flow} of {full}</source>
+      <translation>Flujo {flow} de {full}</translation>
+    </message>
+    <message>
+      <source>Simulating…</source>
+      <translation>Simulando…</translation>
+    </message>
+    <message>
+      <source>The second feed adds {amount} to the mean flow, isolation time included</source>
+      <translation>La segunda alimentación suma {amount} al flujo medio, con el tiempo de aislamiento incluido</translation>
+    </message>
+    <message>
+      <source>Isolation takes {amount} off the mean flow, even with the second feed</source>
+      <translation>El aislamiento resta {amount} al flujo medio, incluso con la segunda alimentación</translation>
+    </message>
+    <message>
+      <source>No figure by hand: {why}. The simulation covers it.</source>
+      <translation>Sin cifra a mano: {why}. La simulación lo tiene en cuenta.</translation>
+    </message>
+    <message>
+      <source>Changed by hand since the pattern set them: {cells}. Apply puts the pattern's own values back.</source>
+      <translation>Cambiado a mano desde que el patrón lo fijó: {cells}. «Aplicar» restablece los valores del patrón.</translation>
+    </message>
+    <message>
+      <source>{what}, standard deviation</source>
+      <translation>{what}, desviación estándar</translation>
+    </message>
+    <message>
+      <source>Name for new blocks</source>
+      <translation>Nombre para los bloques nuevos</translation>
+    </message>
+    <message>
+      <source>Section gives Section_1, Section_2 and so on. Blocks that are already in the model keep their names.</source>
+      <translation>Section da Section_1, Section_2, etc. Los bloques que ya están en el modelo conservan su nombre.</translation>
+    </message>
+    <message>
+      <source>Name for new load nodes</source>
+      <translation>Nombre para los nodos de carga nuevos</translation>
+    </message>
+    <message>
+      <source>Load gives Load_1, Load_2 and so on, one after each section.</source>
+      <translation>Load da Load_1, Load_2, etc., uno después de cada sección.</translation>
+    </message>
+    <message>
+      <source>{name} fails</source>
+      <translation>{name} falla</translation>
+    </message>
+    <message>
+      <source>After {time} {units}</source>
+      <translation>Tras {time} {units}</translation>
+    </message>
+    <message>
+      <source>Simulating… {percent} %</source>
+      <translation>Simulando… {percent} %</translation>
+    </message>
+    <message>
+      <source>No failures in these runs</source>
+      <translation>Ningún fallo en estas ejecuciones</translation>
+    </message>
+    <message>
+      <source>Mean flow {flow} of {full} ({percent} %), ± {ci}</source>
+      <translation>Flujo medio {flow} de {full} ({percent} %), ± {ci}</translation>
+    </message>
+    <message>
+      <source>Without it: {flow}, ± {ci}</source>
+      <translation>Sin el patrón: {flow}, ± {ci}</translation>
+    </message>
+    <message>
+      <source>{runs} runs of the pattern alone, all blocks new at the start, seed {seed}. ± is the 95 % interval.</source>
+      <translation>{runs} ejecuciones del patrón solo, con todos los bloques nuevos al inicio, semilla {seed}. ± es el intervalo del 95 %.</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks will be used.</source>
+      <translation>Se usarán {count} bloques seleccionados.</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks (showing {name})</source>
+      <translation>{count} bloques seleccionados (se muestra {name})</translation>
+    </message>
+    <message>
+      <source>Simulate for longer, or use more runs.</source>
+      <translation>Simule más tiempo o con más ejecuciones.</translation>
+    </message>
+    <message>
+      <source>This block performs Preventive Maintenance</source>
+      <translation>Este bloque recibe mantenimiento preventivo</translation>
+    </message>
+    <message>
+      <source>The block's own data, kept as it is. Change it in the Inspector.</source>
+      <translation>Los datos propios del bloque se conservan. Cámbielos en Inspector.</translation>
+    </message>
+    <message>
+      <source>A trigger starts this block's maintenance. It is kept as it is.</source>
+      <translation>Un disparador inicia el mantenimiento de este bloque. Se conserva tal cual.</translation>
+    </message>
+    <message>
+      <source>Enter failure as</source>
+      <translation>Introducir el fallo como</translation>
+    </message>
+    <message>
+      <source>Enter repair as</source>
+      <translation>Introducir la reparación como</translation>
+    </message>
+    <message>
+      <source>Enter as</source>
+      <translation>Introducir como</translation>
+    </message>
+    <message>
+      <source>Mean time ({units})</source>
+      <translation>Tiempo medio ({units})</translation>
+    </message>
+    <message>
+      <source>Rate (per {units})</source>
+      <translation>Tasa (por {units})</translation>
+    </message>
+    <message>
+      <source>Pattern: {pattern}. Edit Pattern…</source>
+      <translation>Patrón: {pattern}. Editar patrón…</translation>
+    </message>
+    <message>
+      <source>{pattern} pattern. Right-click and choose Edit Pattern… to change its answers.</source>
+      <translation>Patrón {pattern}. Haga clic con el botón derecho y elija Editar patrón… para cambiar sus respuestas.</translation>
+    </message>
+    <message>
+      <source>Part of a {pattern} pattern. Right-click and choose Edit Pattern… to change its answers.</source>
+      <translation>Parte de un patrón {pattern}. Haga clic con el botón derecho y elija Editar patrón… para cambiar sus respuestas.</translation>
+    </message>
+    <message>
+      <source>Pattern placed. Undo takes all of it out. To change it, select it and choose Patterns…</source>
+      <translation>Patrón colocado. Deshacer lo quita por completo. Para cambiarlo, selecciónelo y elija Patrones…</translation>
+    </message>
+    <message>
+      <source>Pattern placed. Connect it into the diagram.</source>
+      <translation>Patrón colocado. Conéctelo al diagrama.</translation>
+    </message>
+    <message>
+      <source>Place pattern</source>
+      <translation>Colocar patrón</translation>
+    </message>
+    <message>
+      <source>Edit pattern</source>
+      <translation>Editar patrón</translation>
+    </message>
+    <message>
       <source>Phases:</source>
       <translation>Fases:</translation>
     </message>
@@ -9899,16 +10423,16 @@ Continue?</source>
       <translation>Borrar notas del Advisor</translation>
     </message>
     <message>
-      <source>Remove rate names, descriptions and formulas</source>
-      <translation>Quitar nombres, descripciones y fórmulas de las tasas</translation>
+      <source>Remove expression names, descriptions and formulas</source>
+      <translation>Quitar nombres, descripciones y fórmulas de las expresiones</translation>
     </message>
     <message>
       <source>Annotations:</source>
       <translation>Anotaciones:</translation>
     </message>
     <message>
-      <source>&lt;b&gt;Residual risk:&lt;/b&gt; the copy still contains the structure, element IDs, links, positions, costs and all numerical data. Those can identify a system even without names. Keep names, comments, annotations, rate descriptions, project metadata or Advisor notes only when you mean to share that prose. Remove confidential costs from the source before sharing.</source>
-      <translation>&lt;b&gt;Riesgo residual:&lt;/b&gt; la copia sigue conteniendo la estructura, los ID de elementos, enlaces, posiciones, costes y todos los datos numéricos. Esos datos pueden identificar un sistema incluso sin nombres. Conserve nombres, comentarios, anotaciones, descripciones de tasas, metadatos del proyecto o notas del Advisor solo si quiere compartir esos textos. Quite del original los costes confidenciales antes de compartir.</translation>
+      <source>&lt;b&gt;Residual risk:&lt;/b&gt; the copy still contains the structure, element IDs, links, positions, costs and all numerical data. Those can identify a system even without names. Keep names, comments, annotations, expression descriptions, project metadata or Advisor notes only when you mean to share that prose. Remove confidential costs from the source before sharing.</source>
+      <translation>&lt;b&gt;Riesgo residual:&lt;/b&gt; la copia sigue conteniendo la estructura, los ID de elementos, enlaces, posiciones, costes y todos los datos numéricos. Esos datos pueden identificar un sistema incluso sin nombres. Conserve nombres, comentarios, anotaciones, descripciones de expresiones, metadatos del proyecto o notas del Advisor solo si quiere compartir esos textos. Quite del original los costes confidenciales antes de compartir.</translation>
     </message>
     <message>
       <source>Choose file…</source>
@@ -9947,20 +10471,20 @@ Continue?</source>
       <translation>%1 elementos en «%2»; el gráfico dibuja %3. Haga clic en un encabezado para ordenar.</translation>
     </message>
     <message>
-      <source>Rate — Details</source>
-      <translation>Tasa — Detalles</translation>
+      <source>Expression — Details</source>
+      <translation>Expresión — Detalles</translation>
     </message>
     <message>
       <source>0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr</source>
       <translation>0.00015 * 20000 / 8760  # 0.00015 fallos/km, 20000 km/año</translation>
     </message>
     <message>
-      <source>Expression:</source>
-      <translation>Expresión:</translation>
+      <source>Formula:</source>
+      <translation>Fórmula:</translation>
     </message>
     <message>
-      <source>What this rate represents, e.g. "Highway failure rate". Markdown is supported.</source>
-      <translation>Qué representa esta tasa, p. ej., «Tasa de fallos en autopista». Admite Markdown.</translation>
+      <source>What this expression represents, e.g. "Highway failure rate". Markdown is supported.</source>
+      <translation>Qué representa esta expresión, p. ej., «Tasa de fallos en autopista». Admite Markdown.</translation>
     </message>
     <message>
       <source>Description preview</source>
@@ -9979,12 +10503,12 @@ Continue?</source>
       <translation>Usada por:</translation>
     </message>
     <message>
-      <source>Use this rate</source>
-      <translation>Usar esta tasa</translation>
+      <source>Use this expression</source>
+      <translation>Usar esta expresión</translation>
     </message>
     <message>
-      <source>Nothing links to this rate.</source>
-      <translation>Nada está vinculado a esta tasa.</translation>
+      <source>Nothing links to this expression.</source>
+      <translation>Nada está vinculado a esta expresión.</translation>
     </message>
     <message>
       <source>Opening a new window…</source>
@@ -10787,8 +11311,8 @@ El coste se simula cuando Coste está activado en el grupo «Resultados que calc
       <translation>Ir a jerarquía</translation>
     </message>
     <message>
-      <source>Rates library — named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block. Renaming a rate rewrites the links that recorded the old name</source>
-      <translation>Biblioteca de tasas: expresiones de valor con nombre y reutilizables (p. ej., una tasa de fallos derivada de los km/año) a las que pueden vincularse los campos de parámetros de fallo/reparación, en lugar de repetir la misma derivación en cada bloque. Al renombrar una tasa se reescriben los vínculos que registraban el nombre antiguo</translation>
+      <source>Expressions library — named, reusable values and formulas (e.g. a failure rate derived from km/yr usage) that fields can link to with @Name instead of repeating the same derivation on every block. Renaming an expression rewrites the links that recorded the old name</source>
+      <translation>Biblioteca de expresiones: valores y fórmulas con nombre y reutilizables (p. ej., una tasa de fallos derivada de los km/año) a los que pueden vincularse los campos con @Nombre, en lugar de repetir la misma derivación en cada bloque. Al renombrar una expresión se reescriben los vínculos que registraban el nombre antiguo</translation>
     </message>
     <message>
       <source>Align or evenly distribute the selected elements and annotations (select 2+ to align, 3+ to distribute)</source>
@@ -12785,10 +13309,6 @@ Retraso posterior = LDT después de terminar la reparación (antes de que el blo
       <translation>LDT posterior</translation>
     </message>
     <message>
-      <source>This block performs Preventive Maintenance</source>
-      <translation>Este bloque recibe mantenimiento preventivo</translation>
-    </message>
-    <message>
       <source>PM Configuration</source>
       <translation>Configuración del MP</translation>
     </message>
@@ -13729,8 +14249,8 @@ Retraso posterior = LDT después de terminar la reparación (antes de que el blo
       <translation>Recursos…</translation>
     </message>
     <message>
-      <source>Rates…</source>
-      <translation>Tasas…</translation>
+      <source>Expressions…</source>
+      <translation>Expresiones…</translation>
     </message>
     <message>
       <source>Triggers…</source>
@@ -14123,8 +14643,8 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>MP: %1</translation>
     </message>
     <message>
-      <source>Use a saved rate or formula for %1</source>
-      <translation>Usar una tasa o fórmula guardada para: %1</translation>
+      <source>Use a saved expression or formula for %1</source>
+      <translation>Usar una expresión o fórmula guardada para: %1</translation>
     </message>
     <message>
       <source>Unknown (%1)</source>
@@ -14733,6 +15253,14 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     <message>
       <source>%1 rates</source>
       <translation>%1 tasas</translation>
+    </message>
+    <message>
+      <source>%1 expression</source>
+      <translation>%1 expresión</translation>
+    </message>
+    <message>
+      <source>%1 expressions</source>
+      <translation>%1 expresiones</translation>
     </message>
     <message>
       <source>%1 resource</source>
@@ -18925,8 +19453,8 @@ fase</translation>
       <translation>Espera en frío: generadores que arrancan cuando falla la red</translation>
     </message>
     <message>
-      <source>Generators, UPS and PM; every figure from Rates</source>
-      <translation>Generadores, SAI y MP; todas las cifras proceden de Tasas</translation>
+      <source>Generators, UPS and PM; every figure from Expressions</source>
+      <translation>Generadores, SAI y MP; todas las cifras proceden de Expresiones</translation>
     </message>
     <message>
       <source>Four stages, voting pumps, shared spare motors</source>
@@ -19817,8 +20345,8 @@ fase</translation>
       <translation>Cuántos ensayos necesita la respuesta: ejecuta una copia en lotes crecientes hasta que el intervalo de confianza alcanza la precisión indicada (para la disponibilidad, la de la indisponibilidad) y fija después los ensayos de la próxima ejecución.</translation>
     </message>
     <message>
-      <source>Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
-      <translation>Ejecutar el modelo una vez por cada valor de un número -- un parámetro de fallo o reparación, una tasa, la k de un nodo k de n -- y ver los resultados como tabla y gráfico. Elija las columnas de la tabla y exporte solo esas como CSV o XLSX. A toda velocidad, en los núcleos del cuadro Núcleos. Trabaja con copias: el modelo abierto no cambia.</translation>
+      <source>Run the model once per value of one number -- a failure or repair parameter, an expression, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
+      <translation>Ejecutar el modelo una vez por cada valor de un número -- un parámetro de fallo o reparación, una expresión, la k de un nodo k de n -- y ver los resultados como tabla y gráfico. Elija las columnas de la tabla y exporte solo esas como CSV o XLSX. A toda velocidad, en los núcleos del cuadro Núcleos. Trabaja con copias: el modelo abierto no cambia.</translation>
     </message>
     <message>
       <source>Run several models -- this one and others from disk -- with the same number of trials and compare their results, best in bold. Full speed, on the cores in the Cores box. Runs on copies: nothing is changed.</source>
@@ -19847,6 +20375,10 @@ fase</translation>
     <message>
       <source>How many units of each repair crew or tool are needed to meet an availability target with 95 % confidence, found with paired runs. Runs on copies; Apply writes the size in.</source>
       <translation>Cuántas unidades de cada equipo de reparación o herramienta hacen falta para cumplir un objetivo de disponibilidad con un 95 % de confianza, halladas con ejecuciones pareadas. Trabaja con copias; Aplicar escribe la cantidad.</translation>
+    </message>
+    <message>
+      <source>Build a common arrangement from ordinary blocks: fault isolation, or a common cause that stops units that back each other up. Uses the selected blocks, or makes new ones. With a placed pattern selected, changes its answers.</source>
+      <translation>Construir una disposición habitual con bloques corrientes: aislamiento de fallos o una causa común que detiene a la vez unidades que se respaldan entre sí. Usa los bloques seleccionados o crea otros nuevos. Con un patrón colocado seleccionado, cambia sus respuestas.</translation>
     </message>
     <message>
       <source>Save the selected hierarchy as a standalone model (its input always available) and open it to run on its own. Shows what crosses the hierarchy's boundary and how each crossing is treated.</source>
@@ -21829,8 +22361,8 @@ Se guarda en el modelo; la simulación no cambia.</translation>
       <translation>Editar campo de flujo</translation>
     </message>
     <message>
-      <source>Link copies to rates</source>
-      <translation>Vincular las copias a las tasas</translation>
+      <source>Link copies to expressions</source>
+      <translation>Vincular las copias a las expresiones</translation>
     </message>
     <message>
       <source>Edit block cost</source>
@@ -23693,20 +24225,20 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
       <translation>Tipo de pieza</translation>
     </message>
     <message>
-      <source>Edit rates</source>
-      <translation>Editar tasas</translation>
+      <source>Edit expressions</source>
+      <translation>Editar expresiones</translation>
     </message>
     <message>
-      <source>Rates — Use a Saved Rate</source>
-      <translation>Tasas — usar una tasa guardada</translation>
+      <source>Expressions — Use a Saved Expression</source>
+      <translation>Expresiones — usar una expresión guardada</translation>
     </message>
     <message>
       <source>A plain number with no unit of its own: a field that links to it takes it as written.</source>
       <translation>Un número simple sin unidad propia: un campo vinculado a él lo toma tal como está escrito.</translation>
     </message>
     <message>
-      <source>Delete Rate</source>
-      <translation>Eliminar tasa</translation>
+      <source>Delete Expression</source>
+      <translation>Eliminar expresión</translation>
     </message>
     <message>
       <source>Replace links with their current values</source>
@@ -25059,8 +25591,168 @@ The command line's `raptor set` takes the same text.</source>
       <translation>su ancla no nombra ningún destino, así que no sigue a nada; quite el ancla o establezca un destino</translation>
     </message>
     <message>
-      <source>In</source>
-      <translation>Entrada</translation>
+      <source>Beta factor is not available: a unit with planned maintenance has a life that is not exponential. Its failure rate in service is not 1/mean life. Enter the mean time between common cause events.</source>
+      <translation>El factor beta no está disponible: una unidad con mantenimiento planificado tiene una vida que no es exponencial. Su tasa de fallos en servicio no es 1/vida media. Introduzca el tiempo medio entre sucesos de causa común.</translation>
+    </message>
+    <message>
+      <source>Beta factor is not available: the unit failure rates are too different. Enter the mean time between common cause events.</source>
+      <translation>El factor beta no está disponible: las tasas de fallos de las unidades son demasiado distintas. Introduzca el tiempo medio entre sucesos de causa común.</translation>
+    </message>
+    <message>
+      <source>Beta factor is not available: every unit needs a life that varies and has a mean. Enter the mean time between common cause events.</source>
+      <translation>El factor beta no está disponible: cada unidad necesita una vida que varíe y tenga media. Introduzca el tiempo medio entre sucesos de causa común.</translation>
+    </message>
+    <message>
+      <source>Approximate. The units have different failure rates. The common cause uses β × the geometric mean rate. Each unit keeps its total failure rate. If the units are of different makes, use a lower β.</source>
+      <translation>Aproximado. Las unidades tienen tasas de fallos distintas. La causa común usa β × la media geométrica de las tasas. Cada unidad conserva su tasa total de fallos. Si las unidades son de marcas distintas, use un β menor.</translation>
+    </message>
+    <message>
+      <source>Approximate. Some lives are not exponential. The common cause has a constant rate, β × the geometric mean of 1/mean life. Unit lives are not changed, so failures are slightly over-counted. For wear-out lives, a run shorter than the mean life can show far too many common cause failures. If you know the time between events, enter it instead.</source>
+      <translation>Aproximado. Algunas vidas no son exponenciales. La causa común tiene una tasa constante, β × la media geométrica de 1/vida media. Las vidas de las unidades no cambian, así que se cuentan algunos fallos de más. Con vidas de desgaste, una ejecución más corta que la vida media puede mostrar demasiados fallos de causa común. Si conoce el tiempo entre sucesos, introdúzcalo en su lugar.</translation>
+    </message>
+    <message>
+      <source>β is outside the usual range of 0.5% to 10%. Check its source.</source>
+      <translation>β está fuera del intervalo habitual de 0,5 % a 10 %. Compruebe su origen.</translation>
+    </message>
+    <message>
+      <source>The upstream flow</source>
+      <translation>El flujo de entrada</translation>
+    </message>
+    <message>
+      <source>The time to simulate</source>
+      <translation>El tiempo que se simula</translation>
+    </message>
+    <message>
+      <source>The time to isolate</source>
+      <translation>El tiempo de aislamiento</translation>
+    </message>
+    <message>
+      <source>The ± of the time to isolate</source>
+      <translation>El ± del tiempo de aislamiento</translation>
+    </message>
+    <message>
+      <source>The time until units run again</source>
+      <translation>El tiempo hasta que las unidades vuelven a funcionar</translation>
+    </message>
+    <message>
+      <source>The ± of the time until units run again</source>
+      <translation>El ± del tiempo hasta que las unidades vuelven a funcionar</translation>
+    </message>
+    <message>
+      <source>The upstream flow must be a whole number</source>
+      <translation>El flujo de entrada debe ser un número entero</translation>
+    </message>
+    <message>
+      <source>At least one block must carry some flow</source>
+      <translation>Al menos un bloque debe llevar flujo</translation>
+    </message>
+    <message>
+      <source>The time to the second feed</source>
+      <translation>El tiempo hasta la segunda alimentación</translation>
+    </message>
+    <message>
+      <source>The ± of the time to the second feed</source>
+      <translation>El ± del tiempo hasta la segunda alimentación</translation>
+    </message>
+    <message>
+      <source>A common cause needs at least two units</source>
+      <translation>Una causa común necesita al menos dos unidades</translation>
+    </message>
+    <message>
+      <source>The mean time between events</source>
+      <translation>El tiempo medio entre sucesos</translation>
+    </message>
+    <message>
+      <source>there are too many different flows</source>
+      <translation>hay demasiados flujos distintos</translation>
+    </message>
+    <message>
+      <source>The beta factor must be between 0 and 100 %</source>
+      <translation>El factor beta debe estar entre 0 y 100 %</translation>
+    </message>
+    <message>
+      <source>Enter a name for the new blocks and nodes</source>
+      <translation>Introduzca un nombre para los bloques y nodos nuevos</translation>
+    </message>
+    <message>
+      <source>changes with the phase</source>
+      <translation>cambia con la fase</translation>
+    </message>
+    <message>
+      <source>repair crews or other resources</source>
+      <translation>equipos de reparación u otros recursos</translation>
+    </message>
+    <message>
+      <source>Some of this pattern's blocks were deleted, so it can no longer be edited as a pattern. Its blocks still work as they are</source>
+      <translation>Se han eliminado algunos bloques de este patrón, así que ya no puede editarse como patrón. Sus bloques siguen funcionando igual</translation>
+    </message>
+    <message>
+      <source>Adds one ordinary block, Common_Cause, in series after the units.</source>
+      <translation>Añade un bloque corriente, Common_Cause, en serie después de las unidades.</translation>
+    </message>
+    <message>
+      <source>Only blocks that the pattern made can be taken out of it. Delete the others on the canvas</source>
+      <translation>Solo se pueden quitar los bloques que creó el patrón. Elimine los demás en el lienzo</translation>
+    </message>
+    <message>
+      <source>New blocks go at the end</source>
+      <translation>Los bloques nuevos van al final</translation>
+    </message>
+    <message>
+      <source>Each unit keeps the rest of its own failure rate, so its mean life in the model is longer than the one you entered.</source>
+      <translation>Cada unidad conserva el resto de su propia tasa de fallos, así que su vida media en el modelo es mayor que la introducida.</translation>
+    </message>
+    <message>
+      <source>The quick simulation was stopped before a run ended</source>
+      <translation>La simulación rápida se detuvo antes de terminar una ejecución</translation>
+    </message>
+    <message>
+      <source>Select at least two blocks</source>
+      <translation>Seleccione al menos dos bloques</translation>
+    </message>
+    <message>
+      <source>The blocks must be on one level of the diagram</source>
+      <translation>Los bloques deben estar en un mismo nivel del diagrama</translation>
+    </message>
+    <message>
+      <source>Fault isolation needs blocks in one line: each must feed the next</source>
+      <translation>El aislamiento de fallos necesita bloques en una línea: cada uno debe alimentar al siguiente</translation>
+    </message>
+    <message>
+      <source>The loads of these blocks do not meet at one node or at the end of the level</source>
+      <translation>Las cargas de estos bloques no se reúnen en un nodo ni en el final del nivel</translation>
+    </message>
+    <message>
+      <source>Fault isolation needs a load between the sections. Put a node after each block, with a link from it to the place where the flows meet</source>
+      <translation>El aislamiento de fallos necesita una carga entre las secciones. Ponga un nodo después de cada bloque, con un enlace hasta el lugar donde se reúnen los flujos</translation>
+    </message>
+    <message>
+      <source>A common cause needs units side by side: all of them must feed the same node</source>
+      <translation>Una causa común necesita unidades en paralelo: todas deben alimentar el mismo nodo</translation>
+    </message>
+    <message>
+      <source>The units must feed a node</source>
+      <translation>Las unidades deben alimentar un nodo</translation>
+    </message>
+    <message>
+      <source>The links between these blocks go round in a loop</source>
+      <translation>Los enlaces entre estos bloques forman un bucle</translation>
+    </message>
+    <message>
+      <source>Outlet</source>
+      <translation>Salida</translation>
+    </message>
+    <message>
+      <source>The last section needs a node after it before the line can be made longer</source>
+      <translation>La última sección necesita un nodo detrás antes de poder alargar la línea</translation>
+    </message>
+    <message>
+      <source>The units must start from one place before one can be added</source>
+      <translation>Las unidades deben partir de un mismo lugar antes de poder añadir otra</translation>
+    </message>
+    <message>
+      <source>Only the last blocks can be taken out</source>
+      <translation>Solo se pueden quitar los últimos bloques</translation>
     </message>
     <message>
       <source>RAPTOR Studio %1</source>
@@ -25493,8 +26185,8 @@ Keep going with %2?</source>
       <translation>Ahora %1.</translation>
     </message>
     <message>
-      <source>Rate  @%1</source>
-      <translation>Tasa  @%1</translation>
+      <source>Expression  @%1</source>
+      <translation>Expresión  @%1</translation>
     </message>
     <message>
       <source>Block  %1  (id %2)</source>
@@ -25529,8 +26221,8 @@ Keep going with %2?</source>
       <translation>Este modelo — %1 (tal como está ahora, con las ediciones sin guardar)</translation>
     </message>
     <message>
-      <source>linked to @%1 — sweep the rate instead to move every block that uses it</source>
-      <translation>vinculado a @%1; haga el barrido de la tasa para mover todos los bloques que la usan</translation>
+      <source>linked to @%1 — sweep the expression instead to move every block that uses it</source>
+      <translation>vinculado a @%1; haga el barrido de la expresión para mover todos los bloques que la usan</translation>
     </message>
     <message>
       <source>Spare pool  %1</source>
@@ -26001,8 +26693,8 @@ Se guarda en el modelo; la simulación no cambia.</translation>
       <translation>%1, parámetro %2 de la distribución %3 de este bloque (unidades según el ajuste de tiempo del modelo)</translation>
     </message>
     <message>
-      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
-      <translation>Vinculado: %1 da %2. Escriba un número para desvincularlo, o @Tasa para vincularlo a otra tasa.</translation>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Name to link it to another expression.</source>
+      <translation>Vinculado: %1 da %2. Escriba un número para desvincularlo, o @Nombre para vincularlo a otra expresión.</translation>
     </message>
     <message>
       <source>%1 match(es)</source>
@@ -26173,12 +26865,12 @@ Texto completo: %1</translation>
       <translation>se descartaron %1 dependencia(s) de elementos que no se copiaron</translation>
     </message>
     <message>
-      <source>added rate(s) %1 that the copied fields use</source>
-      <translation>se añadieron las tasas %1 que usan los campos copiados</translation>
+      <source>added expression(s) %1 that the copied fields use</source>
+      <translation>se añadieron las expresiones %1 que usan los campos copiados</translation>
     </message>
     <message>
-      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
-      <translation>las tasas %1 no están en este modelo; los campos copiados conservan sus números sin el vínculo</translation>
+      <source>expression(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>las expresiones %1 no están en este modelo; los campos copiados conservan sus números sin el vínculo</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>
@@ -27177,6 +27869,10 @@ Haga clic para seleccionarlo en el diagrama</translation>
       <translation>Efectos de fallo — %1 está %2; nada que hacer (%3)</translation>
     </message>
     <message>
+      <source>Failure Effects — %1 is Idle until what it depends on works again</source>
+      <translation>Efectos de fallo — %1 está inactivo hasta que vuelva a funcionar aquello de lo que depende</translation>
+    </message>
+    <message>
       <source>Failure Effects — %1 is %2, so a click does not fail it</source>
       <translation>Efectos de fallo — %1 está %2, por lo que un clic no lo hace fallar</translation>
     </message>
@@ -27271,18 +27967,18 @@ Haga clic para seleccionarlo en el diagrama</translation>
       <translation>%1 archivo(s) de biblioteca adjunto(s)</translation>
     </message>
     <message>
-      <source>%1 field formula(s)/rate link(s)</source>
-      <translation>%1 fórmula(s) de campo/vínculo(s) a tasas</translation>
+      <source>%1 field formula(s)/expression link(s)</source>
+      <translation>%1 fórmula(s) de campo/vínculo(s) a expresiones</translation>
     </message>
     <message>
-      <source>%1 saved rate(s)</source>
-      <translation>%1 tasa(s) guardada(s)</translation>
+      <source>%1 saved expression(s)</source>
+      <translation>%1 expresión(s) guardada(s)</translation>
     </message>
     <message>
-      <source>The .rbd format has no way to store %1 -- only the plain computed numbers they produced. Continuing will save those plain values and PERMANENTLY drop the formulas/rates themselves (this model's own copy is untouched; only the .rbd FILE loses them). Save as .rbds instead to keep them.
+      <source>The .rbd format has no way to store %1 -- only the plain computed numbers they produced. Continuing will save those plain values and PERMANENTLY drop the formulas/expressions themselves (this model's own copy is untouched; only the .rbd FILE loses them). Save as .rbds instead to keep them.
 
 Continue and save plain values only?</source>
-      <translation>El formato .rbd no puede guardar %1 -- solo los números calculados que produjeron. Si continúa, se guardarán esos valores simples y se perderán DEFINITIVAMENTE las fórmulas/tasas (la copia de este modelo no cambia; solo las pierde el ARCHIVO .rbd). Guarde como .rbds para conservarlas.
+      <translation>El formato .rbd no puede guardar %1 -- solo los números calculados que produjeron. Si continúa, se guardarán esos valores simples y se perderán DEFINITIVAMENTE las fórmulas/expresiones (la copia de este modelo no cambia; solo las pierde el ARCHIVO .rbd). Guarde como .rbds para conservarlas.
 
 ¿Continuar y guardar solo los valores simples?</translation>
     </message>
@@ -27427,8 +28123,8 @@ Desde una copia del código fuente, ejecute `python tools/setup_help.py` (o `npm
       <translation>Introducir datos… (%1)</translation>
     </message>
     <message>
-      <source>Use a saved rate or formula for %1 %2</source>
-      <translation>Usar una tasa guardada o una fórmula para %1 %2</translation>
+      <source>Use a saved expression or formula for %1 %2</source>
+      <translation>Usar una expresión guardada o una fórmula para %1 %2</translation>
     </message>
     <message>
       <source>%1 characters — the .rbd file format truncates names to 20 on save (.rbds keeps the full name).</source>
@@ -28139,60 +28835,60 @@ Apply anyway?</source>
       <translation>Repetir %1</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with its current value.</source>
-      <translation>Tasa %1 eliminada: %2 vínculo reemplazado por su valor actual.</translation>
+      <source>Deleted expression %1: %2 link replaced with its current value.</source>
+      <translation>Expresión %1 eliminada: %2 vínculo reemplazado por su valor actual.</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with its current values.</source>
-      <translation>Tasa %1 eliminada: %2 vínculo reemplazado por sus valores actuales.</translation>
+      <source>Deleted expression %1: %2 link replaced with its current values.</source>
+      <translation>Expresión %1 eliminada: %2 vínculo reemplazado por sus valores actuales.</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with their current value.</source>
-      <translation>Tasa %1 eliminada: %2 vínculo reemplazado por su valor actual.</translation>
+      <source>Deleted expression %1: %2 link replaced with their current value.</source>
+      <translation>Expresión %1 eliminada: %2 vínculo reemplazado por su valor actual.</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with their current values.</source>
-      <translation>Tasa %1 eliminada: %2 vínculo reemplazado por sus valores actuales.</translation>
+      <source>Deleted expression %1: %2 link replaced with their current values.</source>
+      <translation>Expresión %1 eliminada: %2 vínculo reemplazado por sus valores actuales.</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with its current value.</source>
-      <translation>Tasa %1 eliminada: %2 vínculos reemplazados por su valor actual.</translation>
+      <source>Deleted expression %1: %2 links replaced with its current value.</source>
+      <translation>Expresión %1 eliminada: %2 vínculos reemplazados por su valor actual.</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with its current values.</source>
-      <translation>Tasa %1 eliminada: %2 vínculos reemplazados por sus valores actuales.</translation>
+      <source>Deleted expression %1: %2 links replaced with its current values.</source>
+      <translation>Expresión %1 eliminada: %2 vínculos reemplazados por sus valores actuales.</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with their current value.</source>
-      <translation>Tasa %1 eliminada: %2 vínculos reemplazados por su valor actual.</translation>
+      <source>Deleted expression %1: %2 links replaced with their current value.</source>
+      <translation>Expresión %1 eliminada: %2 vínculos reemplazados por su valor actual.</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with their current values.</source>
-      <translation>Tasa %1 eliminada: %2 vínculos reemplazados por sus valores actuales.</translation>
+      <source>Deleted expression %1: %2 links replaced with their current values.</source>
+      <translation>Expresión %1 eliminada: %2 vínculos reemplazados por sus valores actuales.</translation>
     </message>
     <message>
       <source>A plain number with no unit of its own: a field that links to it takes it as written, so a time is in %1 (the model's time unit).</source>
       <translation>Un número simple sin unidad propia: un campo vinculado a él lo toma tal como está escrito, así que un tiempo está en %1 (la unidad de tiempo del modelo).</translation>
     </message>
     <message>
-      <source>A rate named %1 already exists.</source>
-      <translation>Ya existe una tasa llamada %1.</translation>
+      <source>An expression named %1 already exists.</source>
+      <translation>Ya existe una expresión llamada %1.</translation>
     </message>
     <message>
-      <source>Rate %1 is used by %2 link: %3.
+      <source>Expression %1 is used by %2 link: %3.
 
-Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow a rate.</source>
-      <translation>La tasa %1 la usa %2 vínculo: %3.
+Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow an expression.</source>
+      <translation>La expresión %1 la usa %2 vínculo: %3.
 
-Al eliminarla, cada vínculo se reemplaza por su valor actual; los campos conservan sus números, pero ya no siguen una tasa.</translation>
+Al eliminarla, cada vínculo se reemplaza por su valor actual; los campos conservan sus números, pero ya no siguen una expresión.</translation>
     </message>
     <message>
-      <source>Rate %1 is used by %2 links: %3.
+      <source>Expression %1 is used by %2 links: %3.
 
-Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow a rate.</source>
-      <translation>La tasa %1 la usan %2 vínculos: %3.
+Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow an expression.</source>
+      <translation>La expresión %1 la usan %2 vínculos: %3.
 
-Al eliminarla, cada vínculo se reemplaza por su valor actual; los campos conservan sus números, pero ya no siguen una tasa.</translation>
+Al eliminarla, cada vínculo se reemplaza por su valor actual; los campos conservan sus números, pero ya no siguen una expresión.</translation>
     </message>
     <message>
       <source>Opened the example %1 as a new model — Save As to keep your changes</source>
@@ -29673,6 +30369,162 @@ Se reemplazarán %1 archivo(s) existente(s).</translation>
     <message>
       <source>dependency target %1 %2 does not exist</source>
       <translation>el destino de la dependencia %1 %2 no existe</translation>
+    </message>
+    <message>
+      <source>%1 must be a number above 0</source>
+      <translation>%1 debe ser un número mayor que 0</translation>
+    </message>
+    <message>
+      <source>%1 must be 0 or more</source>
+      <translation>%1 debe ser 0 o más</translation>
+    </message>
+    <message>
+      <source>%1: the flow</source>
+      <translation>%1: el flujo</translation>
+    </message>
+    <message>
+      <source>%1 has planned maintenance</source>
+      <translation>%1 tiene mantenimiento planificado</translation>
+    </message>
+    <message>
+      <source>The units needed must be a whole number from 1 to %1</source>
+      <translation>Las unidades necesarias deben ser un número entero de 1 a %1</translation>
+    </message>
+    <message>
+      <source>One event stops all %1 units. This is usually pessimistic if one working unit is enough. It can be optimistic if most units must work and β came from data for pairs.</source>
+      <translation>Un suceso detiene las %1 unidades. Suele ser pesimista si basta una unidad en marcha. Puede ser optimista si deben funcionar casi todas y β procede de datos de parejas.</translation>
+    </message>
+    <message>
+      <source>%1: a flow must be a whole number, and %2 is not. Use a smaller flow unit, or change the values</source>
+      <translation>%1: un flujo debe ser un número entero, y %2 no lo es. Use una unidad de flujo menor o cambie los valores</translation>
+    </message>
+    <message>
+      <source>%1: enter a failure law with a mean above 0</source>
+      <translation>%1: introduzca una ley de fallo con media mayor que 0</translation>
+    </message>
+    <message>
+      <source>%1: the repair time</source>
+      <translation>%1: el tiempo de reparación</translation>
+    </message>
+    <message>
+      <source>%1: the maintenance interval</source>
+      <translation>%1: el intervalo de mantenimiento</translation>
+    </message>
+    <message>
+      <source>%1: the maintenance time</source>
+      <translation>%1: el tiempo de mantenimiento</translation>
+    </message>
+    <message>
+      <source>Beta factor is not available: %1 %2, so the common cause and the unit would not see the same exposure. Enter the mean time between common cause events.</source>
+      <translation>El factor beta no está disponible: %1 %2, así que la causa común y la unidad no tendrían la misma exposición. Introduzca el tiempo medio entre sucesos de causa común.</translation>
+    </message>
+    <message>
+      <source>%1 has a chance of failure instead of a life</source>
+      <translation>%1 tiene una probabilidad de fallo en lugar de una vida</translation>
+    </message>
+    <message>
+      <source>%1: isolation must take less time than the repair</source>
+      <translation>%1: el aislamiento debe durar menos que la reparación</translation>
+    </message>
+    <message>
+      <source>%1 is not a pattern</source>
+      <translation>%1 no es un patrón</translation>
+    </message>
+    <message>
+      <source>The repair time of each section in the model is now %1: the time until the second feed is on. The repair time you entered is kept with the pattern.</source>
+      <translation>El tiempo de reparación de cada sección en el modelo es ahora %1: el tiempo hasta que la segunda alimentación está activa. El tiempo de reparación que introdujo se conserva con el patrón.</translation>
+    </message>
+    <message>
+      <source>New values for %1.</source>
+      <translation>Valores nuevos para %1.</translation>
+    </message>
+    <message>
+      <source>%1 adds up the flows that reach it.</source>
+      <translation>%1 suma los flujos que le llegan.</translation>
+    </message>
+    <message>
+      <source>Turns capacity analysis on, with %1 as the flow generated.</source>
+      <translation>Activa el análisis de capacidad, con %1 como flujo generado.</translation>
+    </message>
+    <message>
+      <source>Adds %1 new blocks with their links.</source>
+      <translation>Añade %1 bloques nuevos con sus enlaces.</translation>
+    </message>
+    <message>
+      <source>Adds the hierarchy %1: one ordinary block for each section (%2). Each stops the whole line while its section is isolated.</source>
+      <translation>Añade la jerarquía %1: un bloque corriente por cada sección (%2). Cada uno detiene toda la línea mientras se aísla su sección.</translation>
+    </message>
+    <message>
+      <source>All of it is in the hierarchy %1.</source>
+      <translation>Todo está en la jerarquía %1.</translation>
+    </message>
+    <message>
+      <source>Takes out %1 block(s) at the end.</source>
+      <translation>Quita %1 bloque(s) del final.</translation>
+    </message>
+    <message>
+      <source>Adds %1 block(s) at the end: %2.</source>
+      <translation>Añade %1 bloque(s) al final: %2.</translation>
+    </message>
+    <message>
+      <source>RAPTOR's input rules refuse this: %1</source>
+      <translation>Las reglas de entrada de RAPTOR lo rechazan: %1</translation>
+    </message>
+    <message>
+      <source>These blocks are already in a pattern. Use Edit Pattern instead (%1)</source>
+      <translation>Estos bloques ya están en un patrón. Use Editar patrón en su lugar (%1)</translation>
+    </message>
+    <message>
+      <source>%1: %2 is %3, the pattern set %4</source>
+      <translation>%1: %2 es %3, el patrón puso %4</translation>
+    </message>
+    <message>
+      <source>%1 now needs %2 of %3.</source>
+      <translation>%1 necesita ahora %2 de %3.</translation>
+    </message>
+    <message>
+      <source>The flow generated is now %1.</source>
+      <translation>El flujo generado es ahora %1.</translation>
+    </message>
+    <message>
+      <source>Replaces the starting block %1.</source>
+      <translation>Sustituye el bloque inicial %1.</translation>
+    </message>
+    <message>
+      <source>The pattern cannot be run on its own: %1</source>
+      <translation>El patrón no puede ejecutarse solo: %1</translation>
+    </message>
+    <message>
+      <source>%1 %2 is not in the model</source>
+      <translation>%1 %2 no está en el modelo</translation>
+    </message>
+    <message>
+      <source>%1 must have one link in</source>
+      <translation>%1 debe tener un solo enlace de entrada</translation>
+    </message>
+    <message>
+      <source>%1 also feeds %2. Select all the %3 that meet there</source>
+      <translation>%1 también alimenta %2. Seleccione todos los %3 que se reúnen allí</translation>
+    </message>
+    <message>
+      <source>%1 must have one link out</source>
+      <translation>%1 debe tener un solo enlace de salida</translation>
+    </message>
+    <message>
+      <source>The pattern cannot have a hierarchy of its own here: %1 You can place it without one</source>
+      <translation>El patrón no puede tener aquí su propia jerarquía: %1 Puede colocarlo sin ella</translation>
+    </message>
+    <message>
+      <source>The pattern cannot have a hierarchy of its own here: %1</source>
+      <translation>El patrón no puede tener aquí su propia jerarquía: %1</translation>
+    </message>
+    <message>
+      <source>Fault isolation needs blocks in one line: %1 does not feed %2</source>
+      <translation>El aislamiento de fallos necesita bloques en una línea: %1 no alimenta %2</translation>
+    </message>
+    <message>
+      <source>%1 must have one link in and one out</source>
+      <translation>%1 debe tener un solo enlace de entrada y uno de salida</translation>
     </message>
   </context>
   <context>

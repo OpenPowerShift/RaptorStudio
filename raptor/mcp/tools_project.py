@@ -45,7 +45,7 @@ def _health_markdown(data: dict[str, Any]) -> str:
             f"{data['annotations']} annotation(s) "
             f"({data['text_annotations']} text), "
             f"{data['comments']} comment(s), "
-            f"{data['formulas']} formula(s), {data['rates']} rate(s)")
+            f"{data['formulas']} formula(s), {data['rates']} expression(s)")
         lines.append("")
     if not data["issues"]:
         lines.append("No issues found.")
@@ -72,10 +72,10 @@ def project_health(model_id: str) -> CallToolResult:
     Counts of every element type, then the validator's findings (errors
     block a run; warnings are judgements), plus the project-level questions:
     unnamed elements, duplicate names, unused pools, annotations and
-    comments, rate and formula prose. Nothing is run or changed.
+    comments, expression and formula prose. Nothing is run or changed.
 
     The share-safe options on `share_safe_copy` line up with these counts:
-    names, comments, annotations, metadata, Advisor notes and rate text.
+    names, comments, annotations, metadata, Advisor notes and expression text.
     """
     ws = context.workspace()
     from raptor.api.health import report as _report
@@ -100,7 +100,7 @@ def share_safe_copy(
     and arrows; the shapes and arrows stay) or `keep`. `metadata` also
     clears the project title block, targets, display unit, currency and
     view settings; `advisor` clears Advisor ignore reasons; `rates` removes
-    the rate library and field formula links (the numbers stay).
+    the expressions library and field formula links (the numbers stay).
 
     The copy keeps element IDs, links, positions, distributions, costs and
     results inputs, so it still simulates the same system. What remains is

@@ -358,7 +358,7 @@ SWEEP_EXTRA = (# the Results ribbon's Show / Colour by and threshold rows,
                "Weak link (own metric)", "Advisor findings",
                # Data page: pool/rates actions whose labels come from a
                # tuple, plus the Simulate page's Speed menu
-               "Spare Pools\u2026", "Resources\u2026", "Rates\u2026",
+               "Spare Pools\u2026", "Resources\u2026", "Expressions\u2026",
                "Triggers\u2026", "Speed",
                "Statistics start:",
                # View page: link style and block-label controls, built

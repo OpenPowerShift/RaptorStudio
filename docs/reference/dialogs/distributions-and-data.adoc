@@ -126,30 +126,30 @@ to the summary. Check the answers before you use the law.
 *See also:* <<dialog-empirical>>, <<panel-inspector,Inspector>>.
 
 [[dialog-rates]]
-== Rates
+== Expressions
 
-*Data ▸ Reliability Data ▸ Rates…* opens the rates library: named, reusable
-value expressions. A block's failure or repair parameter field can link to a
-rate with `@Name` instead of repeating the same derivation. Edits stay in the
-dialog until you press *Apply*.
+*Data ▸ Reliability Data ▸ Expressions…* opens the Expressions library: named,
+reusable values and formulas, such as a failure rate, a repair time, a flow or a
+cost. A field can link to one with `@Name` instead of repeating the same
+derivation. Edits stay in the dialog until you press *Apply*.
 
 [cols="2,1,5",options="header"]
 |===
 |Control |Kind |What it does
 
-|Rates list |list |Every rate in the model, by name.
-|Rate card |read-only |The heading `Rate — Details` around the fields.
-|*Name* |text |The rate's name. It must be unique, ignoring case, and use only letters, digits and underscores, because a field refers to it as `@Name`.
-|*Expression* |text |The value expression, for example `0.00015 * 20000 / 8760`. It can refer to another rate as `@Name`. Typing `@` offers the other rate names.
-|*Description* |text |What the rate represents. Markdown is supported.
+|Expressions list |list |Every expression in the model, by name.
+|Expression card |read-only |The heading `Expression — Details` around the fields.
+|*Name* |text |The expression's name. It must be unique, ignoring case, and use only letters, digits and underscores, because a field refers to it as `@Name`.
+|*Formula* |text |A number or a formula, for example `0.00015 * 20000 / 8760`. It can refer to another expression as `@Name`. Typing `@` offers the other expression names.
+|*Description* |text |What the expression represents. Markdown is supported.
 |*Preview* |read-only |The rendered Markdown of the description, refreshed shortly after you stop typing.
 |*Value* |read-only |The expression's current value, or `—` when it cannot be evaluated.
 |Unit note |read-only |`A plain number with no unit of its own: a field that links to it takes it as written, so a time is in hours (the model's time unit).`
-|*Used by* |read-only |How many fields and rates link to this rate, or `Nothing links to this rate.`
+|*Used by* |read-only |How many fields and expressions link to this expression, or `Nothing links to this expression.`
 |Error line |read-only |Why the expression or the name cannot be used.
-|*Add* |button |Adds a rate named `NewRate`, or `NewRate2` and so on, with expression `0` and an empty description.
-|*Delete* |button |Removes the selected rate. When fields link to it, a confirmation offers *Replace links with their current values* or *Cancel*.
-|*Apply* |button |Writes the whole library to the model as one undo step named `Edit rates`.
+|*Add* |button |Adds an expression named `NewExpression`, or `NewExpression2` and so on, with formula `0` and an empty description.
+|*Delete* |button |Removes the selected expression. When fields link to it, a confirmation offers *Replace links with their current values* or *Cancel*.
+|*Apply* |button |Writes the whole library to the model as one undo step named `Edit expressions`.
 |*Close* |button |Closes the dialog and discards everything not applied.
 |*?* |button |Opens this section.
 |===
@@ -159,24 +159,26 @@ message. An invalid expression shows its reason in the error line and leaves
 *Value* at `—`; it does not stop you editing the description, but *Apply*
 writes only what can be evaluated.
 
-Deleting a rate that fields link to replaces each link with its current value.
-The fields keep their numbers but no longer follow a rate. The dialog reports
-how many links were replaced, and the status bar repeats it. A rate that
-another rate's expression refers to cannot be deleted silently either: the
+Deleting an expression that fields link to replaces each link with its current value.
+The fields keep their numbers but no longer follow an expression. The dialog reports
+how many links were replaced, and the status bar repeats it. An expression that
+another expression's formula refers to cannot be deleted silently either: the
 confirmation covers both kinds of link.
 
 A plain number put over a linked field replaces the link too, however it gets
 there: typed, pasted, found and replaced, or set from the command line or by an
-assistant. The field then keeps that number when the rate changes.
+assistant. The field then keeps that number when the expression changes.
 
-Renaming a rate rewrites the links that recorded the old name, so the fields
-keep following the rate. The library lives in the model file. With no model
+Older versions call this library *Rates*. Model files are the same in both.
+
+Renaming an expression rewrites the links that recorded the old name, so the fields
+keep following the expression. The library lives in the model file. With no model
 open, the command is disabled.
 
 [NOTE]
 ====
-Opened from a parameter field's rate button, the dialog is titled
-*Rates — Use a Saved Rate* and offers *Use this rate* and *Cancel*. That picker
+Opened from a parameter field's expression button, the dialog is titled
+*Expressions — Use a Saved Expression* and offers *Use this expression* and *Cancel*. That picker
 returns the chosen name; the field then shows `@Name`. The picker writes to the
 model directly, so no undo step covers it.
 ====

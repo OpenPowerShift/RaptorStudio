@@ -57,7 +57,7 @@ automates a whole study.
 
 ## From an AI assistant
 
-The MCP server has 111 tools (110 with `--no-render`) that let an assistant build, check, run, explain and improve a
+The MCP server has 114 tools (113 with `--no-render`) that let an assistant build, check, run, explain and improve a
 model. This recording shows real tool calls and results; the assistant's narration is scripted.
 
 ![An assistant builds a cooling-loop model, simulates it, finds what drives its downtime and recommends a tested fix through the MCP server](https://raw.githubusercontent.com/openpowershift/RaptorStudio/main/docs/readme/mcp-demo.gif)

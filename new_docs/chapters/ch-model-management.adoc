@@ -6,7 +6,7 @@
 
 ////
 Checks (2026-12-27), raptor 0.12.0 with the AWB waits fix. Hillside.rbds
-= WindFarm9 + rate:Crew_response=9 (ch-cli). GUI walked offscreen
+= WindFarm9 + expression:Crew_response=9 (ch-cli). GUI walked offscreen
 (MainWindow, real dialogs): Save As .rbdz, Run panel Trials 200, run on
 2 and on 8 cores (any count above 1 gives the -j 2 digits), Save Version
 Now with the results ticked, the Data Tables edit (Pitch*, 12 rows,
@@ -23,7 +23,7 @@ History.
   and their results 15.7 MB (7.5 MB and 8.1 MB).
 - Share-safe copy, names kept (raptor declassify --keep-names): "2 tag(s)
   renamed, without descriptions; project
-  metadata cleared; 99 rate/formula record(s) removed"; no versions; 97 %
+  metadata cleared; 99 expression/formula record(s) removed"; no versions; 97 %
   target removed; Crane 80000 a call-out and Gearboxes 500000 a spare
   kept; tags renamed tag_1/tag_2, descriptions dropped; grep for contract, fleet,
   framework, board, approval: none. Runs of the copy and of its .rbd
@@ -64,7 +64,7 @@ History.
 +
 opsmodel:WindFarm9[]
 * If you did not do <<ch-cli>>: open `models/WindFarm9.rbds`, select
-  *Data → Rates…*, select *Crew_response*, set *Expression* to **9**,
+  *Data → Expressions…*, select *Crew_response*, set *Formula* to **9**,
   click *Apply* and *Close*, and save the model as `Hillside.rbds`.
 
 === The story
@@ -80,7 +80,7 @@ IE asks for three things:
   one reviewer works in Availability Workbench (AWB).
 
 The O&M contract does not let the owner pass on the contractor's notes:
-the rate descriptions say "framework contract: 3 days" and
+the expression descriptions say "framework contract: 3 days" and
 "Contractor's fleet records". The lender already has the O&M contract,
 so the copy can keep the prices.
 
@@ -200,7 +200,7 @@ runs as <<ch-cli>>, so the digits agree.
 
 A share-safe copy is a new `.rbds` file without the words that tell
 what the system is or whose it is: names (if you ask), comments,
-annotations, rate names, notes and formulas (each linked field keeps
+annotations, expression names, notes and formulas (each linked field keeps
 its number), and project metadata. It keeps the IDs, the links and the
 numbers, so it runs. Your own file does not change.
 
@@ -213,17 +213,17 @@ secret.
 +
 [[fig-hillside-share-safe]]
 .The Share-safe Copy window, with the names kept
-image::hillside-share-safe.png["The Share-safe Copy window. It says: A share-safe copy keeps the model's IDs, links, distributions and results inputs, but removes the labels and notes that describe what the system is. Your own file is not changed. Replace element and hierarchy names is not ticked. Ticked: Remove element comments, Clear project metadata and preferences, Clear Advisor notes, and Remove rate names, descriptions and formulas. Annotations: Remove all annotations. Residual risk: the copy still contains the structure, element IDs, links, positions, costs and all numerical data. Those can identify a system even without names. Keep names, comments, annotations, rate descriptions, project metadata or Advisor notes only when you mean to share that prose. Remove confidential costs from the source before sharing. Buttons: ? (help), Choose file… and Cancel"]
+image::hillside-share-safe.png["The Share-safe Copy window. It says: A share-safe copy keeps the model's IDs, links, distributions and results inputs, but removes the labels and notes that describe what the system is. Your own file is not changed. Replace element and hierarchy names is not ticked. Ticked: Remove element comments, Clear project metadata and preferences, Clear Advisor notes, and Remove expression names, descriptions and formulas. Annotations: Remove all annotations. Residual risk: the copy still contains the structure, element IDs, links, positions, costs and all numerical data. Those can identify a system even without names. Keep names, comments, annotations, expression descriptions, project metadata or Advisor notes only when you mean to share that prose. Remove confidential costs from the source before sharing. Buttons: ? (help), Choose file… and Cancel"]
 . Click *Choose file…* and save the copy as `shared-model.rbds`.
 . Read the message: *2 tag(s) renamed, without descriptions; project
-  metadata cleared; 99 rate/formula record(s) removed*.
+  metadata cleared; 99 expression/formula record(s) removed*.
 
 ==== Check what the copy keeps
 
 Select *File → Open* and open `shared-model.rbds`. It opens in a new
 window.
 
-* *Data → Rates…* is empty. Each linked field keeps its number:
+* *Data → Expressions…* is empty. Each linked field keeps its number:
   Pitch_01 still has a mean wait of 9 h.
 * The prices stay: the crane costs $80,000 a call-out, and a spare
   gearbox $500,000. If prices are secret, change them in a copy of your
@@ -301,7 +301,7 @@ The `.rbd` shows the tags that it lost, and two *System* rows:
 other input changes. In RAPTOR Studio, the `.rbd` gives the same digits,
 0.976442.
 
-The `.awb` shows many more rows. The share-safe copy has no rate notes,
+The `.awb` shows many more rows. The share-safe copy has no expression notes,
 target, versions or results to lose; the last row of the table is about
 your own file.
 
@@ -316,7 +316,7 @@ your own file.
 |Crane and spare gearbox prices |Yes |Yes
 |Lead time of the spare gearbox |Yes |Yes: 2,688 h
 |Statistics from 10 years |Yes |No: 0 (in the summary)
-|Tags, rate notes, the 97 % target, versions, results |No |No
+|Tags, expression notes, the 97 % target, versions, results |No |No
 |===
 
 Only the `.rbd` carries the delivered capacity fraction: that answers
@@ -393,7 +393,7 @@ about 2 SE of the difference, not to the digit.
   version and the file do not change.
 . *Differences.* Open your `shared-model.rbds`, select *File →
   Differences…*, *Another model:*, and choose their file. It lists the
-  changed element, link, system and rate fields, and the tags and
+  changed element, link, system and expression fields, and the tags and
   targets, matched by name.
 . *About 2 SE, and no.* The SE of the difference is √(0.00013² +
   0.00007²) = 0.00015, and the difference is 0.00031. That is on the
@@ -440,7 +440,7 @@ version to a new file.
   results too.
 * The *Version History* preview, and *Differences*, show what changed
   between two models.
-* A share-safe copy removes notes, rate names and links, and project
+* A share-safe copy removes notes, expression names and links, and project
   metadata, and it can replace names. It keeps every number, so it
   gives the same answer. It also keeps prices and the structure.
 * Make exchange files from the share-safe copy, read them back, and

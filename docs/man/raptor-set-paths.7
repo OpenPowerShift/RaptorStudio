@@ -8,7 +8,7 @@ PATH GRAMMAR
 
   kind:selector.field=value
 
-  kinds     block, event, hier, hierarchy, link, node, pool, resource, system, rate
+  kinds     block, event, hier, hierarchy, link, node, pool, resource, system, expression
   selector  an element name (spaces and dots allowed) or a numeric id
   field     the friendly .rbds name or the .rbd column name; the text after the last dot
 
@@ -17,7 +17,7 @@ EXAMPLES
   \-\-set 'block:12.repair_params[0]=36'
   \-\-set node:N3.k=2
   \-\-set system.runs=200 \-\-set system.length=8760
-  \-\-set rate:MTBF=1200
+  \-\-set expression:MTBF=1200
 
 system FIELDS
   capacity, cost, flow, flow_generated, gy, length, lost_cost, num_runs, red_cost, run_length, runs, start_stats, stats_start, termination, units, weak, weak_link, yr
@@ -35,7 +35,7 @@ FIELDS BY KIND (friendly names; the .rbd file's column names and indexed forms s
   pool rso, eso and slo are on or off: true or false (or 1 or 0)
 
 VALUES
-  numbers, a,b,c lists, true/false, distribution names (exponential, weibull, lognormal, ...), or a rate expression such as @MTBF*2
+  numbers, a,b,c lists, true/false, distribution names (exponential, weibull, lognormal, ...), or a formula such as @MTBF*2
 .fi
 .SH SYSTEM FIELDS
 capacity, cost, flow, flow_generated, gy, length, lost_cost, num_runs, red_cost, run_length, runs, start_stats, stats_start, termination, units, weak, weak_link, yr

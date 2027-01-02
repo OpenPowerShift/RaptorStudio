@@ -38,7 +38,7 @@ EXAMPLES: tuple[Example, ...] = (
     Example("Hospital1.rbds", "Hospital generators",
             "Cold standby: generators that start when the mains fails"),
     Example("HospitalPower.rbds", "Hospital emergency power",
-            "Generators, UPS and PM; every figure from Rates", True),
+            "Generators, UPS and PM; every figure from Expressions", True),
     Example("WaterTreatment.rbds", "Water treatment works",
             "Four stages, voting pumps, shared spare motors", True),
     Example("DC2.rbds", "Data centre",

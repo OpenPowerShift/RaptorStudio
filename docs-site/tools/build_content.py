@@ -137,6 +137,7 @@ REFERENCE_MODULES: dict[str, list[str]] = {
     "reference-topics": [
         "building-diagrams",
         "hierarchies",
+        "patterns",
         "running",
         "reading-results",
         "choosing-an-analysis",

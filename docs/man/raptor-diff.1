@@ -4,7 +4,7 @@ raptor\-diff \- show what is different between two models
 .SH SYNOPSIS
 \fBraptor diff\fR [\-h] [\-f {text,json,md,csv}] [\-\-ignore CATS] [\-\-all] [\-\-match {auto,name,id}] [\-\-only GROUPS] [\-\-exit\-code] A B
 .SH DESCRIPTION
-Compare two model files (.rbd, .rbds or .rbdz, in any combination) and list the differences: elements added, removed, renamed or changed, connections, hierarchy moves, system settings, rates, spare pools, tags, targets and the rest. Nothing is run; this compares the models, not their results (see raptor compare). Elements are matched by name, then by id.
+Compare two model files (.rbd, .rbds or .rbdz, in any combination) and list the differences: elements added, removed, renamed or changed, connections, hierarchy moves, system settings, expressions, spare pools, tags, targets and the rest. Nothing is run; this compares the models, not their results (see raptor compare). Elements are matched by name, then by id.
 .SH OPTIONS
 .SS Options
 .TP
@@ -21,7 +21,7 @@ ignore nothing (same as \-\-ignore '')
 how elements are paired: name then id (auto), name only, or id only (default auto)
 .TP
 \fB\-\-only\fR \fIGROUPS\fR
-print only these comma\-separated groups: elements, links, structure, system, rates, spare_pools, resources, triggers, phases, project
+print only these comma\-separated groups: elements, links, structure, system, expressions, spare_pools, resources, triggers, phases, project
 .TP
 \fB\-\-exit\-code\fR
 exit 1 when the models differ and 0 when they do not (like git diff \-\-exit\-code)

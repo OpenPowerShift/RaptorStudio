@@ -2991,6 +2991,8 @@ def delete_element(
     sync_counts(rbd)
     from raptor.core.fileio import out_of_service
     out_of_service.prune(rbd)
+    from raptor.core import patterns
+    patterns.prune(rbd)
     from raptor.core.rate_links import prune_missing
     prune_missing(rbd)
     workspace.save(model_id)

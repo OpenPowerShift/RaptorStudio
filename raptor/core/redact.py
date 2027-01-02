@@ -92,7 +92,7 @@ class RedactReport:
         if self.advisor:
             parts.append("Advisor notes cleared")
         if self.rates:
-            parts.append(f"{self.rates} rate/formula record(s) removed")
+            parts.append(f"{self.rates} expression/formula record(s) removed")
         if self.debug:
             parts.append(f"{self.debug} breakpoint(s) and watch(es) removed")
         return "; ".join(parts) or "nothing removed"
@@ -354,6 +354,8 @@ def declassify(rbd: Any, options: RedactOptions | None = None  # noqa: C901, PLR
         if report.rates:
             out.rates = []
             out.formulas = {}
+    if opts.rates or opts.names:       # its answers can name a rate; the blocks stay
+        out.patterns = {}
 
     report.notes.append(
         "IDs, links, distributions, costs and simulation data are unchanged; "

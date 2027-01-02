@@ -29,7 +29,11 @@ ROOT = Path(__file__).resolve().parents[1]
 API_PROSE = ("raptor/api/advisor", "raptor/api/insight/measures.py",
              "raptor/api/metric_definitions.py",
              "raptor/api/insight/drivers.py", "raptor/api/insight/story.py",
-             "raptor/api/validate.py")
+             "raptor/api/validate.py",
+             "raptor/api/patterns/figures.py",
+             "raptor/api/patterns/model.py",
+             "raptor/api/patterns/quick.py",
+             "raptor/api/patterns/topology.py")
 
 #: Not user-facing: developer tools and the start-up/logging module.
 SKIP_FILES = {"dev_inspector.py", "design_tokens.py", "icons.py",
@@ -69,6 +73,7 @@ IGNORE = frozenset({
     "crash backtraces are not available", "could not apply --theme %s",
     # read as "%1 must be greater than 0", whose field is one label
     "%1 %2 must be greater than 0",
+    "Param1#%1", "Pre", "Post",
     "Phs", "Anc", "Quan", "Autos", "Missing SYSTEM_DATA section",
 })
 

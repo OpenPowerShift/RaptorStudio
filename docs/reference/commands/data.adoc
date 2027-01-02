@@ -20,14 +20,14 @@ Use phases when the system must do different things at different times, such as 
 *See also:* <<dialog-phases>>, <<cmd-analyse-fev-phase-next>>.
 
 [[ctl-rates]]
-=== Rates…
+=== Expressions…
 
 [horizontal,labelwidth=18,itemwidth=82]
 Where:: *Data ▸ Reliability Data*
 Available:: When a model is open.
 Undo:: One undo step for each change you accept.
 
-Opens the <<dialog-rates,Rates>> library: named values and formulas that failure and repair parameters can link to. To link a field in the Inspector, type `@` and the rate's name in it. Change the rate, and every linked block follows.
+Opens the <<dialog-rates,Expressions>> library: named values and formulas that fields can link to, such as a failure rate, a repair time, a flow or a cost. To link a field in the Inspector, type `@` and the expression's name in it. Change the expression, and every linked block follows.
 
 Use it when several blocks share a figure from one source, or when a value is worked out from something else, such as failures per year from distance travelled per year.
 

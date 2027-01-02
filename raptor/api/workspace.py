@@ -124,6 +124,8 @@ def rbds_only_content(rbd: RbdFile) -> list[str]:  # noqa: C901, PLR0912
         lost.append("formulas")
     if getattr(rbd, "tags", None):
         lost.append("component tags")
+    if getattr(rbd, "patterns", None):
+        lost.append("pattern answers (the blocks stay)")
     if getattr(rbd, "tag_info", None):
         lost.append("tag colours and descriptions")
     lost += [words for name, words in (

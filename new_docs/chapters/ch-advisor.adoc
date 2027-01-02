@@ -394,7 +394,7 @@ tab, in the *Bulk Edit* group, click *Project Health*.
 
 [[fig-hospital3-health]]
 .Project Health for the corrected model
-image::hospital3-health.png["The Project Health window. The counts: 5 blocks, 4 nodes, 11 links, 3 triggers; 0 annotations, 0 comments, 0 formulas, 0 rates. The list says: No issues found. The model is ready to run and share; check the counts above before sending it outside the project. Buttons: ? (help), Share-safe copy…, Locate and Close"]
+image::hospital3-health.png["The Project Health window. The counts: 5 blocks, 4 nodes, 11 links, 3 triggers; 0 annotations, 0 comments, 0 formulas, 0 expressions. The list says: No issues found. The model is ready to run and share; check the counts above before sending it outside the project. Buttons: ? (help), Share-safe copy…, Locate and Close"]
 
 It lists what stops a run (your colleague's file showed the Advisor's
 dependency error), elements with no name, shared block names, and pools
@@ -402,7 +402,7 @@ and triggers that no block uses. In your colleague's file, it lists all
 three triggers.
 
 *Share-safe copy…* writes a copy for outside the hospital. It replaces
-the element names and removes comments, annotations, rate names and
+the element names and removes comments, annotations, expression names and
 formulas, and project metadata. By default it also clears the Advisor
 notes: your reasons for ignored findings.
 

@@ -95,6 +95,30 @@ While results are on screen the Inspector starts with a line saying so and a
 before discarding the results; moving elements, zooming and changing run
 settings do not ask, because they cannot change a result.
 
+[[inspector-dependency]]
+== How a dependency works
+
+On a block's *Deps* tab, *Dependent on:* names the element that the block
+follows. When that element goes down, *Effects (%)* says what happens to the
+block. The four shares add up to 100. Each time, one effect is drawn by these shares.
+
+[cols="1,3,3",options="header"]
+|===
+|Effect |When the other element goes down |When the block works again
+
+|*Idle %* |The block stops, but has not failed. |When the other element works again. The dependency _holds_ it.
+|*Failure %* |The block fails (an induced failure). |After its own repair, also if the other element is still down.
+|*PM %* |The block goes into maintenance. |After its own maintenance time, also if the other element is still down.
+|*Nothing %* |Nothing. |—
+|===
+
+So *Failure %* and *PM %* are *edge-triggered*: the moment when the other element
+goes down starts them, and nothing holds the block after that. The return of the
+other element does not repair the block either. Raptor 7 works in the same way.
+
+To see it, use <<panel-failure-effects,Failure Effects View>>, or step through a run
+(<<stepping>>).
+
 [[input-rules]]
 == Values and links Raptor 7 refuses
 

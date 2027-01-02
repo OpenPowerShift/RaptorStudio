@@ -255,6 +255,21 @@ Hierarchies can nest at most eight levels deep. Below that, the command is unava
 
 *See also:* <<nesting>>, <<cmd-model-collapse>>, <<cmd-model-hier-up>>.
 
+[[cmd-model-patterns]]
+=== Patterns…
+
+[horizontal,labelwidth=18,itemwidth=82]
+Where:: *Model ▸ Hierarchy*
+Available:: When a model is open and no run is in progress.
+Undo:: One undo step for everything that it places or changes.
+Terminal:: `raptor pattern MODEL fault-isolation`, `raptor pattern MODEL common-cause`
+
+Builds a common arrangement from ordinary blocks: a line where a fault stops everything until it is isolated, or units that one common cause can stop together. Select the blocks first to use them, or select nothing to make new ones. The <<dialog-patterns,Patterns>> dialog shows what each failure does before you place anything.
+
+With a block or hierarchy of a placed pattern selected, the command opens that pattern so that you can change it. *Edit Pattern…* in the canvas menu, in the *Inspector* and at the top left of the canvas inside the pattern does the same. A round purple mark shows which elements are part of a pattern.
+
+*See also:* <<patterns-what>>, <<beta-factor>>, <<cmd-model-collapse>>.
+
 [[cmd-model-quick-add]]
 === Quick Add
 
@@ -419,7 +434,7 @@ Undo:: One undo step.
 
 Reads another model file, `.rbds` or `.rbd`, and adds it to this one as a single hierarchy, named after the file. Its Start and End nodes become the In and Out markers. The oval appears in the middle of the view with no links, so connect it.
 
-Only the elements, their links and their tags come across. Spare pools, repair resources, triggers, phases, rates, annotations and comments do not. A block that uses a missing pool gives an error. If this model has a pool of the same name, the block uses that one without a message. Hierarchies inside the other model, and dependencies between its elements, are kept. Press *F7* before you run.
+Only the elements, their links and their tags come across. Spare pools, repair resources, triggers, phases, expressions, annotations and comments do not. A block that uses a missing pool gives an error. If this model has a pool of the same name, the block uses that one without a message. Hierarchies inside the other model, and dependencies between its elements, are kept. Press *F7* before you run.
 
 The other file's run settings are not used: this model's run length and trials apply to everything. Check that both models use the same time unit first, because the numbers are not converted. The import is refused when it would nest hierarchies more than eight levels deep.
 

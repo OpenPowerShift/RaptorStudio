@@ -34,8 +34,9 @@ from raptor.core.annotations import ANNO_Z_DEFAULT
 from raptor.core.fileio import view_transform
 from raptor.core.images import drawable, footprint, footprint_offset, number
 from raptor.core.note_text import LINE_HEIGHT, wrap_runs
+from raptor.core.patterns import bus_links
 from raptor.core.routing import (
-    ROUTING_MODES, ObstacleIndex, Router, Run, draw_link, overlap, path_d,
+    ROUTING_MODES, ObstacleIndex, Router, Run, bus_route, draw_link, overlap, path_d,
     share_gaps,
 )
 from raptor.core.fileio.typed import block_from_row, event_from_row, hier_from_row, link_from_row, node_from_row
@@ -370,7 +371,8 @@ def _links_svg(links: list[_Link], shapes: list[_Shape],
                widths: dict[int, float] | None = None,
                cut: set[tuple[str, int]] | None = None,
                direction: str = "auto",
-               laid_out: bool = False) -> tuple[list[str], int]:
+               laid_out: bool = False,
+               buses: dict[tuple[int, int], int] | None = None) -> tuple[list[str], int]:
     """The SVG for every link, and how many were drawn routed (not as a
     straight line). `widths` (capacity node id -> stroke width) draws each
     link into such a node at that width, and every other link thin."""
@@ -408,6 +410,15 @@ def _links_svg(links: list[_Link], shapes: list[_Shape],
             out.append(f'<polyline points="{path}" fill="none" stroke="{c["link"]}" '
                        f'{stroke}/>')
             routed += 1
+            continue
+        last = ((buses or {}).get((src.id, dst.id))
+                if src.kind == dst.kind == "node" else None)
+        end = next((s for s in shapes if s.kind == "node" and s.id == last), None
+                   ) if last is not None else None
+        bus = end and bus_route(src.bounds(), dst.bounds(), end.bounds(), direction, boxes)
+        if bus:
+            routed += 1
+            out.append(f'<path d="{path_d(bus)}" fill="none" stroke="{c["link"]}" {stroke}/>')
             continue
         route = (draw_link(routing, router, runs[i], boxes, lanes.get(i), handovers.get(i))
                  if src is not dst else None)
@@ -505,7 +516,8 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
     link_svg, routed = _links_svg(links, shapes, routing, c, widths,
                                   {key for key, v in _oos_states(rbd).items() if v == "cut"},
                                   direction=direction,
-                                  laid_out=_stored_flow(rbd, level) != "auto")
+                                  laid_out=_stored_flow(rbd, level) != "auto",
+                                  buses=bus_links(rbd))
     out.extend(link_svg)
     out.append("</g>")
     out.extend(_annos_svg([a for a in ordered if -1 <= _anno_z(a) < 0], c, "behind-elements", rbd.images))

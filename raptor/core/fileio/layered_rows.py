@@ -20,7 +20,7 @@ from __future__ import annotations
 import itertools
 import math
 from bisect import bisect_left, bisect_right, insort
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from typing import Any
 
 Key = Any
@@ -492,6 +492,43 @@ def assign_rows(layer: Mapping[Key, int],  # noqa: C901
     return (side_by_side, {k: r for k, r in row.items() if not isinstance(k, _Lane)}, lanes)
 
 
+def tapped_line(part: Sequence[Key], succ: Mapping[Key, Sequence[Key]],
+                pred: Mapping[Key, Sequence[Key]],
+                entries: Sequence[Key],
+                hubs: Collection[int]) -> tuple[list[Key], Key, list[Key]] | None:
+    """`(line, hub, rest)` when `part` is one line of elements, two or more
+    of which also feed the same node, one of `hubs` (a line with a load after
+    each section), followed by nothing but a plain series; else None.
+
+    The general layout gives each of those links a lane, so the line bent
+    round them and long ones could only be broken where the canvas ended."""
+    first = [k for k in part if not pred.get(k)] or [k for k in entries if k in part]
+    found = [k for k in part if str(k[0]).lower() == "node" and k[1] in hubs]
+    if len(first) != 1 or len(found) != 1 or len(pred.get(found[0], ())) < 2:
+        return None
+    hub, at = found[0], first[0]
+    line: list[Key] = []
+    while True:
+        line.append(at)
+        onward = [k for k in succ.get(at, ()) if k != hub]
+        if not onward:
+            break
+        if len(onward) > 1 or onward[0] in line:
+            return None
+        at = onward[0]
+    at = hub
+    rest: list[Key] = []
+    while succ.get(at):
+        if len(succ[at]) > 1 or succ[at][0] in (hub, *line, *rest):
+            return None
+        at = succ[at][0]
+        rest.append(at)
+    if (hub in line or line[-1] not in pred[hub] or set(pred[hub]) - set(line)
+            or len(line) + len(rest) + 1 != len(part)):
+        return None
+    return line, hub, rest
+
+
 def single_link_cuts(layer: Mapping[Key, int],
                      edges: Sequence[tuple[Key, Key]]) -> set[int]:
     """The layers that only one link leads into, however far back it
@@ -508,6 +545,21 @@ def single_link_cuts(layer: Mapping[Key, int],
         if i and crossing == 1:
             out.add(i)
     return out
+
+
+def even_breaks(count: int, cuts: set[int], most: int,
+                fits: Callable[[int, int], bool]) -> list[int]:
+    """Breaks that leave rows of much the same length, each of about `most`
+    layers or fewer and no wider than the canvas where that can be done."""
+    ordered = sorted(c for c in cuts if 0 < c < count)
+    breaks: list[int] = []
+    for rows in range(math.ceil(count / max(1, most)), len(ordered) + 2):
+        breaks = sorted({min(ordered, key=lambda c: abs(c - count * r / rows))
+                         for r in range(1, rows)}) if ordered else []
+        ends = [0, *breaks, count]
+        if all(fits(a, b - 1) for a, b in itertools.pairwise(ends)):
+            break
+    return breaks
 
 
 def bands(count: int, cuts: set[int], fits: Callable[[int, int], bool],

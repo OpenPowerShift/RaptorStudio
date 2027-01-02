@@ -18,7 +18,7 @@ from raptor.api.tables import Table
 
 #: Columns of references, by the header.
 _REFS = frozenset({"Ref", "Input set", "Built like", "Used by", "In node",
-                   "Out node", "Rate", "Formula", "Calculated from", "Value"})
+                   "Out node", "Expression", "Formula", "Calculated from", "Value"})
 #: Columns that a page leaves out: a file's own names, and positions, which
 #: the diagram shows. The spreadsheets have them.
 _NOT_PRINTED = frozenset({"Field", "x", "y"})
@@ -139,7 +139,7 @@ def printed(table: Table) -> tuple[list[str], list[list[str]], set[int], bool]:
         rows.append(cells)
     left = {n for n, i in enumerate(keep)
             if i in table.text_cols or heads[i] == "Value"}
-    return [heads[i] for i in keep], rows, left, heads[0] in ("Ref", "Rate")
+    return [heads[i] for i in keep], rows, left, heads[0] in ("Ref", "Expression")
 
 
 _RESULT_HEADERS = frozenset({

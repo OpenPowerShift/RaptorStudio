@@ -61,7 +61,7 @@ def add_parser(sub: Any) -> None:
         description="Compare two model files (.rbd, .rbds or .rbdz, in "
                     "any combination) and list the differences: elements "
                     "added, removed, renamed or changed, connections, "
-                    "hierarchy moves, system settings, rates, spare pools, "
+                    "hierarchy moves, system settings, expressions, spare pools, "
                     "tags, targets and the rest. Nothing is run; this compares the models, "
                     "not their results (see raptor compare). Elements are "
                     "matched by name, then by id.")
@@ -83,7 +83,7 @@ def add_parser(sub: Any) -> None:
                          "only, or id only (default auto)")
     df.add_argument("--only", metavar="GROUPS",
                     help="print only these comma-separated groups: elements, "
-                         "links, structure, system, rates, spare_pools, "
+                         "links, structure, system, expressions, spare_pools, "
                          "resources, triggers, phases, project")
     df.add_argument("--exit-code", action="store_true", dest="exit_code",
                     help="exit 1 when the models differ and 0 when they do "
@@ -261,7 +261,8 @@ def add_parser(sub: Any) -> None:
     fv.add_argument("--fail", action="append", default=[], metavar="SEL",
                     help="fail a block or event (repeatable)")
     fv.add_argument("--repair", action="append", default=[], metavar="SEL",
-                    help="repair a failed block or event (repeatable)")
+                    help="repair a failed block or event, also a block that a "
+                         "dependency forced down (repeatable)")
     fv.add_argument("--cycle", action="append", default=[], metavar="SEL",
                     help="click an element, as the mouse does: cycles a "
                          "hatched (induced) block (repeatable)")
@@ -556,7 +557,8 @@ def _diff_csv(result: dict[str, Any]) -> str:
 def _diff_options(args: Any) -> tuple[list[str], list[str] | None]:
     ignore = [] if args.show_all else [
         c.strip() for c in args.ignore.split(",") if c.strip()]
-    only = ([g.strip() for g in args.only.split(",") if g.strip()]
+    only = (["rates" if g.strip() == "expressions" else g.strip()
+             for g in args.only.split(",") if g.strip()]
             if args.only else None)
     return ignore, only
 

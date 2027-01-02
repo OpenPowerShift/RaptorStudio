@@ -81,6 +81,7 @@ complete -c raptor -n '__fish_seen_subcommand_from declassify' -l annotations
 complete -c raptor -n '__fish_seen_subcommand_from declassify' -l help
 complete -c raptor -n '__fish_seen_subcommand_from declassify' -l keep-advisor
 complete -c raptor -n '__fish_seen_subcommand_from declassify' -l keep-comments
+complete -c raptor -n '__fish_seen_subcommand_from declassify' -l keep-expressions
 complete -c raptor -n '__fish_seen_subcommand_from declassify' -l keep-metadata
 complete -c raptor -n '__fish_seen_subcommand_from declassify' -l keep-names
 complete -c raptor -n '__fish_seen_subcommand_from declassify' -l keep-rates
@@ -210,6 +211,8 @@ complete -c raptor -n '__fish_seen_subcommand_from library' -l help
 complete -c raptor -n '__fish_use_subcommand' -a mcp
 complete -c raptor -n '__fish_use_subcommand' -a optimise
 complete -c raptor -n '__fish_seen_subcommand_from optimise' -l help
+complete -c raptor -n '__fish_use_subcommand' -a pattern
+complete -c raptor -n '__fish_seen_subcommand_from pattern' -l help
 complete -c raptor -n '__fish_use_subcommand' -a recommend
 complete -c raptor -n '__fish_seen_subcommand_from recommend' -l format
 complete -c raptor -n '__fish_seen_subcommand_from recommend' -l help

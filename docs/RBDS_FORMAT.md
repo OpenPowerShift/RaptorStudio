@@ -115,8 +115,8 @@ edit cannot leave it stale. The reader computes:
 | a block's or event's link counts (`In`, `Out`) | the links |
 | a block's parameter counts (`#FParam`, `#RParam`) | its distribution (not for Empirical, whose count is its number of points) |
 | a link's level (`parent`) | its two ends, when they are on the same level; a link into or out of a hierarchy stores it |
-| a rate's `value` | its `expr` |
-| a linked field's number | its rate or expression in `formulas` |
+| an expression's `value` | its `expr` |
+| a linked field's number | its named expression or formula in `formulas` |
 | the header counts | the rows |
 
 **One column is not carried.** `imageString`, the original's system-status picture, is dropped on write
@@ -722,12 +722,13 @@ button, the MCP `auto_layout` tool, or `build_model`'s default
 `auto_layout=True`) moves elements, and anchored annotations go with them
 while the others keep their place in the model.
 
-## Rates (.rbds only)
+## Expressions (.rbds only)
 
-The named Rates library: reusable value expressions with a human-readable
-basis. A rate is defined once and referenced from any numeric field as
-`@RateName`, optionally scaled (`@RateName * 1.4`). A name must be
-letters, digits and underscores (`\w+`): `@RateName` is read as one token,
+The named Expressions library (called *Rates* before 0.14; the key keeps that
+name): reusable values and formulas with a human-readable
+basis. An expression is defined once and referenced from any numeric field as
+`@Name`, optionally scaled (`@Name * 1.4`). A name must be
+letters, digits and underscores (`\w+`): `@Name` is read as one token,
 so a space or hyphen would split the reference. Entries are:
 
 ```json
@@ -742,15 +743,15 @@ so a space or hyphen would split the reference. Entries are:
 ```
 
 `expr` is the derivation; the reader computes `value` from it (the writer
-does not store `value` when there is an `expr`). A rate given only a
+does not store `value` when there is an `expr`). An expression given only a
 `value` is a plain constant.
 Legacy `.rbd` has no representation, so saving to `.rbd` drops the
 library (the GUI confirms first).
 
 ## Formulas (.rbds only)
 
-The expression or rate behind a field, so reopening a model shows *why*
-a value is what it is and a rate change reaches every field that uses it.
+The named expression or formula behind a field, so reopening a model shows *why*
+a value is what it is and an expression change reaches every field that uses it.
 Keyed `"<kind>:<element id>:<field>"` (for example `"block:5:FParam1"`).
 A block's PM and pre-/post-LDT parameters use the Inspector's names
 (`PMParam1`, `PreLDTParam1`, `PostLDTParam1`) because those three share the
@@ -765,10 +766,10 @@ Inspector form.
 }
 ```
 
-A bare `@RateName` field is stored as `{"rate": <name>}`; an arithmetic
-expression (with or without an embedded `@Rate`) as `{"expr": <text>}`.
+A bare `@Name` field is stored as `{"rate": <name>}`; an arithmetic
+formula (with or without an embedded `@Name`) as `{"expr": <text>}`.
 Plain numbers have no entry. On read, every linked field is set from its
-rate or expression, so the link wins over a number typed into the field:
+named expression or formula, so the link wins over a number typed into the field:
 to give a linked field a plain number, delete its `formulas` entry.
 
 ## Display units (.rbds only)
@@ -812,6 +813,39 @@ application is given the first palette colour no other tag shows (see
 `docs/TAGS.md`), which is stored unless it happens to equal the name's own. `description` is at
 most 400 characters. An entry with no elements carrying the tag (`"spares":
 {}` above) is a tag created on purpose and kept.
+
+## Patterns (.rbds only)
+
+`patterns` holds the answers that a pattern was built from, so that *Edit
+Pattern…* can show them again. The pattern itself is ordinary blocks, nodes,
+links and hierarchies: the engine never reads this key, and a `.rbd` export
+loses only the answers.
+
+```json
+"patterns": {
+  "hier:38": {
+    "kind": "fault_isolation",
+    "answers": {"isolate": "4", "isolate_sd": "1", "second_feed": false,
+                "upstream": "@Line_flow", "flow_as": "flow", "span": "87600",
+                "block_prefix": "Section", "node_prefix": "Load"},
+    "members": [4, 8, 13, 18], "created": [4, 8, 13, 18],
+    "added": [20, 21, 22, 23], "isolation": 30,
+    "base": {}, "placed": {"block:20:RParam1": "4.000000"}
+  }
+}
+```
+
+The key is the pattern's anchor: the hierarchy that holds it, or what it added
+when it has no hierarchy of its own. `kind` is `fault_isolation` or
+`common_cause`. Every number in `answers` is the text that was typed, so a
+saved expression or a formula stays linked. `block_prefix` and `node_prefix` name
+blocks and load nodes that are added later. `members` are the sections or units in
+order, `created` those that the pattern made, and `added` its isolation blocks
+or its common cause block. `base` keeps the laws of a unit that a beta factor or
+a second feed replaced. `placed` is what the pattern wrote, to find later edits.
+
+A record that cannot be read, or whose anchor is not in the model, is dropped
+on load. It is never an error.
 
 ## Part Library (`part_links`, `part_libraries`)
 

@@ -27,7 +27,7 @@ from raptor.core.fileio.band_handover import (
     handover_polyline, handover_sides, infer_flow, names_beside, side_beside,
 )
 from raptor.core.routing import (
-    ROUTING_MODES, ObstacleIndex, Router, Run, draw_link, fan_hint, overlap,
+    ROUTING_MODES, ObstacleIndex, Router, Run, bus_route, draw_link, fan_hint, overlap,
     runs_through, share_gaps,
 )
 from raptor.gui.resources.icons import arrow_head_len, arrow_head_points
@@ -612,6 +612,19 @@ class _LinkItem(QGraphicsPathItem):
                    flow_direction() != "auto",
                    overlap(_element_box(self._from), _element_box(self._to)))
 
+    def _bus(self, scene, boxes) -> list[tuple[float, float]] | None:
+        """The shared row of a fault-isolation pattern, when this is a link
+        from one of its loads (`scene.bus_links`, set with the level)."""
+        last = getattr(scene, "bus_links", {}).get(
+            (getattr(self._from, "_node_id", 0), getattr(self._to, "_node_id", 0)))
+        if last is None:
+            return None
+        end = next((link._from for link in _links_at(self._to)[0]
+                    if getattr(link._from, "_node_id", 0) == last), None)
+        return None if end is None else bus_route(
+            _element_box(self._from), _element_box(self._to), _element_box(end),
+            page_flow(), boxes)
+
     def _update_route(self):  # noqa: C901, PLR0912
         draw_for(self.scene())
         from_item, to_item = self._from, self._to
@@ -655,13 +668,14 @@ class _LinkItem(QGraphicsPathItem):
                 else:
                     self._lane = fan_hint(exit_side, entry, run.p0, run.p3,
                                           run.targets, run.sources)
-                route = draw_link(
-                    _ROUTING["mode"], _ROUTER, run,
-                    _element_boxes(scene, (from_item, to_item)),
-                    self._lane, handover)
+                boxes = _element_boxes(scene, (from_item, to_item))
+                route = self._bus(scene, boxes) or draw_link(
+                    _ROUTING["mode"], _ROUTER, run, boxes, self._lane, handover)
                 self._detour = (route is not None and _ROUTING["mode"] != "orthogonal"
                                 and all(a[0] == b[0] or a[1] == b[1]
                                         for a, b in pairwise(route)))
+        if route is not None:            # a bus picks its own sides
+            p0, p3 = QPointF(*route[0]), QPointF(*route[-1])
         grips = active
         self.prepareGeometryChange()
         self._p0, self._p3 = p0, p3

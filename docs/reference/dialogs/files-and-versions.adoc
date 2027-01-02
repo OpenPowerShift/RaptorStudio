@@ -253,7 +253,7 @@ time you change the choice or tick *Also show layout and computed values*.
 Nothing is run and the model is not changed.
 
 The comparison covers the elements and their tags, the connections, the system
-settings, rates, spare pools, resources, triggers, phases, targets and tag
+settings, expressions, spare pools, resources, triggers, phases, targets and tag
 descriptions.
 
 [cols="2,1,5",options="header"]
@@ -312,7 +312,7 @@ findings and housekeeping issues before a run or a hand-off.
 |Control |Kind |What it does
 
 |Summary line |read-only |The model's counts, for example `4 blocks · 3 nodes · 2 links · 1 spare pool`. It says `no elements` for an empty model.
-|Counts line |read-only |The prose counts: `N annotations · N comments · N formulas · N rates`.
+|Counts line |read-only |The prose counts: `N annotations · N comments · N formulas · N expressions`.
 |Issue list |list |One row per finding, prefixed `ERROR`, `WARNING` or `INFO`. Select a row to enable *Locate*; double-click a row to locate its element.
 |Empty state |read-only |Inside the list when there are no issues: `No issues found. The model is ready to run and share; check the counts above before sending it outside the project.`
 |Hint line |read-only |Shown after a locate attempt that failed: `Could not locate name in the diagram; it may have been deleted after the report was made.`
@@ -335,7 +335,7 @@ located leaves the dialog open and shows the hint line.
 
 [NOTE]
 ====
-The counts include annotations, comments, formulas and rates because they are
+The counts include annotations, comments, formulas and expressions because they are
 the prose a share-safe copy removes. Check them before sending a model outside
 the project.
 ====
@@ -359,7 +359,7 @@ numerical data, so it still runs. Your own file is never changed.
 |*Annotations* |choice |*Remove all annotations* (the default), *Remove text annotations only*, or *Keep annotations*. *Remove text annotations only* removes the notes and images and clears the captions of shapes and arrows, but keeps the shapes.
 |*Clear project metadata and preferences* |tick box |On by default. Clears the print title block, display unit, targets, currency and unknown extension keys.
 |*Clear Advisor notes* |tick box |On by default. Clears the reasons attached to dismissed findings.
-|*Remove rate names, descriptions and formulas* |tick box |On by default. Removes the rate names, descriptions and field formula links; their numbers stay in the element rows.
+|*Remove expression names, descriptions and formulas* |tick box |On by default. Removes the expression names, descriptions and field formula links; their numbers stay in the element rows.
 |Residual risk |read-only |`Residual risk:` followed by what the copy still discloses: structure, element ids, links, positions, costs and all numerical data.
 |*Choose file…* |button |Opens a save dialog and then writes the copy. The button is the dialog's OK button.
 |*Cancel* |button |Closes the dialog and writes nothing.

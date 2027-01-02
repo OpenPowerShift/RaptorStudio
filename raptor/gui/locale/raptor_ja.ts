@@ -946,8 +946,8 @@
       <translation>スイープ…</translation>
     </message>
     <message>
-      <source>Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
-      <translation>1 つの数値の各値（故障または修復パラメータ、率、k-of-n ノードの k）ごとにモデルを 1 回実行し、結果を表とグラフで確認します。表の列を選択し、その列だけを CSV または XLSX としてエクスポートします。コアボックスのコアでフルスピード実行します。コピー上で実行するため、開いているモデルは変更されません。</translation>
+      <source>Run the model once per value of one number -- a failure or repair parameter, an expression, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
+      <translation>1 つの数値の各値（故障または修復パラメータ、式、k-of-n ノードの k）ごとにモデルを 1 回実行し、結果を表とグラフで確認します。表の列を選択し、その列だけを CSV または XLSX としてエクスポートします。コアボックスのコアでフルスピード実行します。コピー上で実行するため、開いているモデルは変更されません。</translation>
     </message>
     <message>
       <source>Compare…</source>
@@ -1004,6 +1004,14 @@
     <message>
       <source>How many units of each repair crew or tool are needed to meet an availability target with 95 % confidence, found with paired runs. Runs on copies; Apply writes the size in.</source>
       <translation>可用性目標を 95% の信頼度で満たすために、各修復班またはツールが何単位必要かを、ペア実行で求めます。コピー上で実行し、「適用」で数量を書き込みます。</translation>
+    </message>
+    <message>
+      <source>Patterns…</source>
+      <translation>パターン…</translation>
+    </message>
+    <message>
+      <source>Build a common arrangement from ordinary blocks: fault isolation, or a common cause that stops units that back each other up. Uses the selected blocks, or makes new ones. With a placed pattern selected, changes its answers.</source>
+      <translation>よくある構成を通常のブロックで作ります。故障の切り離し、または互いに補い合うユニットを同時に止める共通原因です。選択したブロックを使うか、新しく作ります。配置済みのパターンを選択しているときは、その設定を変更します。</translation>
     </message>
     <message>
       <source>Extract Hierarchy…</source>
@@ -1931,6 +1939,10 @@
     <message>
       <source>Crews…</source>
       <translation>修復班…</translation>
+    </message>
+    <message>
+      <source>Patterns…</source>
+      <translation>パターン…</translation>
     </message>
     <message>
       <source>Extract Hierarchy…</source>
@@ -3177,8 +3189,8 @@
       <translation>現在の実行の完了後に停止します…</translation>
     </message>
     <message>
-      <source>This model has no rates, block parameters, k-of-n nodes or spare pools to sweep.</source>
-      <translation>このモデルにはスイープする率、ブロックパラメータ、k-of-n ノード、予備品プールがありません。</translation>
+      <source>This model has no expressions, block parameters, k-of-n nodes or spare pools to sweep.</source>
+      <translation>このモデルにはスイープする式、ブロックパラメータ、k-of-n ノード、予備品プールがありません。</translation>
     </message>
     <message>
       <source>Look in:</source>
@@ -5465,6 +5477,14 @@ A logpoint shows Logged/Matched.</source>
       <translation>親レベル</translation>
     </message>
     <message>
+      <source>Edit Pattern…</source>
+      <translation>パターンを編集…</translation>
+    </message>
+    <message>
+      <source>Change the answers this pattern was built from</source>
+      <translation>このパターンを作ったときの設定を変更します</translation>
+    </message>
+    <message>
       <source>Open Hierarchy</source>
       <translation>階層を開く</translation>
     </message>
@@ -7257,6 +7277,14 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>コンポーネントタグは .rbd 形式に保存できないため、破棄されます。これらはナビゲーション用のメタデータにすぎず、モデルとその結果には影響しません。保持するには .rbds または .rbdz で保存してください。</translation>
     </message>
     <message>
+      <source>Pattern answers not supported in the .rbd format</source>
+      <translation>パターンの設定は .rbd 形式では保存できません</translation>
+    </message>
+    <message>
+      <source>The blocks of each pattern are saved, but the answers they were built from will be DROPPED: Edit Pattern will not be available when this .rbd file is reopened. The model and its results are unaffected. Save as .rbds to keep them.</source>
+      <translation>各パターンのブロックは保存されますが、作成時の設定は失われます。この .rbd ファイルを開き直すと「パターンを編集」は使えません。モデルと結果には影響しません。設定を残すには .rbds で保存してください。</translation>
+    </message>
+    <message>
       <source>Display unit not supported in the .rbd format</source>
       <translation>.rbd 形式では表示単位はサポートされません</translation>
     </message>
@@ -7317,8 +7345,8 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>インポートに失敗しました</translation>
     </message>
     <message>
-      <source>The sidecar (.raptor.json) beside the project was not used, so the model has only what the .awb file holds. AWB cannot hold costs, waits, flows, tags or rates: they are not in this model. The details give the reason.</source>
-      <translation>プロジェクトの横にある付属ファイル (.raptor.json) は使用されなかったため、モデルには .awb ファイルの内容だけが含まれます。AWB はコスト、待ち時間、フロー、タグ、率を保持できないため、これらはこのモデルにありません。理由は詳細に示されています。</translation>
+      <source>The sidecar (.raptor.json) beside the project was not used, so the model has only what the .awb file holds. AWB cannot hold costs, waits, flows, tags or expressions: they are not in this model. The details give the reason.</source>
+      <translation>プロジェクトの横にある付属ファイル (.raptor.json) は使用されなかったため、モデルには .awb ファイルの内容だけが含まれます。AWB はコスト、待ち時間、フロー、タグ、式を保持できないため、これらはこのモデルにありません。理由は詳細に示されています。</translation>
     </message>
     <message>
       <source>Part Library not supported in the .rbd format</source>
@@ -7861,8 +7889,8 @@ Download the latest edition from the documentation site, or reinstall from a pac
       <translation>システム設定</translation>
     </message>
     <message>
-      <source>Rates</source>
-      <translation>率</translation>
+      <source>Expressions</source>
+      <translation>式</translation>
     </message>
     <message>
       <source>Spare pools</source>
@@ -8859,8 +8887,12 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>ミッションのフェーズを追加、名前変更、削除します</translation>
     </message>
     <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>保存済みの率を使用するか、式を入力します（例：「0.00015 * 20000 / 8760  # 0.00015 故障/km、20000 km/年」）</translation>
+      <source>Use a saved expression, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>保存済みの式を使用するか、数式を入力します（例：「0.00015 * 20000 / 8760  # 0.00015 故障/km、20000 km/年」）</translation>
+    </message>
+    <message>
+      <source>Pattern:</source>
+      <translation>パターン:</translation>
     </message>
     <message>
       <source>Define Phases…</source>
@@ -9615,6 +9647,498 @@ Continue?</source>
       <translation>タグを置換</translation>
     </message>
     <message>
+      <source>Pattern diagram</source>
+      <translation>パターンの図</translation>
+    </message>
+    <message>
+      <source>In</source>
+      <translation>入口</translation>
+    </message>
+    <message>
+      <source>Isolation</source>
+      <translation>切り離し</translation>
+    </message>
+    <message>
+      <source>flow to each load</source>
+      <translation>各負荷へのフロー</translation>
+    </message>
+    <message>
+      <source>One ordinary block for each section. It fails with its section, and its repair time is the time to isolate.</source>
+      <translation>区間ごとに 1 つの通常のブロックです。区間と同時に故障し、その修復時間が切り離しまでの時間になります。</translation>
+    </message>
+    <message>
+      <source>line off</source>
+      <translation>全線停止</translation>
+    </message>
+    <message>
+      <source>Click to stop all units at once</source>
+      <translation>クリックすると全ユニットが同時に止まります</translation>
+    </message>
+    <message>
+      <source>failed</source>
+      <translation>故障</translation>
+    </message>
+    <message>
+      <source>Click to go to {name}</source>
+      <translation>クリックすると {name} に移動します</translation>
+    </message>
+    <message>
+      <source>{name}, {number} of {count}: click to make it fail</source>
+      <translation>{name}（{count} 個中 {number} 番目）: クリックすると故障します</translation>
+    </message>
+    <message>
+      <source>{count} blocks</source>
+      <translation>{count} ブロック</translation>
+    </message>
+    <message>
+      <source>{count} more</source>
+      <translation>ほか {count} 個</translation>
+    </message>
+    <message>
+      <source>{first} to {last}</source>
+      <translation>{first}～{last}</translation>
+    </message>
+    <message>
+      <source>no flow</source>
+      <translation>フローなし</translation>
+    </message>
+    <message>
+      <source>flow {flow}</source>
+      <translation>フロー {flow}</translation>
+    </message>
+    <message>
+      <source>stopped</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>{name} loses {flow} on average</source>
+      <translation>{name} の平均損失は {flow}</translation>
+    </message>
+    <message>
+      <source>Units needed</source>
+      <translation>必要なユニット数</translation>
+    </message>
+    <message>
+      <source>Upstream flow</source>
+      <translation>上流のフロー</translation>
+    </message>
+    <message>
+      <source>The common cause takes {amount} off the mean flow</source>
+      <translation>共通原因により平均フローが {amount} 減ります</translation>
+    </message>
+    <message>
+      <source>Make new blocks instead</source>
+      <translation>代わりに新しいブロックを作る</translation>
+    </message>
+    <message>
+      <source>Standard deviation. 0 makes the time fixed.</source>
+      <translation>標準偏差。0 にすると時間は固定です。</translation>
+    </message>
+    <message>
+      <source>You can then run it on its own and open it as one shape. Dissolving the hierarchy keeps the blocks and forgets the pattern.</source>
+      <translation>単独で実行でき、1 つの図形として開けます。階層を解除するとブロックは残り、パターンの情報は消えます。</translation>
+    </message>
+    <message>
+      <source>Time until units run again</source>
+      <translation>ユニットが再び動くまでの時間</translation>
+    </message>
+    <message>
+      <source>How many</source>
+      <translation>個数</translation>
+    </message>
+    <message>
+      <source>Blocks of the pattern</source>
+      <translation>パターンのブロック</translation>
+    </message>
+    <message>
+      <source>Flow amounts</source>
+      <translation>フロー量</translation>
+    </message>
+    <message>
+      <source>% of the upstream flow</source>
+      <translation>上流フローの %</translation>
+    </message>
+    <message>
+      <source>Flow entered as</source>
+      <translation>フローの入力方法</translation>
+    </message>
+    <message>
+      <source>Previous block</source>
+      <translation>前のブロック</translation>
+    </message>
+    <message>
+      <source>Next block</source>
+      <translation>次のブロック</translation>
+    </message>
+    <message>
+      <source>Go to block number</source>
+      <translation>番号のブロックへ移動</translation>
+    </message>
+    <message>
+      <source>More Runs</source>
+      <translation>実行を増やす</translation>
+    </message>
+    <message>
+      <source>Run it again for longer, for a narrower interval</source>
+      <translation>長く実行して区間を狭めます</translation>
+    </message>
+    <message>
+      <source>Choose Another Pattern</source>
+      <translation>別のパターンを選ぶ</translation>
+    </message>
+    <message>
+      <source>All units stop</source>
+      <translation>全ユニットが停止</translation>
+    </message>
+    <message>
+      <source>Isolated: the loads beyond it wait</source>
+      <translation>切り離し済み: その先の負荷は待機</translation>
+    </message>
+    <message>
+      <source>The second feed is on</source>
+      <translation>第 2 の供給が接続</translation>
+    </message>
+    <message>
+      <source>Repaired</source>
+      <translation>修復済み</translation>
+    </message>
+    <message>
+      <source>Back in service</source>
+      <translation>運転に復帰</translation>
+    </message>
+    <message>
+      <source>The isolation time takes {amount} off the mean flow</source>
+      <translation>切り離し時間により平均フローが {amount} 減ります</translation>
+    </message>
+    <message>
+      <source>Edit Pattern</source>
+      <translation>パターンを編集</translation>
+    </message>
+    <message>
+      <source>Patterns</source>
+      <translation>パターン</translation>
+    </message>
+    <message>
+      <source>What happens in your system?</source>
+      <translation>システムで何が起こりますか？</translation>
+    </message>
+    <message>
+      <source>Fault isolation</source>
+      <translation>故障の切り離し</translation>
+    </message>
+    <message>
+      <source>A fault stops a whole line until switches isolate it. Then only the loads beyond it wait for the repair.</source>
+      <translation>1 か所の故障で、スイッチが切り離すまで全線が止まります。その後は、その先の負荷だけが修復を待ちます。</translation>
+    </message>
+    <message>
+      <source>Pipes, cables, conveyors, data links</source>
+      <translation>配管、ケーブル、コンベヤ、データ回線</translation>
+    </message>
+    <message>
+      <source>Common cause</source>
+      <translation>共通原因</translation>
+    </message>
+    <message>
+      <source>Units back each other up, but one event or a shared weakness can stop all of them at once.</source>
+      <translation>ユニットは互いに補い合いますが、1 つの事象や共通の弱点で全部が同時に止まることがあります。</translation>
+    </message>
+    <message>
+      <source>Flood, shared supply, shared software, the same batch</source>
+      <translation>洪水、共有の供給源、共有ソフトウェア、同一ロット</translation>
+    </message>
+    <message>
+      <source>Time to isolate a fault</source>
+      <translation>故障の切り離しにかかる時間</translation>
+    </message>
+    <message>
+      <source>Then, time to the second feed</source>
+      <translation>その後、第 2 の供給までの時間</translation>
+    </message>
+    <message>
+      <source>Counted from the isolation. 0 if it is on at once.</source>
+      <translation>切り離しの時点から数えます。すぐに接続されるなら 0 です。</translation>
+    </message>
+    <message>
+      <source>Put the pattern in its own hierarchy</source>
+      <translation>パターンを専用の階層に入れる</translation>
+    </message>
+    <message>
+      <source>A field takes a number, a saved expression (@name) or a formula.</source>
+      <translation>数値、保存した式（@name）、または数式を入力できます。</translation>
+    </message>
+    <message>
+      <source>What can stop all units at once?</source>
+      <translation>全ユニットを同時に止めるものは何ですか？</translation>
+    </message>
+    <message>
+      <source>These are the blocks you selected. You can add more after the pattern is placed.</source>
+      <translation>選択したブロックです。パターンを配置した後で追加できます。</translation>
+    </message>
+    <message>
+      <source>Fails every</source>
+      <translation>故障間隔</translation>
+    </message>
+    <message>
+      <source>Repair time</source>
+      <translation>修復時間</translation>
+    </message>
+    <message>
+      <source>Select several rows to change them together.</source>
+      <translation>複数の行を選択すると、まとめて変更できます。</translation>
+    </message>
+    <message>
+      <source>Green: has flow. Brown: no flow, but not broken. Red: failed.</source>
+      <translation>緑: フローあり。茶: フローなし（故障ではない）。赤: 故障。</translation>
+    </message>
+    <message>
+      <source>Quick simulation</source>
+      <translation>クイックシミュレーション</translation>
+    </message>
+    <message>
+      <source>Simulate for the first</source>
+      <translation>最初からの期間</translation>
+    </message>
+    <message>
+      <source>Length of each quick run</source>
+      <translation>クイック実行 1 回の長さ</translation>
+    </message>
+    <message>
+      <source>What changes in the model</source>
+      <translation>モデルの変更内容</translation>
+    </message>
+    <message>
+      <source>Assumes switches that always work and a crew for every fault.</source>
+      <translation>スイッチは必ず動作し、故障ごとに作業班がいると仮定します。</translation>
+    </message>
+    <message>
+      <source>The units themselves do not fail when the cause does: they stop, and run again when it ends.</source>
+      <translation>原因が起きてもユニット自体は故障しません。停止し、原因がなくなると再び動きます。</translation>
+    </message>
+    <message>
+      <source>Place in Model</source>
+      <translation>モデルに配置</translation>
+    </message>
+    <message>
+      <source>The whole line is off</source>
+      <translation>全線が停止</translation>
+    </message>
+    <message>
+      <source>It fails alone</source>
+      <translation>単独で故障</translation>
+    </message>
+    <message>
+      <source>By hand, in the long run: {lost} of {full} lost.</source>
+      <translation>手計算の長期値: {full} のうち {lost} を損失。</translation>
+    </message>
+    <message>
+      <source>The two agree.</source>
+      <translation>両者は一致します。</translation>
+    </message>
+    <message>
+      <source>The simulation differs: it starts with new blocks and covers only the time you gave.</source>
+      <translation>シミュレーションの値は異なります。新品のブロックから始まり、指定した期間だけを対象にするためです。</translation>
+    </message>
+    <message>
+      <source>No blocks are selected, so the pattern makes new ones. To use blocks you already have, close this window and select them first.</source>
+      <translation>ブロックが選択されていないため、新しく作ります。既存のブロックを使うには、このウィンドウを閉じて先に選択してください。</translation>
+    </message>
+    <message>
+      <source>A fault stops the whole line until it is isolated. Then only the loads beyond it wait.</source>
+      <translation>1 か所の故障で、切り離すまで全線が止まります。その後は、その先の負荷だけが待ちます。</translation>
+    </message>
+    <message>
+      <source>The units back each other up, but one cause can stop them all.</source>
+      <translation>ユニットは互いに補い合いますが、1 つの原因で全部が止まることがあります。</translation>
+    </message>
+    <message>
+      <source>The far end can be fed another way</source>
+      <translation>末端に別の経路から供給できる</translation>
+    </message>
+    <message>
+      <source>An outside event, such as a flood or a lost shared supply</source>
+      <translation>洪水や共用供給の停止などの外部事象</translation>
+    </message>
+    <message>
+      <source>The same weakness in every unit (beta factor)</source>
+      <translation>全ユニットに共通の弱点（ベータ係数）</translation>
+    </message>
+    <message>
+      <source>Mean time between events</source>
+      <translation>事象間の平均時間</translation>
+    </message>
+    <message>
+      <source>Beta factor</source>
+      <translation>ベータ係数</translation>
+    </message>
+    <message>
+      <source>The share of a unit's failures that stop all units together. The common cause gets β × the geometric mean of the unit rates, and each exponential unit keeps the rest of its own.</source>
+      <translation>ユニットの故障のうち、全ユニットを同時に止めるものの割合です。共通原因の率は β × ユニットの率の幾何平均で、指数分布の各ユニットには残りの率が残ります。</translation>
+    </message>
+    <message>
+      <source>Sections</source>
+      <translation>区間</translation>
+    </message>
+    <message>
+      <source>Click a section to see what its failure does</source>
+      <translation>区間をクリックすると、故障の影響がわかります</translation>
+    </message>
+    <message>
+      <source>Click a unit, or the common cause, to make it fail</source>
+      <translation>ユニットまたは共通原因をクリックすると故障します</translation>
+    </message>
+    <message>
+      <source>of {count}</source>
+      <translation>/ {count}</translation>
+    </message>
+    <message>
+      <source>Flow, % of upstream</source>
+      <translation>フロー（上流の %）</translation>
+    </message>
+    <message>
+      <source>Flow {flow} of {full}</source>
+      <translation>フロー {flow} / {full}</translation>
+    </message>
+    <message>
+      <source>Simulating…</source>
+      <translation>シミュレーション中…</translation>
+    </message>
+    <message>
+      <source>The second feed adds {amount} to the mean flow, isolation time included</source>
+      <translation>第 2 の供給により平均フローが {amount} 増えます（切り離し時間を含む）</translation>
+    </message>
+    <message>
+      <source>Isolation takes {amount} off the mean flow, even with the second feed</source>
+      <translation>第 2 の供給があっても、切り離しにより平均フローが {amount} 減ります</translation>
+    </message>
+    <message>
+      <source>No figure by hand: {why}. The simulation covers it.</source>
+      <translation>手計算の値はありません: {why}。シミュレーションには反映されています。</translation>
+    </message>
+    <message>
+      <source>Changed by hand since the pattern set them: {cells}. Apply puts the pattern's own values back.</source>
+      <translation>パターンの設定後に手で変更された値: {cells}。「適用」するとパターンの値に戻ります。</translation>
+    </message>
+    <message>
+      <source>{what}, standard deviation</source>
+      <translation>{what}、標準偏差</translation>
+    </message>
+    <message>
+      <source>Name for new blocks</source>
+      <translation>新しいブロックの名前</translation>
+    </message>
+    <message>
+      <source>Section gives Section_1, Section_2 and so on. Blocks that are already in the model keep their names.</source>
+      <translation>Section と入力すると Section_1、Section_2 のようになります。モデルに既にあるブロックの名前は変わりません。</translation>
+    </message>
+    <message>
+      <source>Name for new load nodes</source>
+      <translation>新しい負荷ノードの名前</translation>
+    </message>
+    <message>
+      <source>Load gives Load_1, Load_2 and so on, one after each section.</source>
+      <translation>Load と入力すると Load_1、Load_2 のように、各区間の後に 1 つずつ付きます。</translation>
+    </message>
+    <message>
+      <source>{name} fails</source>
+      <translation>{name} が故障</translation>
+    </message>
+    <message>
+      <source>After {time} {units}</source>
+      <translation>{time} {units} 後</translation>
+    </message>
+    <message>
+      <source>Simulating… {percent} %</source>
+      <translation>シミュレーション中… {percent} %</translation>
+    </message>
+    <message>
+      <source>No failures in these runs</source>
+      <translation>この実行では故障がありません</translation>
+    </message>
+    <message>
+      <source>Mean flow {flow} of {full} ({percent} %), ± {ci}</source>
+      <translation>平均フロー {flow} / {full}（{percent} %）、± {ci}</translation>
+    </message>
+    <message>
+      <source>Without it: {flow}, ± {ci}</source>
+      <translation>パターンなし: {flow}、± {ci}</translation>
+    </message>
+    <message>
+      <source>{runs} runs of the pattern alone, all blocks new at the start, seed {seed}. ± is the 95 % interval.</source>
+      <translation>パターンだけを {runs} 回実行。開始時は全ブロックが新品、シード {seed}。± は 95 % 区間です。</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks will be used.</source>
+      <translation>選択した {count} 個のブロックを使います。</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks (showing {name})</source>
+      <translation>{count} 個のブロックを選択中（{name} を表示）</translation>
+    </message>
+    <message>
+      <source>Simulate for longer, or use more runs.</source>
+      <translation>期間を長くするか、実行回数を増やしてください。</translation>
+    </message>
+    <message>
+      <source>This block performs Preventive Maintenance</source>
+      <translation>このブロックは予防保全を実行する</translation>
+    </message>
+    <message>
+      <source>The block's own data, kept as it is. Change it in the Inspector.</source>
+      <translation>このブロック独自のデータはそのまま保持されます。変更はインスペクタで行います。</translation>
+    </message>
+    <message>
+      <source>A trigger starts this block's maintenance. It is kept as it is.</source>
+      <translation>このブロックの保全はトリガーで開始されます。そのまま保持されます。</translation>
+    </message>
+    <message>
+      <source>Enter failure as</source>
+      <translation>故障の入力方法</translation>
+    </message>
+    <message>
+      <source>Enter repair as</source>
+      <translation>修復の入力方法</translation>
+    </message>
+    <message>
+      <source>Enter as</source>
+      <translation>入力方法</translation>
+    </message>
+    <message>
+      <source>Mean time ({units})</source>
+      <translation>平均時間（{units}）</translation>
+    </message>
+    <message>
+      <source>Rate (per {units})</source>
+      <translation>率（{units} あたり）</translation>
+    </message>
+    <message>
+      <source>Pattern: {pattern}. Edit Pattern…</source>
+      <translation>パターン: {pattern}。パターンを編集…</translation>
+    </message>
+    <message>
+      <source>{pattern} pattern. Right-click and choose Edit Pattern… to change its answers.</source>
+      <translation>{pattern}のパターン。回答を変更するには、右クリックして「パターンを編集…」を選びます。</translation>
+    </message>
+    <message>
+      <source>Part of a {pattern} pattern. Right-click and choose Edit Pattern… to change its answers.</source>
+      <translation>{pattern}のパターンの一部。回答を変更するには、右クリックして「パターンを編集…」を選びます。</translation>
+    </message>
+    <message>
+      <source>Pattern placed. Undo takes all of it out. To change it, select it and choose Patterns…</source>
+      <translation>パターンを配置しました。「元に戻す」で全部取り消せます。変更するには、選択して「パターン…」を選んでください。</translation>
+    </message>
+    <message>
+      <source>Pattern placed. Connect it into the diagram.</source>
+      <translation>パターンを配置しました。図に接続してください。</translation>
+    </message>
+    <message>
+      <source>Place pattern</source>
+      <translation>パターンを配置</translation>
+    </message>
+    <message>
+      <source>Edit pattern</source>
+      <translation>パターンを編集</translation>
+    </message>
+    <message>
       <source>Phases:</source>
       <translation>フェーズ：</translation>
     </message>
@@ -9899,16 +10423,16 @@ Continue?</source>
       <translation>Advisor のメモをクリア</translation>
     </message>
     <message>
-      <source>Remove rate names, descriptions and formulas</source>
-      <translation>率の名前、説明、式を削除</translation>
+      <source>Remove expression names, descriptions and formulas</source>
+      <translation>式の名前、説明、数式を削除</translation>
     </message>
     <message>
       <source>Annotations:</source>
       <translation>注釈：</translation>
     </message>
     <message>
-      <source>&lt;b&gt;Residual risk:&lt;/b&gt; the copy still contains the structure, element IDs, links, positions, costs and all numerical data. Those can identify a system even without names. Keep names, comments, annotations, rate descriptions, project metadata or Advisor notes only when you mean to share that prose. Remove confidential costs from the source before sharing.</source>
-      <translation>&lt;b&gt;残留リスク：&lt;/b&gt;コピーには構造、要素 ID、リンク、位置、コスト、すべての数値データが残ります。これらは名前がなくてもシステムを特定できる可能性があります。名前、コメント、注釈、率の説明、プロジェクトのメタデータ、Advisor のメモは、その文章を共有する意図がある場合にのみ保持してください。共有する前に、機密のコストを元のファイルから削除してください。</translation>
+      <source>&lt;b&gt;Residual risk:&lt;/b&gt; the copy still contains the structure, element IDs, links, positions, costs and all numerical data. Those can identify a system even without names. Keep names, comments, annotations, expression descriptions, project metadata or Advisor notes only when you mean to share that prose. Remove confidential costs from the source before sharing.</source>
+      <translation>&lt;b&gt;残留リスク：&lt;/b&gt;コピーには構造、要素 ID、リンク、位置、コスト、すべての数値データが残ります。これらは名前がなくてもシステムを特定できる可能性があります。名前、コメント、注釈、式の説明、プロジェクトのメタデータ、Advisor のメモは、その文章を共有する意図がある場合にのみ保持してください。共有する前に、機密のコストを元のファイルから削除してください。</translation>
     </message>
     <message>
       <source>Choose file…</source>
@@ -9947,20 +10471,20 @@ Continue?</source>
       <translation>「%2」の %1 項目。グラフには %3 を描画します。見出しをクリックすると並べ替えます。</translation>
     </message>
     <message>
-      <source>Rate — Details</source>
-      <translation>率 — 詳細</translation>
+      <source>Expression — Details</source>
+      <translation>式 — 詳細</translation>
     </message>
     <message>
       <source>0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr</source>
       <translation>0.00015 * 20000 / 8760  # 0.00015 故障/km、20000 km/年</translation>
     </message>
     <message>
-      <source>Expression:</source>
-      <translation>式：</translation>
+      <source>Formula:</source>
+      <translation>数式：</translation>
     </message>
     <message>
-      <source>What this rate represents, e.g. "Highway failure rate". Markdown is supported.</source>
-      <translation>この率が表す内容（例：「高速道路の故障率」）。Markdown に対応しています。</translation>
+      <source>What this expression represents, e.g. "Highway failure rate". Markdown is supported.</source>
+      <translation>この式が表す内容（例：「高速道路の故障率」）。Markdown に対応しています。</translation>
     </message>
     <message>
       <source>Description preview</source>
@@ -9979,12 +10503,12 @@ Continue?</source>
       <translation>使用箇所：</translation>
     </message>
     <message>
-      <source>Use this rate</source>
-      <translation>この率を使用</translation>
+      <source>Use this expression</source>
+      <translation>この式を使用</translation>
     </message>
     <message>
-      <source>Nothing links to this rate.</source>
-      <translation>この率にリンクしているものはありません。</translation>
+      <source>Nothing links to this expression.</source>
+      <translation>この式にリンクしているものはありません。</translation>
     </message>
     <message>
       <source>Opening a new window…</source>
@@ -10787,8 +11311,8 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>階層へ移動</translation>
     </message>
     <message>
-      <source>Rates library — named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block. Renaming a rate rewrites the links that recorded the old name</source>
-      <translation>率ライブラリ — 名前付きで再利用可能な値の式（例：km/年の使用量から導出した故障率）です。故障パラメータ／修復パラメータのフィールドからリンクでき、ブロックごとに同じ導出を再入力する必要がありません。率の名前を変更すると、古い名前を記録していたリンクが書き換えられます</translation>
+      <source>Expressions library — named, reusable values and formulas (e.g. a failure rate derived from km/yr usage) that fields can link to with @Name instead of repeating the same derivation on every block. Renaming an expression rewrites the links that recorded the old name</source>
+      <translation>式ライブラリ — 名前付きで再利用可能な値と数式（例：km/年の使用量から導出した故障率）です。フィールドから @名前 でリンクでき、ブロックごとに同じ導出を繰り返す必要がありません。式の名前を変更すると、古い名前を記録していたリンクが書き換えられます</translation>
     </message>
     <message>
       <source>Align or evenly distribute the selected elements and annotations (select 2+ to align, 3+ to distribute)</source>
@@ -12785,10 +13309,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>修復後 LDT</translation>
     </message>
     <message>
-      <source>This block performs Preventive Maintenance</source>
-      <translation>このブロックは予防保全を実行する</translation>
-    </message>
-    <message>
       <source>PM Configuration</source>
       <translation>PM 設定</translation>
     </message>
@@ -13729,8 +14249,8 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>リソース…</translation>
     </message>
     <message>
-      <source>Rates…</source>
-      <translation>率…</translation>
+      <source>Expressions…</source>
+      <translation>式…</translation>
     </message>
     <message>
       <source>Triggers…</source>
@@ -14123,8 +14643,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>PM %1</translation>
     </message>
     <message>
-      <source>Use a saved rate or formula for %1</source>
-      <translation>%1 に保存済みの率または式を使用</translation>
+      <source>Use a saved expression or formula for %1</source>
+      <translation>%1 に保存済みの式または数式を使用</translation>
     </message>
     <message>
       <source>Unknown (%1)</source>
@@ -14733,6 +15253,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>%1 rates</source>
       <translation>%1 件の率</translation>
+    </message>
+    <message>
+      <source>%1 expression</source>
+      <translation>式 %1 件</translation>
+    </message>
+    <message>
+      <source>%1 expressions</source>
+      <translation>式 %1 件</translation>
     </message>
     <message>
       <source>%1 resource</source>
@@ -18925,8 +19453,8 @@ phase</source>
       <translation>コールドスタンバイ：商用電源の停電で起動する発電機</translation>
     </message>
     <message>
-      <source>Generators, UPS and PM; every figure from Rates</source>
-      <translation>発電機、UPS、PM。数値はすべて「率」から</translation>
+      <source>Generators, UPS and PM; every figure from Expressions</source>
+      <translation>発電機、UPS、PM。数値はすべて「式」から</translation>
     </message>
     <message>
       <source>Four stages, voting pumps, shared spare motors</source>
@@ -19817,8 +20345,8 @@ phase</source>
       <translation>答えに必要な試行数を求めます。指定した精度（可用性の場合は不稼働率）の信頼区間に入るまで、コピーを徐々に大きなバッチで実行し、次の実行の試行数を設定します。</translation>
     </message>
     <message>
-      <source>Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
-      <translation>1 つの数値の各値（故障または修復パラメータ、率、k-of-n ノードの k）ごとにモデルを 1 回実行し、結果を表とグラフで確認します。表の列を選択し、その列だけを CSV または XLSX としてエクスポートします。コアボックスのコアでフルスピード実行します。コピー上で実行するため、開いているモデルは変更されません。</translation>
+      <source>Run the model once per value of one number -- a failure or repair parameter, an expression, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
+      <translation>1 つの数値の各値（故障または修復パラメータ、式、k-of-n ノードの k）ごとにモデルを 1 回実行し、結果を表とグラフで確認します。表の列を選択し、その列だけを CSV または XLSX としてエクスポートします。コアボックスのコアでフルスピード実行します。コピー上で実行するため、開いているモデルは変更されません。</translation>
     </message>
     <message>
       <source>Run several models -- this one and others from disk -- with the same number of trials and compare their results, best in bold. Full speed, on the cores in the Cores box. Runs on copies: nothing is changed.</source>
@@ -19847,6 +20375,10 @@ phase</source>
     <message>
       <source>How many units of each repair crew or tool are needed to meet an availability target with 95 % confidence, found with paired runs. Runs on copies; Apply writes the size in.</source>
       <translation>可用性目標を 95% の信頼度で満たすために、各修復班またはツールが何単位必要かを、ペア実行で求めます。コピー上で実行し、「適用」で数量を書き込みます。</translation>
+    </message>
+    <message>
+      <source>Build a common arrangement from ordinary blocks: fault isolation, or a common cause that stops units that back each other up. Uses the selected blocks, or makes new ones. With a placed pattern selected, changes its answers.</source>
+      <translation>よくある構成を通常のブロックで作ります。故障の切り離し、または互いに補い合うユニットを同時に止める共通原因です。選択したブロックを使うか、新しく作ります。配置済みのパターンを選択しているときは、その設定を変更します。</translation>
     </message>
     <message>
       <source>Save the selected hierarchy as a standalone model (its input always available) and open it to run on its own. Shows what crosses the hierarchy's boundary and how each crossing is treated.</source>
@@ -21829,8 +22361,8 @@ Saved in the model; the simulation does not change.</source>
       <translation>フロー項目を編集</translation>
     </message>
     <message>
-      <source>Link copies to rates</source>
-      <translation>コピーを率にリンク</translation>
+      <source>Link copies to expressions</source>
+      <translation>コピーを式にリンク</translation>
     </message>
     <message>
       <source>Edit block cost</source>
@@ -23693,20 +24225,20 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>部品タイプ</translation>
     </message>
     <message>
-      <source>Edit rates</source>
-      <translation>レートを編集</translation>
+      <source>Edit expressions</source>
+      <translation>式を編集</translation>
     </message>
     <message>
-      <source>Rates — Use a Saved Rate</source>
-      <translation>率 — 保存済みの率を使用</translation>
+      <source>Expressions — Use a Saved Expression</source>
+      <translation>式 — 保存済みの式を使用</translation>
     </message>
     <message>
       <source>A plain number with no unit of its own: a field that links to it takes it as written.</source>
       <translation>単位を持たない単なる数値です。リンクした項目は、そのままの値を使用します。</translation>
     </message>
     <message>
-      <source>Delete Rate</source>
-      <translation>率を削除</translation>
+      <source>Delete Expression</source>
+      <translation>式を削除</translation>
     </message>
     <message>
       <source>Replace links with their current values</source>
@@ -25059,8 +25591,168 @@ The command line's `raptor set` takes the same text.</source>
       <translation>アンカーに対象が指定されていないため、何にも追従しません。アンカーを削除するか、対象を設定してください</translation>
     </message>
     <message>
-      <source>In</source>
-      <translation>入口</translation>
+      <source>Beta factor is not available: a unit with planned maintenance has a life that is not exponential. Its failure rate in service is not 1/mean life. Enter the mean time between common cause events.</source>
+      <translation>ベータ係数は使えません: 計画保全のあるユニットの寿命が指数分布ではなく、使用中の故障率が 1/平均寿命になりません。共通原因事象間の平均時間を入力してください。</translation>
+    </message>
+    <message>
+      <source>Beta factor is not available: the unit failure rates are too different. Enter the mean time between common cause events.</source>
+      <translation>ベータ係数は使えません: ユニットの故障率の差が大きすぎます。共通原因事象間の平均時間を入力してください。</translation>
+    </message>
+    <message>
+      <source>Beta factor is not available: every unit needs a life that varies and has a mean. Enter the mean time between common cause events.</source>
+      <translation>ベータ係数は使えません: どのユニットにも、ばらつきと平均のある寿命が必要です。共通原因事象間の平均時間を入力してください。</translation>
+    </message>
+    <message>
+      <source>Approximate. The units have different failure rates. The common cause uses β × the geometric mean rate. Each unit keeps its total failure rate. If the units are of different makes, use a lower β.</source>
+      <translation>近似値です。ユニットの故障率が異なります。共通原因には β × 率の幾何平均を使います。各ユニットの合計故障率は変わりません。メーカーが異なる場合は、小さい β を使ってください。</translation>
+    </message>
+    <message>
+      <source>Approximate. Some lives are not exponential. The common cause has a constant rate, β × the geometric mean of 1/mean life. Unit lives are not changed, so failures are slightly over-counted. For wear-out lives, a run shorter than the mean life can show far too many common cause failures. If you know the time between events, enter it instead.</source>
+      <translation>近似値です。指数分布でない寿命があります。共通原因の率は一定で、β × 1/平均寿命の幾何平均です。ユニットの寿命は変えないため、故障は少し多めに数えられます。摩耗型の寿命では、平均寿命より短い実行で共通原因故障が大幅に多く出ることがあります。事象間の時間がわかる場合は、それを入力してください。</translation>
+    </message>
+    <message>
+      <source>β is outside the usual range of 0.5% to 10%. Check its source.</source>
+      <translation>β が通常の範囲（0.5%～10%）の外です。出典を確認してください。</translation>
+    </message>
+    <message>
+      <source>The upstream flow</source>
+      <translation>上流のフロー</translation>
+    </message>
+    <message>
+      <source>The time to simulate</source>
+      <translation>シミュレーションの期間</translation>
+    </message>
+    <message>
+      <source>The time to isolate</source>
+      <translation>切り離しまでの時間</translation>
+    </message>
+    <message>
+      <source>The ± of the time to isolate</source>
+      <translation>切り離しまでの時間の ±</translation>
+    </message>
+    <message>
+      <source>The time until units run again</source>
+      <translation>ユニットが再び動くまでの時間</translation>
+    </message>
+    <message>
+      <source>The ± of the time until units run again</source>
+      <translation>ユニットが再び動くまでの時間の ±</translation>
+    </message>
+    <message>
+      <source>The upstream flow must be a whole number</source>
+      <translation>上流のフローは整数でなければなりません</translation>
+    </message>
+    <message>
+      <source>At least one block must carry some flow</source>
+      <translation>少なくとも 1 つのブロックにフローが必要です</translation>
+    </message>
+    <message>
+      <source>The time to the second feed</source>
+      <translation>第 2 の供給までの時間</translation>
+    </message>
+    <message>
+      <source>The ± of the time to the second feed</source>
+      <translation>第 2 の供給までの時間の ±</translation>
+    </message>
+    <message>
+      <source>A common cause needs at least two units</source>
+      <translation>共通原因には少なくとも 2 つのユニットが必要です</translation>
+    </message>
+    <message>
+      <source>The mean time between events</source>
+      <translation>事象間の平均時間</translation>
+    </message>
+    <message>
+      <source>there are too many different flows</source>
+      <translation>異なるフローの種類が多すぎます</translation>
+    </message>
+    <message>
+      <source>The beta factor must be between 0 and 100 %</source>
+      <translation>ベータ係数は 0～100 % の間でなければなりません</translation>
+    </message>
+    <message>
+      <source>Enter a name for the new blocks and nodes</source>
+      <translation>新しいブロックとノードの名前を入力してください</translation>
+    </message>
+    <message>
+      <source>changes with the phase</source>
+      <translation>フェーズによって変わります</translation>
+    </message>
+    <message>
+      <source>repair crews or other resources</source>
+      <translation>修理班などのリソース</translation>
+    </message>
+    <message>
+      <source>Some of this pattern's blocks were deleted, so it can no longer be edited as a pattern. Its blocks still work as they are</source>
+      <translation>このパターンのブロックの一部が削除されたため、パターンとして編集できません。ブロックはそのまま動作します</translation>
+    </message>
+    <message>
+      <source>Adds one ordinary block, Common_Cause, in series after the units.</source>
+      <translation>ユニットの後に、通常のブロック Common_Cause を直列に 1 つ追加します。</translation>
+    </message>
+    <message>
+      <source>Only blocks that the pattern made can be taken out of it. Delete the others on the canvas</source>
+      <translation>取り除けるのはパターンが作ったブロックだけです。ほかのブロックはキャンバスで削除してください</translation>
+    </message>
+    <message>
+      <source>New blocks go at the end</source>
+      <translation>新しいブロックは末尾に付きます</translation>
+    </message>
+    <message>
+      <source>Each unit keeps the rest of its own failure rate, so its mean life in the model is longer than the one you entered.</source>
+      <translation>各ユニットには残りの故障率が残るため、モデル内の平均寿命は入力値より長くなります。</translation>
+    </message>
+    <message>
+      <source>The quick simulation was stopped before a run ended</source>
+      <translation>クイックシミュレーションは、1 回の実行が終わる前に停止されました</translation>
+    </message>
+    <message>
+      <source>Select at least two blocks</source>
+      <translation>ブロックを 2 つ以上選択してください</translation>
+    </message>
+    <message>
+      <source>The blocks must be on one level of the diagram</source>
+      <translation>ブロックは図の同じレベルになければなりません</translation>
+    </message>
+    <message>
+      <source>Fault isolation needs blocks in one line: each must feed the next</source>
+      <translation>故障の切り離しには 1 列に並んだブロックが必要です。各ブロックが次のブロックに供給しなければなりません</translation>
+    </message>
+    <message>
+      <source>The loads of these blocks do not meet at one node or at the end of the level</source>
+      <translation>これらのブロックの負荷が、1 つのノードまたはレベルの終点で合流していません</translation>
+    </message>
+    <message>
+      <source>Fault isolation needs a load between the sections. Put a node after each block, with a link from it to the place where the flows meet</source>
+      <translation>故障の切り離しには、区間の間に負荷が必要です。各ブロックの後にノードを置き、フローの合流点へリンクしてください</translation>
+    </message>
+    <message>
+      <source>A common cause needs units side by side: all of them must feed the same node</source>
+      <translation>共通原因には並列のユニットが必要です。すべてが同じノードに供給しなければなりません</translation>
+    </message>
+    <message>
+      <source>The units must feed a node</source>
+      <translation>ユニットはノードに供給しなければなりません</translation>
+    </message>
+    <message>
+      <source>The links between these blocks go round in a loop</source>
+      <translation>これらのブロックの間のリンクがループになっています</translation>
+    </message>
+    <message>
+      <source>Outlet</source>
+      <translation>出口</translation>
+    </message>
+    <message>
+      <source>The last section needs a node after it before the line can be made longer</source>
+      <translation>線を延ばすには、最後の区間の後にノードが必要です</translation>
+    </message>
+    <message>
+      <source>The units must start from one place before one can be added</source>
+      <translation>追加するには、ユニットが同じ場所から始まっていなければなりません</translation>
+    </message>
+    <message>
+      <source>Only the last blocks can be taken out</source>
+      <translation>取り除けるのは末尾のブロックだけです</translation>
     </message>
     <message>
       <source>RAPTOR Studio %1</source>
@@ -25493,8 +26185,8 @@ Keep going with %2?</source>
       <translation>現在は %1。</translation>
     </message>
     <message>
-      <source>Rate  @%1</source>
-      <translation>率  @%1</translation>
+      <source>Expression  @%1</source>
+      <translation>式  @%1</translation>
     </message>
     <message>
       <source>Block  %1  (id %2)</source>
@@ -25529,8 +26221,8 @@ Keep going with %2?</source>
       <translation>このモデル — %1（未保存の編集を含む現在の状態）</translation>
     </message>
     <message>
-      <source>linked to @%1 — sweep the rate instead to move every block that uses it</source>
-      <translation>@%1 にリンクされています — これを使うすべてのブロックを変えるには、代わりに率をスイープしてください</translation>
+      <source>linked to @%1 — sweep the expression instead to move every block that uses it</source>
+      <translation>@%1 にリンクされています — これを使うすべてのブロックを変えるには、代わりに式をスイープしてください</translation>
     </message>
     <message>
       <source>Spare pool  %1</source>
@@ -26001,8 +26693,8 @@ Saved in the model; the simulation does not change.</source>
       <translation>このブロックの%3分布の%1パラメータ %2（単位はモデルの時間設定に従います）</translation>
     </message>
     <message>
-      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
-      <translation>リンク中: %1 の値は %2 です。数値を入力するとリンクを解除し、@率名 を入力すると別の率にリンクします。</translation>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Name to link it to another expression.</source>
+      <translation>リンク中: %1 の値は %2 です。数値を入力するとリンクを解除し、@名前 を入力すると別の式にリンクします。</translation>
     </message>
     <message>
       <source>%1 match(es)</source>
@@ -26173,12 +26865,12 @@ Full text: %1</source>
       <translation>コピーされなかった要素への依存関係 %1 件を破棄しました</translation>
     </message>
     <message>
-      <source>added rate(s) %1 that the copied fields use</source>
-      <translation>コピーしたフィールドが使う率 %1 を追加しました</translation>
+      <source>added expression(s) %1 that the copied fields use</source>
+      <translation>コピーしたフィールドが使う式 %1 を追加しました</translation>
     </message>
     <message>
-      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
-      <translation>率 %1 はこのモデルにありません。コピーしたフィールドはリンクなしで数値を保持します</translation>
+      <source>expression(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>式 %1 はこのモデルにありません。コピーしたフィールドはリンクなしで数値を保持します</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>
@@ -27177,6 +27869,10 @@ Click to select it on the diagram</source>
       <translation>故障影響 — %1 は%2のため、操作は不要です (%3)</translation>
     </message>
     <message>
+      <source>Failure Effects — %1 is Idle until what it depends on works again</source>
+      <translation>故障影響 — %1 は、依存先が再び動作するまでアイドルのままです</translation>
+    </message>
+    <message>
       <source>Failure Effects — %1 is %2, so a click does not fail it</source>
       <translation>故障影響 — %1 は%2のため、クリックしても故障しません</translation>
     </message>
@@ -27271,18 +27967,18 @@ Click to select it on the diagram</source>
       <translation>添付されたライブラリファイル %1 個</translation>
     </message>
     <message>
-      <source>%1 field formula(s)/rate link(s)</source>
-      <translation>項目の数式・率リンク %1 件</translation>
+      <source>%1 field formula(s)/expression link(s)</source>
+      <translation>項目の数式・式リンク %1 件</translation>
     </message>
     <message>
-      <source>%1 saved rate(s)</source>
-      <translation>保存済みの率 %1 件</translation>
+      <source>%1 saved expression(s)</source>
+      <translation>保存済みの式 %1 件</translation>
     </message>
     <message>
-      <source>The .rbd format has no way to store %1 -- only the plain computed numbers they produced. Continuing will save those plain values and PERMANENTLY drop the formulas/rates themselves (this model's own copy is untouched; only the .rbd FILE loses them). Save as .rbds instead to keep them.
+      <source>The .rbd format has no way to store %1 -- only the plain computed numbers they produced. Continuing will save those plain values and PERMANENTLY drop the formulas/expressions themselves (this model's own copy is untouched; only the .rbd FILE loses them). Save as .rbds instead to keep them.
 
 Continue and save plain values only?</source>
-      <translation>.rbd 形式は%1を保存できません -- 保存できるのは計算結果の数値だけです。続けると、その数値が保存され、数式や率そのものは完全に失われます（このモデル自体は変わりません。失われるのは .rbd ファイル側だけです）。残すには .rbds で保存してください。
+      <translation>.rbd 形式は%1を保存できません -- 保存できるのは計算結果の数値だけです。続けると、その数値が保存され、数式や式そのものは完全に失われます（このモデル自体は変わりません。失われるのは .rbd ファイル側だけです）。残すには .rbds で保存してください。
 
 続けて数値だけを保存しますか？</translation>
     </message>
@@ -27427,8 +28123,8 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
       <translation>データを入力… (%1)</translation>
     </message>
     <message>
-      <source>Use a saved rate or formula for %1 %2</source>
-      <translation>%1 %2 に保存済みの率または数式を使用</translation>
+      <source>Use a saved expression or formula for %1 %2</source>
+      <translation>%1 %2 に保存済みの式または数式を使用</translation>
     </message>
     <message>
       <source>%1 characters — the .rbd file format truncates names to 20 on save (.rbds keeps the full name).</source>
@@ -28139,60 +28835,60 @@ Apply anyway?</source>
       <translation>%1 を繰り返し</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with its current value.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 link replaced with its current value.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with its current values.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 link replaced with its current values.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with their current value.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 link replaced with their current value.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with their current values.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 link replaced with their current values.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with its current value.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 links replaced with its current value.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with its current values.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 links replaced with its current values.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with their current value.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 links replaced with their current value.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with their current values.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 links replaced with their current values.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
       <source>A plain number with no unit of its own: a field that links to it takes it as written, so a time is in %1 (the model's time unit).</source>
       <translation>単位を持たない単なる数値です。リンクした項目はそのままの値を使用するため、時間は%1（モデルの時間単位）になります。</translation>
     </message>
     <message>
-      <source>A rate named %1 already exists.</source>
-      <translation>%1 という名前の率はすでに存在します。</translation>
+      <source>An expression named %1 already exists.</source>
+      <translation>%1 という名前の式はすでに存在します。</translation>
     </message>
     <message>
-      <source>Rate %1 is used by %2 link: %3.
+      <source>Expression %1 is used by %2 link: %3.
 
-Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow a rate.</source>
-      <translation>率 %1 は %2 件のリンクで使われています：%3。
+Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow an expression.</source>
+      <translation>式 %1 は %2 件のリンクで使われています：%3。
 
-削除すると各リンクは現在の値に置き換えられます。項目の数値は残りますが、率には従わなくなります。</translation>
+削除すると各リンクは現在の値に置き換えられます。項目の数値は残りますが、式には従わなくなります。</translation>
     </message>
     <message>
-      <source>Rate %1 is used by %2 links: %3.
+      <source>Expression %1 is used by %2 links: %3.
 
-Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow a rate.</source>
-      <translation>率 %1 は %2 件のリンクで使われています：%3。
+Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow an expression.</source>
+      <translation>式 %1 は %2 件のリンクで使われています：%3。
 
-削除すると各リンクは現在の値に置き換えられます。項目の数値は残りますが、率には従わなくなります。</translation>
+削除すると各リンクは現在の値に置き換えられます。項目の数値は残りますが、式には従わなくなります。</translation>
     </message>
     <message>
       <source>Opened the example %1 as a new model — Save As to keep your changes</source>
@@ -29673,6 +30369,162 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>dependency target %1 %2 does not exist</source>
       <translation>依存先 %1 %2 が存在しません</translation>
+    </message>
+    <message>
+      <source>%1 must be a number above 0</source>
+      <translation>%1は 0 より大きい数でなければなりません</translation>
+    </message>
+    <message>
+      <source>%1 must be 0 or more</source>
+      <translation>%1は 0 以上でなければなりません</translation>
+    </message>
+    <message>
+      <source>%1: the flow</source>
+      <translation>%1: フロー</translation>
+    </message>
+    <message>
+      <source>%1 has planned maintenance</source>
+      <translation>%1 には計画保全があります</translation>
+    </message>
+    <message>
+      <source>The units needed must be a whole number from 1 to %1</source>
+      <translation>必要なユニット数は 1～%1 の整数でなければなりません</translation>
+    </message>
+    <message>
+      <source>One event stops all %1 units. This is usually pessimistic if one working unit is enough. It can be optimistic if most units must work and β came from data for pairs.</source>
+      <translation>1 つの事象で %1 個のユニットがすべて止まります。1 つ動けばよい場合は通常、悲観的です。大半が動く必要があり、β が 2 台組のデータによる場合は、楽観的になることがあります。</translation>
+    </message>
+    <message>
+      <source>%1: a flow must be a whole number, and %2 is not. Use a smaller flow unit, or change the values</source>
+      <translation>%1: フローは整数でなければなりませんが、%2 は整数ではありません。より小さいフロー単位を使うか、値を変えてください</translation>
+    </message>
+    <message>
+      <source>%1: enter a failure law with a mean above 0</source>
+      <translation>%1: 平均が 0 より大きい故障分布を入力してください</translation>
+    </message>
+    <message>
+      <source>%1: the repair time</source>
+      <translation>%1: 修復時間</translation>
+    </message>
+    <message>
+      <source>%1: the maintenance interval</source>
+      <translation>%1: 保全間隔</translation>
+    </message>
+    <message>
+      <source>%1: the maintenance time</source>
+      <translation>%1: 保全時間</translation>
+    </message>
+    <message>
+      <source>Beta factor is not available: %1 %2, so the common cause and the unit would not see the same exposure. Enter the mean time between common cause events.</source>
+      <translation>ベータ係数は使えません: %1 は%2。共通原因とユニットの曝露が同じになりません。共通原因事象間の平均時間を入力してください。</translation>
+    </message>
+    <message>
+      <source>%1 has a chance of failure instead of a life</source>
+      <translation>%1 には寿命ではなく故障確率が設定されています</translation>
+    </message>
+    <message>
+      <source>%1: isolation must take less time than the repair</source>
+      <translation>%1: 切り離しは修復より短くなければなりません</translation>
+    </message>
+    <message>
+      <source>%1 is not a pattern</source>
+      <translation>%1 はパターンではありません</translation>
+    </message>
+    <message>
+      <source>The repair time of each section in the model is now %1: the time until the second feed is on. The repair time you entered is kept with the pattern.</source>
+      <translation>モデル内の各区間の修理時間は %1 になりました。これは第 2 の供給が入るまでの時間です。入力した修理時間はパターンと一緒に保持されます。</translation>
+    </message>
+    <message>
+      <source>New values for %1.</source>
+      <translation>%1 に新しい値を設定します。</translation>
+    </message>
+    <message>
+      <source>%1 adds up the flows that reach it.</source>
+      <translation>%1 は流入するフローを合計します。</translation>
+    </message>
+    <message>
+      <source>Turns capacity analysis on, with %1 as the flow generated.</source>
+      <translation>容量分析を有効にし、フロー生成量を %1 にします。</translation>
+    </message>
+    <message>
+      <source>Adds %1 new blocks with their links.</source>
+      <translation>%1 個の新しいブロックとリンクを追加します。</translation>
+    </message>
+    <message>
+      <source>Adds the hierarchy %1: one ordinary block for each section (%2). Each stops the whole line while its section is isolated.</source>
+      <translation>階層 %1 を追加します。区間ごとに 1 つの通常のブロックです（%2 個）。区間を切り離す間、それぞれが全線を止めます。</translation>
+    </message>
+    <message>
+      <source>All of it is in the hierarchy %1.</source>
+      <translation>すべて階層 %1 に入ります。</translation>
+    </message>
+    <message>
+      <source>Takes out %1 block(s) at the end.</source>
+      <translation>末尾の %1 個のブロックを取り除きます。</translation>
+    </message>
+    <message>
+      <source>Adds %1 block(s) at the end: %2.</source>
+      <translation>末尾に %1 個のブロックを追加します: %2。</translation>
+    </message>
+    <message>
+      <source>RAPTOR's input rules refuse this: %1</source>
+      <translation>RAPTOR の入力規則により拒否されました: %1</translation>
+    </message>
+    <message>
+      <source>These blocks are already in a pattern. Use Edit Pattern instead (%1)</source>
+      <translation>これらのブロックはすでにパターンに入っています。「パターンを編集」を使ってください（%1）</translation>
+    </message>
+    <message>
+      <source>%1: %2 is %3, the pattern set %4</source>
+      <translation>%1: %2 は %3、パターンの設定値は %4</translation>
+    </message>
+    <message>
+      <source>%1 now needs %2 of %3.</source>
+      <translation>%1 は %3 のうち %2 を必要とします。</translation>
+    </message>
+    <message>
+      <source>The flow generated is now %1.</source>
+      <translation>フロー生成量は %1 になります。</translation>
+    </message>
+    <message>
+      <source>Replaces the starting block %1.</source>
+      <translation>最初のブロック %1 を置き換えます。</translation>
+    </message>
+    <message>
+      <source>The pattern cannot be run on its own: %1</source>
+      <translation>このパターンは単独で実行できません: %1</translation>
+    </message>
+    <message>
+      <source>%1 %2 is not in the model</source>
+      <translation>%1 %2 はモデルにありません</translation>
+    </message>
+    <message>
+      <source>%1 must have one link in</source>
+      <translation>%1 の入力リンクは 1 つでなければなりません</translation>
+    </message>
+    <message>
+      <source>%1 also feeds %2. Select all the %3 that meet there</source>
+      <translation>%1 も %2 に供給しています。そこで合流する%3をすべて選択してください</translation>
+    </message>
+    <message>
+      <source>%1 must have one link out</source>
+      <translation>%1 の出力リンクは 1 つでなければなりません</translation>
+    </message>
+    <message>
+      <source>The pattern cannot have a hierarchy of its own here: %1 You can place it without one</source>
+      <translation>ここではパターンに専用の階層を作れません: %1 階層なしで配置できます</translation>
+    </message>
+    <message>
+      <source>The pattern cannot have a hierarchy of its own here: %1</source>
+      <translation>ここではパターンに専用の階層を作れません: %1</translation>
+    </message>
+    <message>
+      <source>Fault isolation needs blocks in one line: %1 does not feed %2</source>
+      <translation>故障の切り離しには 1 列に並んだブロックが必要です。%1 は %2 に供給していません</translation>
+    </message>
+    <message>
+      <source>%1 must have one link in and one out</source>
+      <translation>%1 の入力リンクと出力リンクはそれぞれ 1 つでなければなりません</translation>
     </message>
   </context>
   <context>

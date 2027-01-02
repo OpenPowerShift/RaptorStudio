@@ -9,8 +9,8 @@ check.*
 ////
 Checks (2026-12-27), raptor 0.12.0. Server: raptor mcp --workspace WS
 --allow-read DIR (stdio), driven by a Python MCP client (mcp 2.3.0):
-initialize, tools/list (111 tools), tools/call. DIR holds Hillside.rbds
-(WindFarm9 + rate:Crew_response=9, ch-cli) and update-2027Q1.txt. Every
+initialize, tools/list (114 tools), tools/call. DIR holds Hillside.rbds
+(WindFarm9 + expression:Crew_response=9, ch-cli) and update-2027Q1.txt. Every
 call and result in this chapter is from that session; the model and run
 ids are its own.
 - open_model("Hillside.rbds"): 88 blocks, 30 nodes. estimate_runtime
@@ -127,7 +127,7 @@ The RAPTOR Studio MCP server uses the same engine as the GUI and the
 it asks the engine, and you can repeat each tool call. Some numbers in
 an answer are the assistant's own arithmetic on a result, for example a
 sum, a share or hours a year. Check those numbers yourself. The server
-has 111 tools in nine groups: workspace and lifecycle, build and edit,
+has 114 tools in nine groups: workspace and lifecycle, build and edit,
 analysis, part types and libraries, simulation and what-if, diagram and
 annotations, results and tables, meta and documentation, and project
 health, sharing and versions. `read_doc` and `search_docs` read this
@@ -463,7 +463,7 @@ miss 97 %.
   `recommend_changes` says which measure its verdicts are judged by.
 * *The conversation leaves your computer.* The server runs locally, but
   its results go to the assistant's provider, and a result can carry
-  the model's notes, such as Hillside's rate descriptions. If a contract
+  the model's notes, such as Hillside's expression descriptions. If a contract
   forbids that, give the assistant the share-safe copy of
   <<ch-model-management>>: it gives the same digits.
 * *Words are not results.* Keep the run ids and tool calls with the

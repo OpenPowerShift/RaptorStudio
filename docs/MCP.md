@@ -24,7 +24,7 @@ The server is named `raptor-studio`. Its entry points are
 ## At a glance
 
 <!-- BEGIN GENERATED FACTS (tools/gen_mcp_reference.py) -->
-- **111 tools** in 9 task groups.  With `--no-render`, which hides the PNG diagram tool, the server exposes **110**.
+- **114 tools** in 9 task groups.  With `--no-render`, which hides the PNG diagram tool, the server exposes **113**.
 - **8 resources** (fixed URIs and templates) and **3 prompts**.
 - The tutorial book has **32 chapters**; the MCP chapter is book chapter 31 of 32 (source `new_docs/chapters/ch16-mcp.adoc`).
 <!-- END GENERATED FACTS -->
@@ -557,7 +557,7 @@ changes defaults only, not blocks already in the model.
   `delete_elements`;
 - behaviour: `configure_sparing`, `configure_maintenance`,
   `configure_phases`, `configure_system`, `manage_spare_pools`,
-  `manage_resources`, `manage_triggers`, `manage_rates`;
+  `manage_resources`, `manage_triggers`, `manage_expressions`;
 - inspect: `describe_model`, `get_element`, `diff_models`, and
   `list_hierarchies` (every level's id, name, parent, depth and block
   count; the ids are what `parent`/`level` take).
@@ -643,8 +643,8 @@ their hierarchy. A duplicate name or an unknown code is refused; a problem
 that can be recovered (a `parent` that names no hierarchy) comes back in
 `warnings`.
 
-**Keep the derivation with a rate.** When you know where a number comes from,
-store it as a rate: `manage_rates` with `action="add"`, a `name`, an `expr`
+**Keep the derivation with an expression.** When you know where a number comes from,
+store it as an expression: `manage_expressions` with `action="add"`, a `name`, an `expr`
 and a `description`, for example a pump that fails 0.00015 times a km and runs
 20,000 km a year:
 
@@ -702,6 +702,25 @@ goes down, the block reacts instead of going on with its own draws.
 - The same importer is `raptor import-table MODEL WORKBOOK` (dry run) with
   `--in-place` to write, and **Data ▸ Import Table…** in the application,
   where the whole import is one undo step.
+
+<a id="patterns"></a>
+
+### Patterns
+
+- `place_pattern` builds *fault isolation* (a fault stops a whole line until it
+  is isolated) or a *common cause* (units that back each other up all stop at
+  once) from ordinary blocks: on `blocks` the model has, or on new ones.
+  `preview=true` returns what would change, and `runs` adds a quick simulation
+  of the pattern alone, with and without its effect.
+- `edit_pattern` changes some of its `settings` later. It stops when somebody
+  changed a value by hand since, and names it; `overwrite=true` replaces it.
+- `list_patterns` gives each pattern's reference, blocks and answers.
+- Flows and times are in the model's own units. A setting can be a saved expression
+  (`"@Name"`) or a formula. `notes` holds the limits of a beta factor: read it
+  before you quote a result.
+- From a shell: `raptor pattern MODEL
+  fault-isolation|common-cause|edit|list`. In the application: **Model ▸
+  Patterns…**.
 
 <a id="tags"></a>
 
@@ -1119,7 +1138,7 @@ file name, so a cached image can never be stale.
 
 - `project_health` reports what is in a model (counts per element type), the
   validator's findings, and the review questions: unnamed or duplicate
-  elements, unused pools, annotations, comments, rate and formula prose.
+  elements, unused pools, annotations, comments, expression and formula prose.
   Nothing is run or changed.
 - `share_safe_copy` writes a copy with the identifying prose removed and the
   numbers intact, so it still simulates the same system. Every flag names one
@@ -1292,7 +1311,7 @@ directories.
 - **Ask for comparisons.** "Compare this with and without a spare pool",
   "sweep the repair time from 4 to 24 hours" or "what if the pitch life is
   3,500 h?" (`what_if`, paired trials) say more than one run.
-- **Keep derivations** as rates with a description (see
+- **Keep derivations** as expressions with a description (see
   [Build or edit a model](#build-edit)).
 - **Use `--read-only` to explore** the examples: nothing can be changed.
 - **Say the units.** The engine is unit-less: the model says what one unit of
@@ -1430,7 +1449,7 @@ open the file in the other.
 ### How does `.rbds` differ from `.rbd`?
 
 `.rbds` is the JSON format of RAPTOR Studio: everything `.rbd` holds, without
-loss, plus rates, formulas, display units, tags, annotations, versions and the
+loss, plus expressions, formulas, display units, tags, annotations, versions and the
 canvas view. It is the server's default. `.rbd` is the older fixed-column text
 format of Raptor 7, kept for interchange.
 

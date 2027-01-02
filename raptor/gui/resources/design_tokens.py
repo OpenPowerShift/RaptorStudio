@@ -592,7 +592,12 @@ _scale_css = scale_stylesheet
 
 
 def _build_stylesheet(c: dict) -> str:
+    # No platform icons on the buttons of a dialog: they are drawn for a light
+    # theme (a black cross on dark), and only some platforms have them.
     return f"""
+    QDialogButtonBox {{
+        dialogbuttonbox-buttons-have-icons: 0;
+    }}
     QMainWindow {{
         background-color: {c['canvas']};
     }}
@@ -890,6 +895,17 @@ def _build_stylesheet(c: dict) -> str:
     QToolButton#DialogHelpButton:focus {{
         color: {c['text']};
         border: 1px solid {c['accent']};
+    }}
+    QPushButton#PatternBar {{
+        padding: 4px 10px;
+        font-weight: 600;
+        color: {c['text']};
+        background: {c['surface']};
+        border: 1px solid {c['relationship']};
+        border-radius: 4px;
+    }}
+    QPushButton#PatternBar:hover, QPushButton#PatternBar:focus {{
+        background: {c['group_header']};
     }}
     QToolButton#CanvasZoomChip {{
         padding: 2px 6px;

@@ -945,7 +945,11 @@ def failure_effects(
     Each call is an **independent scenario starting from the all-good
     state**: it does not accumulate failures across calls.  To test
     several simultaneous failures, name them all in one `fail` list; a
-    `repair` can only undo a failure named in the same call.
+    `repair` can only undo a failure of the same call: one named in `fail`,
+    or a block that a dependency forced down because of it. A dependency
+    only starts a failure or maintenance (it is edge-triggered), so a run
+    also repairs that block while the element it depends on stays failed.
+    A block that a dependency made Idle waits for that element.
     """
     ws = context.workspace()
     from raptor.api.analyse import failure_effects as fev

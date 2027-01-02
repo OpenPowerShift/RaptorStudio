@@ -59,7 +59,7 @@ class HelpMixin(_Base):
         if path is None:
             self._statusbar.showMessage(
                 "The PDF manual is not installed with this copy.", 6000)
-            msg = QMessageBox(self)
+            msg = QMessageBox(QApplication.activeModalWidget() or self)
             msg.setIcon(QMessageBox.Icon.Warning)
             msg.setWindowTitle("PDF manual not found")
             msg.setText(
@@ -130,8 +130,10 @@ class HelpMixin(_Base):
             return
         # Non-modal on purpose: a modal dialog pumping events after
         # WebEngine has spun up can crash, so a status note and a
-        # non-blocking box avoid that path.
-        msg = QMessageBox(self)
+        # non-blocking box avoid that path. It belongs to the dialog that
+        # asked: a modal one blocks every other window, so a box of the main
+        # window could not be closed.
+        msg = QMessageBox(QApplication.activeModalWidget() or self)
         msg.setIcon(QMessageBox.Icon.Warning)
         msg.setWindowTitle("Help page not found")
         from raptor.bundled import help_site_root

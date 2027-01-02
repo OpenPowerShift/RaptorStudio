@@ -378,7 +378,8 @@ Buy a third set for load growth.
 * *Load step.* A set that takes 750 kW at once can stall.
 * *Tests can cause faults*, for example a breaker left open.
 * *Common cause.* One fuel tank, a flooded basement, the start batteries
-  and their charger can stop both sets. Real outages cluster in storms.
+  and their charger can stop both sets. Real outages cluster in storms. To add a common cause,
+  draw a cause block or use the *Patterns* tool (<<ch-dependency>>).
 * *One load.* Either set carries all of it, and the 10-second gaps count
   as dark though a UPS covers the theatres. If the load grows past one
   set, the plant needs 2 of 3 (<<ch-voting>>).

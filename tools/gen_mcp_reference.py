@@ -104,7 +104,7 @@ TOOL_CATEGORY: dict[str, str] = {
     "undo_last_edit": "build-edit",
     "redo_last_edit": "build-edit",
     "configure_block_defaults": "build-edit",
-    "manage_rates": "build-edit",
+    "manage_expressions": "build-edit",
     "configure_sparing": "build-edit",
     "configure_maintenance": "build-edit",
     "configure_phases": "build-edit",
@@ -185,6 +185,10 @@ TOOL_CATEGORY: dict[str, str] = {
     "snapshot_version": "project",
     "label_version": "project",
     "restore_version": "project",
+    # Patterns
+    "list_patterns": "build-edit",
+    "place_pattern": "build-edit",
+    "edit_pattern": "build-edit",
     # Tags
     "list_tags": "build-edit",
     "tag_elements": "build-edit",
@@ -276,7 +280,7 @@ EXAMPLES: dict[str, dict[str, Any]] = {
     "configure_block_defaults": {"action": "set", "fail_dist": 4,
                                  "fail_params": [1000],
                                  "repair_dist": 4, "repair_params": [10]},
-    "manage_rates": {"model_id": "<model_id>", "action": "add",
+    "manage_expressions": {"model_id": "<model_id>", "action": "add",
                      "name": "Pump failure rate", "expr": "1/1000",
                      "description": "Pump MTBF is 1,000 h"},
     "configure_sparing": {"model_id": "<model_id>", "selector": "Pump",
@@ -315,6 +319,13 @@ EXAMPLES: dict[str, dict[str, Any]] = {
     "restore_version": {"model_id": "<model_id>",
                         "snapshot_id": "<snapshot_id>",
                         "output": "restored/pump.rbds"},
+    "list_patterns": {"model_id": "<model_id>"},
+    "place_pattern": {"model_id": "<model_id>", "kind": "common_cause",
+                      "blocks": ["Pump_A", "Pump_B"],
+                      "settings": {"needed": 1, "beta": 5, "restore": 48},
+                      "preview": True, "runs": 500},
+    "edit_pattern": {"model_id": "<model_id>", "pattern": "Fault_Isolation",
+                     "settings": {"isolate": 2}},
     "list_tags": {"model_id": "<model_id>", "within": 900},
     "describe_tag": {"model_id": "<model_id>", "tag": "rotating",
                      "colour": "#2E7D32", "description": "Moving parts"},
@@ -634,6 +645,14 @@ RETURN_NOTES: dict[str, str] = {
     "import_table_data": "The same object with `applied` true and only "
                          "the changes that were written; an error in any "
                          "row refuses the whole import.",
+    "list_patterns": "`{patterns: [{pattern, name, kind, blocks, answers, "
+                     "hand_edits, problem}], count}`.",
+    "place_pattern": "`{pattern, name, kind, blocks, preview, connected, "
+                     "changes, notes, full_flow, hand_lost_flow, "
+                     "no_hand_reason, simulation}`; `simulation` has the mean "
+                     "flow with and without the pattern, each with its 95 % "
+                     "interval.",
+    "edit_pattern": "As `place_pattern`, with `replaced_hand_edits`.",
     "list_tags": "`{tags: [{tag, colour, description, elements}], count, "
                  "within}`.",
     "describe_tag": "`{tag, colour, description, elements}`.",

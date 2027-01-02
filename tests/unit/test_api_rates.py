@@ -347,7 +347,7 @@ class TestDeleteLinkedRate:
             delete_rate(workspace, motor_model, "Highway")
         msg = str(err.value)
         assert "still used by 3 link(s)" in msg
-        assert "Armature (RParam1)" in msg and "rate Derived" in msg
+        assert "Armature (RParam1)" in msg and "expression Derived" in msg
         assert "replace_links" in msg
         assert [r["name"] for r in workspace.get(motor_model).rbd.rates] \
             == ["Highway", "Derived"]

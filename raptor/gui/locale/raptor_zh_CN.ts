@@ -946,8 +946,8 @@
       <translation>扫描…</translation>
     </message>
     <message>
-      <source>Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
-      <translation>针对一个数值的每个取值运行一次模型——故障或修复参数、速率、k-of-n 节点的 k——并以表格和图表查看结果。选择表格的列，然后仅将这些列导出为 CSV 或 XLSX。使用“核心”框中指定的核心全速运行。在副本上运行：打开的模型不会被更改。</translation>
+      <source>Run the model once per value of one number -- a failure or repair parameter, an expression, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
+      <translation>针对一个数值的每个取值运行一次模型——故障或修复参数、表达式、k-of-n 节点的 k——并以表格和图表查看结果。选择表格的列，然后仅将这些列导出为 CSV 或 XLSX。使用“核心”框中指定的核心全速运行。在副本上运行：打开的模型不会被更改。</translation>
     </message>
     <message>
       <source>Compare…</source>
@@ -1004,6 +1004,14 @@
     <message>
       <source>How many units of each repair crew or tool are needed to meet an availability target with 95 % confidence, found with paired runs. Runs on copies; Apply writes the size in.</source>
       <translation>要以 95% 置信度达到可用性目标，每种修复班组或工具各需要多少个，通过配对运行确定。在副本上运行；“应用”会写入数量。</translation>
+    </message>
+    <message>
+      <source>Patterns…</source>
+      <translation>模式…</translation>
+    </message>
+    <message>
+      <source>Build a common arrangement from ordinary blocks: fault isolation, or a common cause that stops units that back each other up. Uses the selected blocks, or makes new ones. With a placed pattern selected, changes its answers.</source>
+      <translation>用普通的块搭建常见结构：故障隔离，或使互为备用的单元同时停止的共因。使用所选的块，或新建块。如果选中了已放置的模式，则修改它的设置。</translation>
     </message>
     <message>
       <source>Extract Hierarchy…</source>
@@ -1931,6 +1939,10 @@
     <message>
       <source>Crews…</source>
       <translation>班组…</translation>
+    </message>
+    <message>
+      <source>Patterns…</source>
+      <translation>模式…</translation>
     </message>
     <message>
       <source>Extract Hierarchy…</source>
@@ -3177,8 +3189,8 @@
       <translation>当前运行结束后停止…</translation>
     </message>
     <message>
-      <source>This model has no rates, block parameters, k-of-n nodes or spare pools to sweep.</source>
-      <translation>此模型没有可扫描的速率、块参数、k-of-n 节点或备件池。</translation>
+      <source>This model has no expressions, block parameters, k-of-n nodes or spare pools to sweep.</source>
+      <translation>此模型没有可扫描的表达式、块参数、k-of-n 节点或备件池。</translation>
     </message>
     <message>
       <source>Look in:</source>
@@ -5465,6 +5477,14 @@ A logpoint shows Logged/Matched.</source>
       <translation>上一级</translation>
     </message>
     <message>
+      <source>Edit Pattern…</source>
+      <translation>编辑模式…</translation>
+    </message>
+    <message>
+      <source>Change the answers this pattern was built from</source>
+      <translation>修改搭建此模式时所用的设置</translation>
+    </message>
+    <message>
       <source>Open Hierarchy</source>
       <translation>打开层次</translation>
     </message>
@@ -7257,6 +7277,14 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>部件标签无法存储在 .rbd 格式中，将会被丢弃。它们只是导航元数据；模型及其结果不受影响。另存为 .rbds 或 .rbdz 以保留它们。</translation>
     </message>
     <message>
+      <source>Pattern answers not supported in the .rbd format</source>
+      <translation>.rbd 格式不支持模式设置</translation>
+    </message>
+    <message>
+      <source>The blocks of each pattern are saved, but the answers they were built from will be DROPPED: Edit Pattern will not be available when this .rbd file is reopened. The model and its results are unaffected. Save as .rbds to keep them.</source>
+      <translation>每个模式的块都会保存，但搭建它们所用的设置将会丢失：重新打开此 .rbd 文件后，“编辑模式”将不可用。模型及其结果不受影响。要保留设置，请另存为 .rbds。</translation>
+    </message>
+    <message>
       <source>Display unit not supported in the .rbd format</source>
       <translation>.rbd 格式不支持显示单位</translation>
     </message>
@@ -7317,8 +7345,8 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>导入失败</translation>
     </message>
     <message>
-      <source>The sidecar (.raptor.json) beside the project was not used, so the model has only what the .awb file holds. AWB cannot hold costs, waits, flows, tags or rates: they are not in this model. The details give the reason.</source>
-      <translation>未使用项目旁边的附属文件 (.raptor.json)，因此模型只包含 .awb 文件中的内容。AWB 无法保存成本、等待时间、流量、标签或速率：它们不在此模型中。详细信息中给出了原因。</translation>
+      <source>The sidecar (.raptor.json) beside the project was not used, so the model has only what the .awb file holds. AWB cannot hold costs, waits, flows, tags or expressions: they are not in this model. The details give the reason.</source>
+      <translation>未使用项目旁边的附属文件 (.raptor.json)，因此模型只包含 .awb 文件中的内容。AWB 无法保存成本、等待时间、流量、标签或表达式：它们不在此模型中。详细信息中给出了原因。</translation>
     </message>
     <message>
       <source>Part Library not supported in the .rbd format</source>
@@ -7861,8 +7889,8 @@ Download the latest edition from the documentation site, or reinstall from a pac
       <translation>系统设置</translation>
     </message>
     <message>
-      <source>Rates</source>
-      <translation>速率</translation>
+      <source>Expressions</source>
+      <translation>表达式</translation>
     </message>
     <message>
       <source>Spare pools</source>
@@ -8859,8 +8887,12 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>添加、重命名或删除任务阶段</translation>
     </message>
     <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>使用已保存的速率，或输入公式（例如“0.00015 * 20000 / 8760  # 0.00015 故障/km, 20000 km/年”）</translation>
+      <source>Use a saved expression, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>使用已保存的表达式，或输入公式（例如“0.00015 * 20000 / 8760  # 0.00015 故障/km, 20000 km/年”）</translation>
+    </message>
+    <message>
+      <source>Pattern:</source>
+      <translation>模式：</translation>
     </message>
     <message>
       <source>Define Phases…</source>
@@ -9615,6 +9647,498 @@ Continue?</source>
       <translation>替换标签</translation>
     </message>
     <message>
+      <source>Pattern diagram</source>
+      <translation>模式图</translation>
+    </message>
+    <message>
+      <source>In</source>
+      <translation>入口</translation>
+    </message>
+    <message>
+      <source>Isolation</source>
+      <translation>隔离</translation>
+    </message>
+    <message>
+      <source>flow to each load</source>
+      <translation>流向各负荷的流量</translation>
+    </message>
+    <message>
+      <source>One ordinary block for each section. It fails with its section, and its repair time is the time to isolate.</source>
+      <translation>每个区段对应一个普通块。它与所属区段同时故障，其修复时间就是隔离时间。</translation>
+    </message>
+    <message>
+      <source>line off</source>
+      <translation>全线停止</translation>
+    </message>
+    <message>
+      <source>Click to stop all units at once</source>
+      <translation>单击可使所有单元同时停止</translation>
+    </message>
+    <message>
+      <source>failed</source>
+      <translation>故障</translation>
+    </message>
+    <message>
+      <source>Click to go to {name}</source>
+      <translation>单击转到 {name}</translation>
+    </message>
+    <message>
+      <source>{name}, {number} of {count}: click to make it fail</source>
+      <translation>{name}，第 {number} 个，共 {count} 个：单击使其故障</translation>
+    </message>
+    <message>
+      <source>{count} blocks</source>
+      <translation>{count} 个块</translation>
+    </message>
+    <message>
+      <source>{count} more</source>
+      <translation>另有 {count} 个</translation>
+    </message>
+    <message>
+      <source>{first} to {last}</source>
+      <translation>{first} 至 {last}</translation>
+    </message>
+    <message>
+      <source>no flow</source>
+      <translation>无流量</translation>
+    </message>
+    <message>
+      <source>flow {flow}</source>
+      <translation>流量 {flow}</translation>
+    </message>
+    <message>
+      <source>stopped</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>{name} loses {flow} on average</source>
+      <translation>{name} 平均损失 {flow}</translation>
+    </message>
+    <message>
+      <source>Units needed</source>
+      <translation>所需单元数</translation>
+    </message>
+    <message>
+      <source>Upstream flow</source>
+      <translation>上游流量</translation>
+    </message>
+    <message>
+      <source>The common cause takes {amount} off the mean flow</source>
+      <translation>共因使平均流量减少 {amount}</translation>
+    </message>
+    <message>
+      <source>Make new blocks instead</source>
+      <translation>改为新建块</translation>
+    </message>
+    <message>
+      <source>Standard deviation. 0 makes the time fixed.</source>
+      <translation>标准差。设为 0 则时间固定。</translation>
+    </message>
+    <message>
+      <source>You can then run it on its own and open it as one shape. Dissolving the hierarchy keeps the blocks and forgets the pattern.</source>
+      <translation>这样可以单独运行它，并作为一个图形打开。解散该层级会保留块，但不再记住模式。</translation>
+    </message>
+    <message>
+      <source>Time until units run again</source>
+      <translation>单元恢复运行前的时间</translation>
+    </message>
+    <message>
+      <source>How many</source>
+      <translation>数量</translation>
+    </message>
+    <message>
+      <source>Blocks of the pattern</source>
+      <translation>模式中的块</translation>
+    </message>
+    <message>
+      <source>Flow amounts</source>
+      <translation>流量值</translation>
+    </message>
+    <message>
+      <source>% of the upstream flow</source>
+      <translation>上游流量的百分比</translation>
+    </message>
+    <message>
+      <source>Flow entered as</source>
+      <translation>流量输入方式</translation>
+    </message>
+    <message>
+      <source>Previous block</source>
+      <translation>上一个块</translation>
+    </message>
+    <message>
+      <source>Next block</source>
+      <translation>下一个块</translation>
+    </message>
+    <message>
+      <source>Go to block number</source>
+      <translation>转到指定编号的块</translation>
+    </message>
+    <message>
+      <source>More Runs</source>
+      <translation>更多运行</translation>
+    </message>
+    <message>
+      <source>Run it again for longer, for a narrower interval</source>
+      <translation>延长运行以缩小区间</translation>
+    </message>
+    <message>
+      <source>Choose Another Pattern</source>
+      <translation>选择其他模式</translation>
+    </message>
+    <message>
+      <source>All units stop</source>
+      <translation>所有单元停止</translation>
+    </message>
+    <message>
+      <source>Isolated: the loads beyond it wait</source>
+      <translation>已隔离：其后的负荷等待</translation>
+    </message>
+    <message>
+      <source>The second feed is on</source>
+      <translation>第二路供给已接通</translation>
+    </message>
+    <message>
+      <source>Repaired</source>
+      <translation>已修复</translation>
+    </message>
+    <message>
+      <source>Back in service</source>
+      <translation>恢复运行</translation>
+    </message>
+    <message>
+      <source>The isolation time takes {amount} off the mean flow</source>
+      <translation>隔离时间使平均流量减少 {amount}</translation>
+    </message>
+    <message>
+      <source>Edit Pattern</source>
+      <translation>编辑模式</translation>
+    </message>
+    <message>
+      <source>Patterns</source>
+      <translation>模式</translation>
+    </message>
+    <message>
+      <source>What happens in your system?</source>
+      <translation>您的系统中会发生什么？</translation>
+    </message>
+    <message>
+      <source>Fault isolation</source>
+      <translation>故障隔离</translation>
+    </message>
+    <message>
+      <source>A fault stops a whole line until switches isolate it. Then only the loads beyond it wait for the repair.</source>
+      <translation>一处故障会使整条线路停止，直到开关将其隔离。之后只有其后的负荷等待修复。</translation>
+    </message>
+    <message>
+      <source>Pipes, cables, conveyors, data links</source>
+      <translation>管道、电缆、输送带、数据链路</translation>
+    </message>
+    <message>
+      <source>Common cause</source>
+      <translation>共因</translation>
+    </message>
+    <message>
+      <source>Units back each other up, but one event or a shared weakness can stop all of them at once.</source>
+      <translation>各单元互为备用，但一个事件或共同的弱点可能使它们全部同时停止。</translation>
+    </message>
+    <message>
+      <source>Flood, shared supply, shared software, the same batch</source>
+      <translation>洪水、共用供应、共用软件、同一批次</translation>
+    </message>
+    <message>
+      <source>Time to isolate a fault</source>
+      <translation>隔离故障所需时间</translation>
+    </message>
+    <message>
+      <source>Then, time to the second feed</source>
+      <translation>随后，到第二路供给的时间</translation>
+    </message>
+    <message>
+      <source>Counted from the isolation. 0 if it is on at once.</source>
+      <translation>从隔离时开始计算。若立即接通则为 0。</translation>
+    </message>
+    <message>
+      <source>Put the pattern in its own hierarchy</source>
+      <translation>将模式放入自己的层级</translation>
+    </message>
+    <message>
+      <source>A field takes a number, a saved expression (@name) or a formula.</source>
+      <translation>字段可输入数字、已保存的表达式（@name）或公式。</translation>
+    </message>
+    <message>
+      <source>What can stop all units at once?</source>
+      <translation>什么会使所有单元同时停止？</translation>
+    </message>
+    <message>
+      <source>These are the blocks you selected. You can add more after the pattern is placed.</source>
+      <translation>这些是您选中的块。放置模式后可以再添加。</translation>
+    </message>
+    <message>
+      <source>Fails every</source>
+      <translation>故障间隔</translation>
+    </message>
+    <message>
+      <source>Repair time</source>
+      <translation>修复时间</translation>
+    </message>
+    <message>
+      <source>Select several rows to change them together.</source>
+      <translation>选择多行可一起修改。</translation>
+    </message>
+    <message>
+      <source>Green: has flow. Brown: no flow, but not broken. Red: failed.</source>
+      <translation>绿色：有流量。棕色：无流量但未损坏。红色：故障。</translation>
+    </message>
+    <message>
+      <source>Quick simulation</source>
+      <translation>快速仿真</translation>
+    </message>
+    <message>
+      <source>Simulate for the first</source>
+      <translation>仿真最初的</translation>
+    </message>
+    <message>
+      <source>Length of each quick run</source>
+      <translation>每次快速运行的长度</translation>
+    </message>
+    <message>
+      <source>What changes in the model</source>
+      <translation>模型中的更改</translation>
+    </message>
+    <message>
+      <source>Assumes switches that always work and a crew for every fault.</source>
+      <translation>假设开关始终有效，且每处故障都有维修队。</translation>
+    </message>
+    <message>
+      <source>The units themselves do not fail when the cause does: they stop, and run again when it ends.</source>
+      <translation>共因发生时单元本身并不故障：它们停止，并在共因结束后恢复运行。</translation>
+    </message>
+    <message>
+      <source>Place in Model</source>
+      <translation>放入模型</translation>
+    </message>
+    <message>
+      <source>The whole line is off</source>
+      <translation>全线停止</translation>
+    </message>
+    <message>
+      <source>It fails alone</source>
+      <translation>它单独故障</translation>
+    </message>
+    <message>
+      <source>By hand, in the long run: {lost} of {full} lost.</source>
+      <translation>手工计算的长期值：在 {full} 中损失 {lost}。</translation>
+    </message>
+    <message>
+      <source>The two agree.</source>
+      <translation>两者一致。</translation>
+    </message>
+    <message>
+      <source>The simulation differs: it starts with new blocks and covers only the time you gave.</source>
+      <translation>仿真结果不同：仿真从全新的块开始，并且只覆盖所给的时间。</translation>
+    </message>
+    <message>
+      <source>No blocks are selected, so the pattern makes new ones. To use blocks you already have, close this window and select them first.</source>
+      <translation>未选择任何块，因此模式会新建块。要使用已有的块，请关闭此窗口并先选中它们。</translation>
+    </message>
+    <message>
+      <source>A fault stops the whole line until it is isolated. Then only the loads beyond it wait.</source>
+      <translation>一处故障会使整条线路停止，直到被隔离。之后只有其后的负荷等待。</translation>
+    </message>
+    <message>
+      <source>The units back each other up, but one cause can stop them all.</source>
+      <translation>各单元互为备用，但一个原因可能使它们全部停止。</translation>
+    </message>
+    <message>
+      <source>The far end can be fed another way</source>
+      <translation>远端可由另一路供给</translation>
+    </message>
+    <message>
+      <source>An outside event, such as a flood or a lost shared supply</source>
+      <translation>外部事件，例如洪水或共用供给中断</translation>
+    </message>
+    <message>
+      <source>The same weakness in every unit (beta factor)</source>
+      <translation>每个单元都有相同的弱点（β 因子）</translation>
+    </message>
+    <message>
+      <source>Mean time between events</source>
+      <translation>事件之间的平均时间</translation>
+    </message>
+    <message>
+      <source>Beta factor</source>
+      <translation>β 因子</translation>
+    </message>
+    <message>
+      <source>The share of a unit's failures that stop all units together. The common cause gets β × the geometric mean of the unit rates, and each exponential unit keeps the rest of its own.</source>
+      <translation>单元故障中使所有单元同时停止的比例。共因的速率为 β × 各单元速率的几何平均值，每个指数分布单元保留其余的速率。</translation>
+    </message>
+    <message>
+      <source>Sections</source>
+      <translation>区段</translation>
+    </message>
+    <message>
+      <source>Click a section to see what its failure does</source>
+      <translation>单击一个区段，查看其故障的影响</translation>
+    </message>
+    <message>
+      <source>Click a unit, or the common cause, to make it fail</source>
+      <translation>单击一个单元或共因，使其故障</translation>
+    </message>
+    <message>
+      <source>of {count}</source>
+      <translation>共 {count}</translation>
+    </message>
+    <message>
+      <source>Flow, % of upstream</source>
+      <translation>流量，上游的百分比</translation>
+    </message>
+    <message>
+      <source>Flow {flow} of {full}</source>
+      <translation>流量 {flow}，共 {full}</translation>
+    </message>
+    <message>
+      <source>Simulating…</source>
+      <translation>正在仿真…</translation>
+    </message>
+    <message>
+      <source>The second feed adds {amount} to the mean flow, isolation time included</source>
+      <translation>第二路供给使平均流量增加 {amount}，已计入隔离时间</translation>
+    </message>
+    <message>
+      <source>Isolation takes {amount} off the mean flow, even with the second feed</source>
+      <translation>即使有第二路供给，隔离仍使平均流量减少 {amount}</translation>
+    </message>
+    <message>
+      <source>No figure by hand: {why}. The simulation covers it.</source>
+      <translation>没有手工计算值：{why}。仿真已将其计入。</translation>
+    </message>
+    <message>
+      <source>Changed by hand since the pattern set them: {cells}. Apply puts the pattern's own values back.</source>
+      <translation>模式设置之后被手动修改：{cells}。“应用”会恢复模式自己的值。</translation>
+    </message>
+    <message>
+      <source>{what}, standard deviation</source>
+      <translation>{what}，标准差</translation>
+    </message>
+    <message>
+      <source>Name for new blocks</source>
+      <translation>新模块的名称</translation>
+    </message>
+    <message>
+      <source>Section gives Section_1, Section_2 and so on. Blocks that are already in the model keep their names.</source>
+      <translation>输入 Section 会得到 Section_1、Section_2 等。模型中已有的模块保留其名称。</translation>
+    </message>
+    <message>
+      <source>Name for new load nodes</source>
+      <translation>新负载节点的名称</translation>
+    </message>
+    <message>
+      <source>Load gives Load_1, Load_2 and so on, one after each section.</source>
+      <translation>输入 Load 会得到 Load_1、Load_2 等，每个区段之后一个。</translation>
+    </message>
+    <message>
+      <source>{name} fails</source>
+      <translation>{name} 故障</translation>
+    </message>
+    <message>
+      <source>After {time} {units}</source>
+      <translation>{time} {units} 之后</translation>
+    </message>
+    <message>
+      <source>Simulating… {percent} %</source>
+      <translation>正在仿真… {percent} %</translation>
+    </message>
+    <message>
+      <source>No failures in these runs</source>
+      <translation>这些运行中没有故障</translation>
+    </message>
+    <message>
+      <source>Mean flow {flow} of {full} ({percent} %), ± {ci}</source>
+      <translation>平均流量 {flow}，共 {full}（{percent} %），± {ci}</translation>
+    </message>
+    <message>
+      <source>Without it: {flow}, ± {ci}</source>
+      <translation>没有该模式时：{flow}，± {ci}</translation>
+    </message>
+    <message>
+      <source>{runs} runs of the pattern alone, all blocks new at the start, seed {seed}. ± is the 95 % interval.</source>
+      <translation>仅对该模式运行 {runs} 次，开始时所有块均为全新，种子 {seed}。± 为 95 % 区间。</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks will be used.</source>
+      <translation>将使用 {count} 个所选的块。</translation>
+    </message>
+    <message>
+      <source>{count} selected blocks (showing {name})</source>
+      <translation>已选 {count} 个块（显示 {name}）</translation>
+    </message>
+    <message>
+      <source>Simulate for longer, or use more runs.</source>
+      <translation>请延长仿真时间或增加运行次数。</translation>
+    </message>
+    <message>
+      <source>This block performs Preventive Maintenance</source>
+      <translation>此块执行预防性维修</translation>
+    </message>
+    <message>
+      <source>The block's own data, kept as it is. Change it in the Inspector.</source>
+      <translation>模块自身的数据保持不变。请在检查器中更改。</translation>
+    </message>
+    <message>
+      <source>A trigger starts this block's maintenance. It is kept as it is.</source>
+      <translation>此模块的维护由触发器启动，保持不变。</translation>
+    </message>
+    <message>
+      <source>Enter failure as</source>
+      <translation>故障输入方式</translation>
+    </message>
+    <message>
+      <source>Enter repair as</source>
+      <translation>修复输入方式</translation>
+    </message>
+    <message>
+      <source>Enter as</source>
+      <translation>输入方式</translation>
+    </message>
+    <message>
+      <source>Mean time ({units})</source>
+      <translation>平均时间（{units}）</translation>
+    </message>
+    <message>
+      <source>Rate (per {units})</source>
+      <translation>速率（每 {units}）</translation>
+    </message>
+    <message>
+      <source>Pattern: {pattern}. Edit Pattern…</source>
+      <translation>模式：{pattern}。编辑模式…</translation>
+    </message>
+    <message>
+      <source>{pattern} pattern. Right-click and choose Edit Pattern… to change its answers.</source>
+      <translation>{pattern}模式。右键单击并选择“编辑模式…”可更改其答案。</translation>
+    </message>
+    <message>
+      <source>Part of a {pattern} pattern. Right-click and choose Edit Pattern… to change its answers.</source>
+      <translation>{pattern}模式的一部分。右键单击并选择“编辑模式…”可更改其答案。</translation>
+    </message>
+    <message>
+      <source>Pattern placed. Undo takes all of it out. To change it, select it and choose Patterns…</source>
+      <translation>模式已放置。撤销可将其全部移除。要修改它，请选中后选择“模式…”。</translation>
+    </message>
+    <message>
+      <source>Pattern placed. Connect it into the diagram.</source>
+      <translation>模式已放置。请将其连接到图中。</translation>
+    </message>
+    <message>
+      <source>Place pattern</source>
+      <translation>放置模式</translation>
+    </message>
+    <message>
+      <source>Edit pattern</source>
+      <translation>编辑模式</translation>
+    </message>
+    <message>
       <source>Phases:</source>
       <translation>阶段：</translation>
     </message>
@@ -9899,16 +10423,16 @@ Continue?</source>
       <translation>清除 Advisor 备注</translation>
     </message>
     <message>
-      <source>Remove rate names, descriptions and formulas</source>
-      <translation>移除速率名称、说明和公式</translation>
+      <source>Remove expression names, descriptions and formulas</source>
+      <translation>移除表达式名称、说明和公式</translation>
     </message>
     <message>
       <source>Annotations:</source>
       <translation>标注：</translation>
     </message>
     <message>
-      <source>&lt;b&gt;Residual risk:&lt;/b&gt; the copy still contains the structure, element IDs, links, positions, costs and all numerical data. Those can identify a system even without names. Keep names, comments, annotations, rate descriptions, project metadata or Advisor notes only when you mean to share that prose. Remove confidential costs from the source before sharing.</source>
-      <translation>&lt;b&gt;残余风险：&lt;/b&gt;副本仍包含结构、元素 ID、连接、位置、成本和全部数值数据。即使没有名称，这些信息也能识别出系统。仅当你打算共享这些文字时，才保留名称、注释、标注、速率说明、项目元数据或 Advisor 备注。共享前请从源文件中移除机密成本。</translation>
+      <source>&lt;b&gt;Residual risk:&lt;/b&gt; the copy still contains the structure, element IDs, links, positions, costs and all numerical data. Those can identify a system even without names. Keep names, comments, annotations, expression descriptions, project metadata or Advisor notes only when you mean to share that prose. Remove confidential costs from the source before sharing.</source>
+      <translation>&lt;b&gt;残余风险：&lt;/b&gt;副本仍包含结构、元素 ID、连接、位置、成本和全部数值数据。即使没有名称，这些信息也能识别出系统。仅当你打算共享这些文字时，才保留名称、注释、标注、表达式说明、项目元数据或 Advisor 备注。共享前请从源文件中移除机密成本。</translation>
     </message>
     <message>
       <source>Choose file…</source>
@@ -9947,20 +10471,20 @@ Continue?</source>
       <translation>“%2”中有 %1 个条目；图表绘制 %3 个。单击标题可排序。</translation>
     </message>
     <message>
-      <source>Rate — Details</source>
-      <translation>速率——详细信息</translation>
+      <source>Expression — Details</source>
+      <translation>表达式——详细信息</translation>
     </message>
     <message>
       <source>0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr</source>
       <translation>0.00015 * 20000 / 8760  # 0.00015 故障/km, 20000 km/年</translation>
     </message>
     <message>
-      <source>Expression:</source>
-      <translation>表达式：</translation>
+      <source>Formula:</source>
+      <translation>公式：</translation>
     </message>
     <message>
-      <source>What this rate represents, e.g. "Highway failure rate". Markdown is supported.</source>
-      <translation>此速率代表的含义，例如“公路故障率”。支持 Markdown。</translation>
+      <source>What this expression represents, e.g. "Highway failure rate". Markdown is supported.</source>
+      <translation>此表达式代表的含义，例如“公路故障率”。支持 Markdown。</translation>
     </message>
     <message>
       <source>Description preview</source>
@@ -9979,12 +10503,12 @@ Continue?</source>
       <translation>使用者：</translation>
     </message>
     <message>
-      <source>Use this rate</source>
-      <translation>使用此速率</translation>
+      <source>Use this expression</source>
+      <translation>使用此表达式</translation>
     </message>
     <message>
-      <source>Nothing links to this rate.</source>
-      <translation>没有内容关联到此速率。</translation>
+      <source>Nothing links to this expression.</source>
+      <translation>没有内容关联到此表达式。</translation>
     </message>
     <message>
       <source>Opening a new window…</source>
@@ -10787,8 +11311,8 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>转到层级</translation>
     </message>
     <message>
-      <source>Rates library — named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block. Renaming a rate rewrites the links that recorded the old name</source>
-      <translation>速率库 — 具名且可复用的值表达式（例如由每年公里数使用量推导出的故障率），故障/修复参数字段可关联到这些表达式，而不必在每个块上重复键入相同的推导式。重命名速率会重写记录了旧名称的关联</translation>
+      <source>Expressions library — named, reusable values and formulas (e.g. a failure rate derived from km/yr usage) that fields can link to with @Name instead of repeating the same derivation on every block. Renaming an expression rewrites the links that recorded the old name</source>
+      <translation>表达式库 — 具名且可复用的值和公式（例如由每年公里数使用量推导出的故障率），字段可用 @名称 关联到它们，而不必在每个块上重复相同的推导式。重命名表达式会重写记录了旧名称的关联</translation>
     </message>
     <message>
       <source>Align or evenly distribute the selected elements and annotations (select 2+ to align, 3+ to distribute)</source>
@@ -12785,10 +13309,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>修复后 LDT</translation>
     </message>
     <message>
-      <source>This block performs Preventive Maintenance</source>
-      <translation>此块执行预防性维修</translation>
-    </message>
-    <message>
       <source>PM Configuration</source>
       <translation>PM 配置</translation>
     </message>
@@ -13729,8 +14249,8 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>资源…</translation>
     </message>
     <message>
-      <source>Rates…</source>
-      <translation>速率…</translation>
+      <source>Expressions…</source>
+      <translation>表达式…</translation>
     </message>
     <message>
       <source>Triggers…</source>
@@ -14123,8 +14643,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>PM %1</translation>
     </message>
     <message>
-      <source>Use a saved rate or formula for %1</source>
-      <translation>为 %1 使用已保存的速率或公式</translation>
+      <source>Use a saved expression or formula for %1</source>
+      <translation>为 %1 使用已保存的表达式或公式</translation>
     </message>
     <message>
       <source>Unknown (%1)</source>
@@ -14733,6 +15253,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>%1 rates</source>
       <translation>%1 个速率</translation>
+    </message>
+    <message>
+      <source>%1 expression</source>
+      <translation>%1 个表达式</translation>
+    </message>
+    <message>
+      <source>%1 expressions</source>
+      <translation>%1 个表达式</translation>
     </message>
     <message>
       <source>%1 resource</source>
@@ -18925,8 +19453,8 @@ k</translation>
       <translation>冷待机：市电故障时启动的发电机</translation>
     </message>
     <message>
-      <source>Generators, UPS and PM; every figure from Rates</source>
-      <translation>发电机、UPS 和 PM；所有数字均来自速率库</translation>
+      <source>Generators, UPS and PM; every figure from Expressions</source>
+      <translation>发电机、UPS 和 PM；所有数字均来自表达式库</translation>
     </message>
     <message>
       <source>Four stages, voting pumps, shared spare motors</source>
@@ -19817,8 +20345,8 @@ k</translation>
       <translation>答案需要多少次试验：以逐步增大的批次运行副本，直到置信区间达到指定精度（对于可用性，则是不可用度的置信区间），然后为下次运行设置试验次数。</translation>
     </message>
     <message>
-      <source>Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
-      <translation>针对一个数值的每个取值运行一次模型——故障或修复参数、速率、k-of-n 节点的 k——并以表格和图表查看结果。选择表格的列，然后仅将这些列导出为 CSV 或 XLSX。使用“核心”框中指定的核心全速运行。在副本上运行：打开的模型不会被更改。</translation>
+      <source>Run the model once per value of one number -- a failure or repair parameter, an expression, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
+      <translation>针对一个数值的每个取值运行一次模型——故障或修复参数、表达式、k-of-n 节点的 k——并以表格和图表查看结果。选择表格的列，然后仅将这些列导出为 CSV 或 XLSX。使用“核心”框中指定的核心全速运行。在副本上运行：打开的模型不会被更改。</translation>
     </message>
     <message>
       <source>Run several models -- this one and others from disk -- with the same number of trials and compare their results, best in bold. Full speed, on the cores in the Cores box. Runs on copies: nothing is changed.</source>
@@ -19847,6 +20375,10 @@ k</translation>
     <message>
       <source>How many units of each repair crew or tool are needed to meet an availability target with 95 % confidence, found with paired runs. Runs on copies; Apply writes the size in.</source>
       <translation>要以 95% 置信度达到可用性目标，每种修复班组或工具各需要多少个，通过配对运行确定。在副本上运行；“应用”会写入数量。</translation>
+    </message>
+    <message>
+      <source>Build a common arrangement from ordinary blocks: fault isolation, or a common cause that stops units that back each other up. Uses the selected blocks, or makes new ones. With a placed pattern selected, changes its answers.</source>
+      <translation>用普通的块搭建常见结构：故障隔离，或使互为备用的单元同时停止的共因。使用所选的块，或新建块。如果选中了已放置的模式，则修改它的设置。</translation>
     </message>
     <message>
       <source>Save the selected hierarchy as a standalone model (its input always available) and open it to run on its own. Shows what crosses the hierarchy's boundary and how each crossing is treated.</source>
@@ -21829,8 +22361,8 @@ Saved in the model; the simulation does not change.</source>
       <translation>编辑流量字段</translation>
     </message>
     <message>
-      <source>Link copies to rates</source>
-      <translation>将副本链接到速率</translation>
+      <source>Link copies to expressions</source>
+      <translation>将副本链接到表达式</translation>
     </message>
     <message>
       <source>Edit block cost</source>
@@ -23693,20 +24225,20 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>零件类型</translation>
     </message>
     <message>
-      <source>Edit rates</source>
-      <translation>编辑速率</translation>
+      <source>Edit expressions</source>
+      <translation>编辑表达式</translation>
     </message>
     <message>
-      <source>Rates — Use a Saved Rate</source>
-      <translation>速率 — 使用已保存的速率</translation>
+      <source>Expressions — Use a Saved Expression</source>
+      <translation>表达式 — 使用已保存的表达式</translation>
     </message>
     <message>
       <source>A plain number with no unit of its own: a field that links to it takes it as written.</source>
       <translation>不带单位的纯数字：关联到它的字段按原样取值。</translation>
     </message>
     <message>
-      <source>Delete Rate</source>
-      <translation>删除速率</translation>
+      <source>Delete Expression</source>
+      <translation>删除表达式</translation>
     </message>
     <message>
       <source>Replace links with their current values</source>
@@ -25059,8 +25591,168 @@ The command line's `raptor set` takes the same text.</source>
       <translation>其锚点未指定目标，因此不跟随任何对象；请移除锚点或设置目标</translation>
     </message>
     <message>
-      <source>In</source>
-      <translation>入口</translation>
+      <source>Beta factor is not available: a unit with planned maintenance has a life that is not exponential. Its failure rate in service is not 1/mean life. Enter the mean time between common cause events.</source>
+      <translation>β 因子不可用：有计划维修的单元其寿命不是指数分布，其使用中的故障率不等于 1/平均寿命。请输入共因事件之间的平均时间。</translation>
+    </message>
+    <message>
+      <source>Beta factor is not available: the unit failure rates are too different. Enter the mean time between common cause events.</source>
+      <translation>β 因子不可用：各单元的故障率相差太大。请输入共因事件之间的平均时间。</translation>
+    </message>
+    <message>
+      <source>Beta factor is not available: every unit needs a life that varies and has a mean. Enter the mean time between common cause events.</source>
+      <translation>β 因子不可用：每个单元的寿命都必须是变化的并且有均值。请输入共因事件之间的平均时间。</translation>
+    </message>
+    <message>
+      <source>Approximate. The units have different failure rates. The common cause uses β × the geometric mean rate. Each unit keeps its total failure rate. If the units are of different makes, use a lower β.</source>
+      <translation>近似值。各单元的故障率不同。共因使用 β × 速率的几何平均值。每个单元的总故障率保持不变。如果单元来自不同厂家，请使用较小的 β。</translation>
+    </message>
+    <message>
+      <source>Approximate. Some lives are not exponential. The common cause has a constant rate, β × the geometric mean of 1/mean life. Unit lives are not changed, so failures are slightly over-counted. For wear-out lives, a run shorter than the mean life can show far too many common cause failures. If you know the time between events, enter it instead.</source>
+      <translation>近似值。有些寿命不是指数分布。共因的速率恒定，为 β × 1/平均寿命的几何平均值。单元寿命不变，因此故障数会略微偏多。对于磨损型寿命，比平均寿命短的运行可能显示过多的共因故障。如果您知道事件之间的时间，请改为输入该值。</translation>
+    </message>
+    <message>
+      <source>β is outside the usual range of 0.5% to 10%. Check its source.</source>
+      <translation>β 超出 0.5% 至 10% 的常见范围。请核对其来源。</translation>
+    </message>
+    <message>
+      <source>The upstream flow</source>
+      <translation>上游流量</translation>
+    </message>
+    <message>
+      <source>The time to simulate</source>
+      <translation>仿真时间</translation>
+    </message>
+    <message>
+      <source>The time to isolate</source>
+      <translation>隔离时间</translation>
+    </message>
+    <message>
+      <source>The ± of the time to isolate</source>
+      <translation>隔离时间的 ±</translation>
+    </message>
+    <message>
+      <source>The time until units run again</source>
+      <translation>单元恢复运行前的时间</translation>
+    </message>
+    <message>
+      <source>The ± of the time until units run again</source>
+      <translation>单元恢复运行前时间的 ±</translation>
+    </message>
+    <message>
+      <source>The upstream flow must be a whole number</source>
+      <translation>上游流量必须是整数</translation>
+    </message>
+    <message>
+      <source>At least one block must carry some flow</source>
+      <translation>至少一个块必须有流量</translation>
+    </message>
+    <message>
+      <source>The time to the second feed</source>
+      <translation>到第二路供给的时间</translation>
+    </message>
+    <message>
+      <source>The ± of the time to the second feed</source>
+      <translation>到第二路供给时间的 ±</translation>
+    </message>
+    <message>
+      <source>A common cause needs at least two units</source>
+      <translation>共因至少需要两个单元</translation>
+    </message>
+    <message>
+      <source>The mean time between events</source>
+      <translation>事件之间的平均时间</translation>
+    </message>
+    <message>
+      <source>there are too many different flows</source>
+      <translation>不同的流量太多</translation>
+    </message>
+    <message>
+      <source>The beta factor must be between 0 and 100 %</source>
+      <translation>β 因子必须在 0 到 100 % 之间</translation>
+    </message>
+    <message>
+      <source>Enter a name for the new blocks and nodes</source>
+      <translation>请输入新模块和新节点的名称</translation>
+    </message>
+    <message>
+      <source>changes with the phase</source>
+      <translation>随阶段变化</translation>
+    </message>
+    <message>
+      <source>repair crews or other resources</source>
+      <translation>维修队或其他资源</translation>
+    </message>
+    <message>
+      <source>Some of this pattern's blocks were deleted, so it can no longer be edited as a pattern. Its blocks still work as they are</source>
+      <translation>此模式的部分块已被删除，因此不能再作为模式编辑。其余的块仍照常工作</translation>
+    </message>
+    <message>
+      <source>Adds one ordinary block, Common_Cause, in series after the units.</source>
+      <translation>在各单元之后串联添加一个普通块 Common_Cause。</translation>
+    </message>
+    <message>
+      <source>Only blocks that the pattern made can be taken out of it. Delete the others on the canvas</source>
+      <translation>只能移除由模式创建的块。其他的请在画布上删除</translation>
+    </message>
+    <message>
+      <source>New blocks go at the end</source>
+      <translation>新块放在末尾</translation>
+    </message>
+    <message>
+      <source>Each unit keeps the rest of its own failure rate, so its mean life in the model is longer than the one you entered.</source>
+      <translation>每个单元保留其余的故障率，因此它在模型中的平均寿命比您输入的更长。</translation>
+    </message>
+    <message>
+      <source>The quick simulation was stopped before a run ended</source>
+      <translation>快速仿真在任何一次运行结束前被停止</translation>
+    </message>
+    <message>
+      <source>Select at least two blocks</source>
+      <translation>请至少选择两个块</translation>
+    </message>
+    <message>
+      <source>The blocks must be on one level of the diagram</source>
+      <translation>这些块必须位于图的同一层</translation>
+    </message>
+    <message>
+      <source>Fault isolation needs blocks in one line: each must feed the next</source>
+      <translation>故障隔离需要排成一条线的块：每个块必须供给下一个</translation>
+    </message>
+    <message>
+      <source>The loads of these blocks do not meet at one node or at the end of the level</source>
+      <translation>这些块的负荷没有汇集到一个节点或该层的终点</translation>
+    </message>
+    <message>
+      <source>Fault isolation needs a load between the sections. Put a node after each block, with a link from it to the place where the flows meet</source>
+      <translation>故障隔离需要在区段之间有负荷。请在每个块之后放置一个节点，并将其连接到流量汇集处</translation>
+    </message>
+    <message>
+      <source>A common cause needs units side by side: all of them must feed the same node</source>
+      <translation>共因需要并列的单元：它们必须都供给同一个节点</translation>
+    </message>
+    <message>
+      <source>The units must feed a node</source>
+      <translation>各单元必须供给一个节点</translation>
+    </message>
+    <message>
+      <source>The links between these blocks go round in a loop</source>
+      <translation>这些块之间的连接形成了回路</translation>
+    </message>
+    <message>
+      <source>Outlet</source>
+      <translation>出口</translation>
+    </message>
+    <message>
+      <source>The last section needs a node after it before the line can be made longer</source>
+      <translation>最后一个区段之后需要有节点，才能延长线路</translation>
+    </message>
+    <message>
+      <source>The units must start from one place before one can be added</source>
+      <translation>各单元必须从同一处开始，才能再添加</translation>
+    </message>
+    <message>
+      <source>Only the last blocks can be taken out</source>
+      <translation>只能移除末尾的块</translation>
     </message>
     <message>
       <source>RAPTOR Studio %1</source>
@@ -25493,8 +26185,8 @@ Keep going with %2?</source>
       <translation>当前为 %1。</translation>
     </message>
     <message>
-      <source>Rate  @%1</source>
-      <translation>速率  @%1</translation>
+      <source>Expression  @%1</source>
+      <translation>表达式  @%1</translation>
     </message>
     <message>
       <source>Block  %1  (id %2)</source>
@@ -25529,8 +26221,8 @@ Keep going with %2?</source>
       <translation>此模型 — %1（当前状态，包括未保存的编辑）</translation>
     </message>
     <message>
-      <source>linked to @%1 — sweep the rate instead to move every block that uses it</source>
-      <translation>已关联到 @%1 — 请改为扫描该速率，以便同时改变使用它的每个块</translation>
+      <source>linked to @%1 — sweep the expression instead to move every block that uses it</source>
+      <translation>已关联到 @%1 — 请改为扫描该表达式，以便同时改变使用它的每个块</translation>
     </message>
     <message>
       <source>Spare pool  %1</source>
@@ -26001,8 +26693,8 @@ Saved in the model; the simulation does not change.</source>
       <translation>此块%3分布的%1参数 %2（单位遵循模型的时间设置）</translation>
     </message>
     <message>
-      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
-      <translation>已链接：%1 的值为 %2。输入数字可取消链接，输入 @速率名 可链接到其他速率。</translation>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Name to link it to another expression.</source>
+      <translation>已链接：%1 的值为 %2。输入数字可取消链接，输入 @名称 可链接到其他表达式。</translation>
     </message>
     <message>
       <source>%1 match(es)</source>
@@ -26173,12 +26865,12 @@ Full text: %1</source>
       <translation>已丢弃 %1 个对未复制元素的依赖关系</translation>
     </message>
     <message>
-      <source>added rate(s) %1 that the copied fields use</source>
-      <translation>已添加复制字段使用的速率 %1</translation>
+      <source>added expression(s) %1 that the copied fields use</source>
+      <translation>已添加复制字段使用的表达式 %1</translation>
     </message>
     <message>
-      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
-      <translation>此模型中没有速率 %1；复制的字段保留其数值，但不再链接</translation>
+      <source>expression(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>此模型中没有表达式 %1；复制的字段保留其数值，但不再链接</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>
@@ -27177,6 +27869,10 @@ Click to select it on the diagram</source>
       <translation>故障影响 — %1 处于%2；无需操作 (%3)</translation>
     </message>
     <message>
+      <source>Failure Effects — %1 is Idle until what it depends on works again</source>
+      <translation>故障影响 — %1 处于空闲状态，直到它所依赖的元素恢复工作</translation>
+    </message>
+    <message>
       <source>Failure Effects — %1 is %2, so a click does not fail it</source>
       <translation>故障影响 — %1 处于%2，因此单击不会使其失效</translation>
     </message>
@@ -27271,18 +27967,18 @@ Click to select it on the diagram</source>
       <translation>%1 个附加的库文件</translation>
     </message>
     <message>
-      <source>%1 field formula(s)/rate link(s)</source>
-      <translation>%1 个字段公式/速率关联</translation>
+      <source>%1 field formula(s)/expression link(s)</source>
+      <translation>%1 个字段公式/表达式关联</translation>
     </message>
     <message>
-      <source>%1 saved rate(s)</source>
-      <translation>%1 个已保存的速率</translation>
+      <source>%1 saved expression(s)</source>
+      <translation>%1 个已保存的表达式</translation>
     </message>
     <message>
-      <source>The .rbd format has no way to store %1 -- only the plain computed numbers they produced. Continuing will save those plain values and PERMANENTLY drop the formulas/rates themselves (this model's own copy is untouched; only the .rbd FILE loses them). Save as .rbds instead to keep them.
+      <source>The .rbd format has no way to store %1 -- only the plain computed numbers they produced. Continuing will save those plain values and PERMANENTLY drop the formulas/expressions themselves (this model's own copy is untouched; only the .rbd FILE loses them). Save as .rbds instead to keep them.
 
 Continue and save plain values only?</source>
-      <translation>.rbd 格式无法存储%1 -- 只能存储其计算得出的普通数字。继续将保存这些普通数值，并永久丢弃公式/速率本身（此模型自身的副本不受影响；只有 .rbd 文件会失去它们）。请改为另存为 .rbds 以保留。
+      <translation>.rbd 格式无法存储%1 -- 只能存储其计算得出的普通数字。继续将保存这些普通数值，并永久丢弃公式/表达式本身（此模型自身的副本不受影响；只有 .rbd 文件会失去它们）。请改为另存为 .rbds 以保留。
 
 是否继续并仅保存普通数值？</translation>
     </message>
@@ -27427,8 +28123,8 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
       <translation>输入数据… (%1)</translation>
     </message>
     <message>
-      <source>Use a saved rate or formula for %1 %2</source>
-      <translation>为%1 %2使用已保存的速率或公式</translation>
+      <source>Use a saved expression or formula for %1 %2</source>
+      <translation>为%1 %2使用已保存的表达式或公式</translation>
     </message>
     <message>
       <source>%1 characters — the .rbd file format truncates names to 20 on save (.rbds keeps the full name).</source>
@@ -28139,60 +28835,60 @@ Apply anyway?</source>
       <translation>重复 %1</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with its current value.</source>
-      <translation>已删除速率 %1：%2 个关联已替换为其当前值。</translation>
+      <source>Deleted expression %1: %2 link replaced with its current value.</source>
+      <translation>已删除表达式 %1：%2 个关联已替换为其当前值。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with its current values.</source>
-      <translation>已删除速率 %1：%2 个关联已替换为其当前值。</translation>
+      <source>Deleted expression %1: %2 link replaced with its current values.</source>
+      <translation>已删除表达式 %1：%2 个关联已替换为其当前值。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with their current value.</source>
-      <translation>已删除速率 %1：%2 个关联已替换为其当前值。</translation>
+      <source>Deleted expression %1: %2 link replaced with their current value.</source>
+      <translation>已删除表达式 %1：%2 个关联已替换为其当前值。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with their current values.</source>
-      <translation>已删除速率 %1：%2 个关联已替换为其当前值。</translation>
+      <source>Deleted expression %1: %2 link replaced with their current values.</source>
+      <translation>已删除表达式 %1：%2 个关联已替换为其当前值。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with its current value.</source>
-      <translation>已删除速率 %1：%2 个关联已替换为其当前值。</translation>
+      <source>Deleted expression %1: %2 links replaced with its current value.</source>
+      <translation>已删除表达式 %1：%2 个关联已替换为其当前值。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with its current values.</source>
-      <translation>已删除速率 %1：%2 个关联已替换为其当前值。</translation>
+      <source>Deleted expression %1: %2 links replaced with its current values.</source>
+      <translation>已删除表达式 %1：%2 个关联已替换为其当前值。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with their current value.</source>
-      <translation>已删除速率 %1：%2 个关联已替换为其当前值。</translation>
+      <source>Deleted expression %1: %2 links replaced with their current value.</source>
+      <translation>已删除表达式 %1：%2 个关联已替换为其当前值。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with their current values.</source>
-      <translation>已删除速率 %1：%2 个关联已替换为其当前值。</translation>
+      <source>Deleted expression %1: %2 links replaced with their current values.</source>
+      <translation>已删除表达式 %1：%2 个关联已替换为其当前值。</translation>
     </message>
     <message>
       <source>A plain number with no unit of its own: a field that links to it takes it as written, so a time is in %1 (the model's time unit).</source>
       <translation>不带单位的纯数字：关联到它的字段按原样取值，因此时间以%1（模型的时间单位）计。</translation>
     </message>
     <message>
-      <source>A rate named %1 already exists.</source>
-      <translation>名为 %1 的速率已存在。</translation>
+      <source>An expression named %1 already exists.</source>
+      <translation>名为 %1 的表达式已存在。</translation>
     </message>
     <message>
-      <source>Rate %1 is used by %2 link: %3.
+      <source>Expression %1 is used by %2 link: %3.
 
-Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow a rate.</source>
-      <translation>速率 %1 被 %2 个关联使用：%3。
+Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow an expression.</source>
+      <translation>表达式 %1 被 %2 个关联使用：%3。
 
-删除后，每个关联都会替换为其当前值；字段保留其数字，但不再跟随速率。</translation>
+删除后，每个关联都会替换为其当前值；字段保留其数字，但不再跟随表达式。</translation>
     </message>
     <message>
-      <source>Rate %1 is used by %2 links: %3.
+      <source>Expression %1 is used by %2 links: %3.
 
-Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow a rate.</source>
-      <translation>速率 %1 被 %2 个关联使用：%3。
+Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow an expression.</source>
+      <translation>表达式 %1 被 %2 个关联使用：%3。
 
-删除后，每个关联都会替换为其当前值；字段保留其数字，但不再跟随速率。</translation>
+删除后，每个关联都会替换为其当前值；字段保留其数字，但不再跟随表达式。</translation>
     </message>
     <message>
       <source>Opened the example %1 as a new model — Save As to keep your changes</source>
@@ -29673,6 +30369,162 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>dependency target %1 %2 does not exist</source>
       <translation>依赖目标 %1 %2 不存在</translation>
+    </message>
+    <message>
+      <source>%1 must be a number above 0</source>
+      <translation>%1必须是大于 0 的数</translation>
+    </message>
+    <message>
+      <source>%1 must be 0 or more</source>
+      <translation>%1必须大于或等于 0</translation>
+    </message>
+    <message>
+      <source>%1: the flow</source>
+      <translation>%1：流量</translation>
+    </message>
+    <message>
+      <source>%1 has planned maintenance</source>
+      <translation>%1 有计划维修</translation>
+    </message>
+    <message>
+      <source>The units needed must be a whole number from 1 to %1</source>
+      <translation>所需单元数必须是 1 到 %1 的整数</translation>
+    </message>
+    <message>
+      <source>One event stops all %1 units. This is usually pessimistic if one working unit is enough. It can be optimistic if most units must work and β came from data for pairs.</source>
+      <translation>一个事件会使全部 %1 个单元停止。如果一个单元工作就足够，这通常偏悲观。如果大多数单元必须工作，且 β 来自成对单元的数据，则可能偏乐观。</translation>
+    </message>
+    <message>
+      <source>%1: a flow must be a whole number, and %2 is not. Use a smaller flow unit, or change the values</source>
+      <translation>%1：流量必须是整数，而 %2 不是。请使用更小的流量单位，或修改数值</translation>
+    </message>
+    <message>
+      <source>%1: enter a failure law with a mean above 0</source>
+      <translation>%1：请输入均值大于 0 的故障分布</translation>
+    </message>
+    <message>
+      <source>%1: the repair time</source>
+      <translation>%1：修复时间</translation>
+    </message>
+    <message>
+      <source>%1: the maintenance interval</source>
+      <translation>%1：维修间隔</translation>
+    </message>
+    <message>
+      <source>%1: the maintenance time</source>
+      <translation>%1：维修时间</translation>
+    </message>
+    <message>
+      <source>Beta factor is not available: %1 %2, so the common cause and the unit would not see the same exposure. Enter the mean time between common cause events.</source>
+      <translation>β 因子不可用：%1 %2，因此共因与该单元的暴露时间不同。请输入共因事件之间的平均时间。</translation>
+    </message>
+    <message>
+      <source>%1 has a chance of failure instead of a life</source>
+      <translation>%1 只有故障概率而没有寿命</translation>
+    </message>
+    <message>
+      <source>%1: isolation must take less time than the repair</source>
+      <translation>%1：隔离所需时间必须短于修复时间</translation>
+    </message>
+    <message>
+      <source>%1 is not a pattern</source>
+      <translation>%1 不是模式</translation>
+    </message>
+    <message>
+      <source>The repair time of each section in the model is now %1: the time until the second feed is on. The repair time you entered is kept with the pattern.</source>
+      <translation>模型中每个区段的修复时间现在为 %1：即第二路供给接通之前的时间。您输入的修复时间随模式一起保留。</translation>
+    </message>
+    <message>
+      <source>New values for %1.</source>
+      <translation>%1 有新的数值。</translation>
+    </message>
+    <message>
+      <source>%1 adds up the flows that reach it.</source>
+      <translation>%1 将流入的流量相加。</translation>
+    </message>
+    <message>
+      <source>Turns capacity analysis on, with %1 as the flow generated.</source>
+      <translation>启用容量分析，生成流量为 %1。</translation>
+    </message>
+    <message>
+      <source>Adds %1 new blocks with their links.</source>
+      <translation>添加 %1 个新块及其连接。</translation>
+    </message>
+    <message>
+      <source>Adds the hierarchy %1: one ordinary block for each section (%2). Each stops the whole line while its section is isolated.</source>
+      <translation>添加层级 %1：每个区段一个普通块（%2 个）。在其区段被隔离期间，每个块都会使整条线路停止。</translation>
+    </message>
+    <message>
+      <source>All of it is in the hierarchy %1.</source>
+      <translation>全部位于层级 %1 中。</translation>
+    </message>
+    <message>
+      <source>Takes out %1 block(s) at the end.</source>
+      <translation>移除末尾的 %1 个块。</translation>
+    </message>
+    <message>
+      <source>Adds %1 block(s) at the end: %2.</source>
+      <translation>在末尾添加 %1 个块：%2。</translation>
+    </message>
+    <message>
+      <source>RAPTOR's input rules refuse this: %1</source>
+      <translation>RAPTOR 的输入规则不允许：%1</translation>
+    </message>
+    <message>
+      <source>These blocks are already in a pattern. Use Edit Pattern instead (%1)</source>
+      <translation>这些块已经在一个模式中。请改用“编辑模式”（%1）</translation>
+    </message>
+    <message>
+      <source>%1: %2 is %3, the pattern set %4</source>
+      <translation>%1：%2 为 %3，模式设置为 %4</translation>
+    </message>
+    <message>
+      <source>%1 now needs %2 of %3.</source>
+      <translation>%1 现在需要 %3 个中的 %2 个。</translation>
+    </message>
+    <message>
+      <source>The flow generated is now %1.</source>
+      <translation>生成流量现在为 %1。</translation>
+    </message>
+    <message>
+      <source>Replaces the starting block %1.</source>
+      <translation>替换起始块 %1。</translation>
+    </message>
+    <message>
+      <source>The pattern cannot be run on its own: %1</source>
+      <translation>该模式无法单独运行：%1</translation>
+    </message>
+    <message>
+      <source>%1 %2 is not in the model</source>
+      <translation>%1 %2 不在模型中</translation>
+    </message>
+    <message>
+      <source>%1 must have one link in</source>
+      <translation>%1 必须只有一个输入连接</translation>
+    </message>
+    <message>
+      <source>%1 also feeds %2. Select all the %3 that meet there</source>
+      <translation>%1 也供给 %2。请选中在那里汇集的所有%3</translation>
+    </message>
+    <message>
+      <source>%1 must have one link out</source>
+      <translation>%1 必须只有一个输出连接</translation>
+    </message>
+    <message>
+      <source>The pattern cannot have a hierarchy of its own here: %1 You can place it without one</source>
+      <translation>该模式在此处不能有自己的层级：%1 可以不带层级放置</translation>
+    </message>
+    <message>
+      <source>The pattern cannot have a hierarchy of its own here: %1</source>
+      <translation>该模式在此处不能有自己的层级：%1</translation>
+    </message>
+    <message>
+      <source>Fault isolation needs blocks in one line: %1 does not feed %2</source>
+      <translation>故障隔离需要排成一条线的块：%1 没有供给 %2</translation>
+    </message>
+    <message>
+      <source>%1 must have one link in and one out</source>
+      <translation>%1 必须只有一个输入连接和一个输出连接</translation>
     </message>
   </context>
   <context>

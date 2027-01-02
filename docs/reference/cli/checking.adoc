@@ -307,7 +307,7 @@ raptor diff [options] A B
 |`--ignore` `CATS` |Comma-separated categories to leave out (default layout,derived; categories: layout, derived, identity, failure, repair, streams, sparing, maintenance, logistics, dependency, cost, phasing, capacity, structure, system, project, other).
 |`--all` |Ignore nothing (same as `--ignore` '').
 |`--match` `auto\|name\|id` |How elements are paired: name then id (auto), name only, or id only (default auto).
-|`--only` `GROUPS` |Print only these comma-separated groups: elements, links, structure, system, rates, spare_pools, resources, triggers, phases, project.
+|`--only` `GROUPS` |Print only these comma-separated groups: elements, links, structure, system, expressions, spare_pools, resources, triggers, phases, project.
 |`--exit-code` |Exit 1 when the models differ and 0 when they do not (like git diff `--exit-code`).
 |===
 // END GENERATED diff

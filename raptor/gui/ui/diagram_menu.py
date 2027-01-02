@@ -290,6 +290,15 @@ class ContextMenuMixin:
             add_submenu, selected_targets)
         add_submenu(self, menu, selected_targets(self))
 
+    def _add_pattern(self: DiagramView, menu: ContextMenu, kind: str,  # type: ignore[misc]
+                     oid: int) -> None:
+        """*Edit Pattern…* on anything that is part of a placed pattern."""
+        from raptor.core import patterns
+        if kind in ("block", "hier") and patterns.of_element(self._rbd_ref, kind, oid):
+            menu.item("Edit Pattern…", lambda: self.pattern_requested.emit(kind, oid),
+                      icon_name="patterns_icon:accent",
+                      tip="Change the answers this pattern was built from")
+
     def _add_tags(self: DiagramView, menu: ContextMenu) -> None:  # type: ignore[misc]
         menu.command("data.tags", self.tags_requested.emit,
                      tip="Tag the selected elements")
@@ -309,6 +318,7 @@ class ContextMenuMixin:
             menu.item("Properties", self.properties_requested.emit,
                       icon_name="sliders_icon:text",
                       tip="Show it in the Inspector")
+        self._add_pattern(menu, kind, oid)
         self._add_tags(menu)
         self._add_out_of_service(menu)
         # The only way to a dependency badge's target. A dependency on its

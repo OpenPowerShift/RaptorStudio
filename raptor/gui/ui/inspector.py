@@ -67,6 +67,8 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
     block_renamed = Signal(int, str)
     node_renamed = Signal(int, str)
     hier_renamed = Signal(int, str)
+    #: Edit Pattern… (kind, id) on a part of a placed pattern
+    pattern_requested = Signal(str, int)
     event_renamed = Signal(int, str)
     block_costs_changed = Signal(int, list)
     #: (event_id, field, value) -- field currently 'param'

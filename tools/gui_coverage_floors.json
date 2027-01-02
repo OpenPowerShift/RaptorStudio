@@ -34,7 +34,12 @@
         "raptor/gui/ui/expr_editor.py",
         "raptor/gui/ui/expr_style.py",
         "raptor/gui/ui/expression_help.py",
-        "raptor/gui/ui/group_dialog.py"
+        "raptor/gui/ui/group_dialog.py",
+        "raptor/gui/ui/pattern_cards.py",
+        "raptor/gui/ui/pattern_diagram.py",
+        "raptor/gui/ui/pattern_laws.py",
+        "raptor/gui/ui/pattern_marks.py",
+        "raptor/gui/ui/pattern_dialog.py"
       ],
       "exclude": [
         "raptor/gui/ui/diagram_*",

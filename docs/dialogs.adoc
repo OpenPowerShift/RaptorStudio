@@ -14,7 +14,7 @@ in its bottom left corner.
 Settings and block data::
 <<dialog-project-settings,Project Settings>>, <<dialog-preferences,Preferences>>, <<dialog-new-block,New block: failure, repair and sparing>>, <<dialog-mass-edit,Mass Edit>>.
 Distributions and imported data::
-<<dialog-distribution,Distribution editor>>, <<dialog-empirical,Empirical Data>>, <<dialog-experience,Estimate from experience>>, <<dialog-rates,Rates>>, <<dialog-import-table,Import Data Table>>, <<dialog-import-library,Import Block Library>>.
+<<dialog-distribution,Distribution editor>>, <<dialog-empirical,Empirical Data>>, <<dialog-experience,Estimate from experience>>, <<dialog-rates,Expressions>>, <<dialog-import-table,Import Data Table>>, <<dialog-import-library,Import Block Library>>.
 Pools, triggers and phases::
 <<dialog-spare-pools,Spare Pools>>, <<dialog-resource-pools,Resource Pools>>, <<dialog-triggers,Triggers>>, <<dialog-phases,Phases>>, <<dialog-phase-value,Phase value>>.
 Files, versions and health::
@@ -28,7 +28,7 @@ Exact answers, precision, sweeps and comparisons::
 Debugger dialogs::
 <<dialog-breakpoint,New breakpoint and Edit breakpoint>>, <<dialog-expression-help,Expression help>>, <<dialog-breakpoint-group,New group and Edit group>>, <<dialog-continue-limits,Continue with limits>>, <<dialog-import-breakpoints,Import breakpoints>>.
 Editing, finding and zooming::
-<<dialog-edit-image,Edit Image>>, <<dialog-paste-special,Paste Special>>, <<dialog-count,Duplicate in Parallel and Array>>, <<dialog-select-elements,Select Elements>>, <<dialog-find-replace,Find and Replace>>, <<dialog-command-search,Run a command>>, <<dialog-issues,Issues>>, <<dialog-extract-hierarchy,Extract Hierarchy>>, <<dialog-save-to-library,Save to Part Library>>, <<dialog-zoom,Zoom Percent>>, <<dialog-keyboard-shortcuts,Keyboard Shortcuts>>.
+<<dialog-edit-image,Edit Image>>, <<dialog-paste-special,Paste Special>>, <<dialog-count,Duplicate in Parallel and Array>>, <<dialog-select-elements,Select Elements>>, <<dialog-find-replace,Find and Replace>>, <<dialog-command-search,Run a command>>, <<dialog-issues,Issues>>, <<dialog-patterns,Patterns>>, <<dialog-extract-hierarchy,Extract Hierarchy>>, <<dialog-save-to-library,Save to Part Library>>, <<dialog-zoom,Zoom Percent>>, <<dialog-keyboard-shortcuts,Keyboard Shortcuts>>.
 // END GENERATED dialog-list
 
 == What dialogs have in common

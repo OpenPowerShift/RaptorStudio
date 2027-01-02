@@ -250,6 +250,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     properties_requested = Signal()
     #: Right-click > Tags: edit the selection's tags.
     tags_requested = Signal()
+    #: Edit Pattern… on an element of a placed pattern (kind, id)
+    pattern_requested = Signal(str, int)
     #: the tag stripes were redrawn (colour by tag, a level change, a tag edit)
     tag_colours_changed = Signal()
     #: Emitted after ANY selection change, with no payload -- the one
@@ -371,6 +373,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         #: a badge whose target is on this level -- created/removed by
         #: `_on_dep_hover`, never persisted.
         self._dep_hover_line: QGraphicsLineItem | None = None
+        self._pattern_bar: Any = None      # a PatternBar, with the first pattern
         #: (kind, id) -> name across the whole model, all hierarchy
         #: levels, for a dependency badge's target name even when the
         #: target lives on a different level than the one on screen. The
@@ -1138,6 +1141,20 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
                 item.set_dependency_badge(
                     self._dependency_visual(node.dependency_num, node.dep_type))
 
+    def _show_patterns(self) -> None:
+        """Mark what is part of a pattern on this level, and name the level."""
+        from raptor.core.patterns import bus_links
+        scene: Any = self._scene
+        scene.bus_links = bus_links(self._rbd_ref) if self._rbd_ref else {}
+        if self._pattern_bar is None and not getattr(self._rbd_ref, "patterns", None):
+            return
+        from raptor.gui.ui import pattern_marks
+        if self._pattern_bar is None:
+            self._pattern_bar = pattern_marks.PatternBar(self)
+            self._pattern_bar.edit.connect(self.pattern_requested.emit)
+        pattern_marks.mark(self)
+        self._pattern_bar.refresh()
+
     def _on_dep_hover(self, item, entering: bool):
         """Hover callback wired into every `_BlockItem`/`_NodeItem`:
         draws a dashed connector to the badge's same-level target while
@@ -1475,6 +1492,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # insertion; the first `_update_route` below builds it once, and
         # the rest of the batch reuses it.
         infer_page_flow(self._links)
+        self._show_patterns()
         self._place_node_names()
         with routing_batch(self._scene):
             for link_item in self._links:

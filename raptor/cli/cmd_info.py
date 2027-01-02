@@ -89,7 +89,7 @@ def add_parser(sub: Any) -> None:
                    help="format to write; it must match OUT's extension, which is the default")
     c.add_argument("--allow-lossy", action="store_true",
                    help=".rbds-only content (annotations, experiment "
-                        "settings, rate definitions) is dropped in .rbd; "
+                        "settings, expression definitions) is dropped in .rbd; "
                         "AWB conversions report their losses instead and do "
                         "not need this switch")
     c.add_argument("--strict", action="store_true",

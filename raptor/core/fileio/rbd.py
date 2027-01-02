@@ -266,6 +266,10 @@ class RbdFile:
     #: `{"pumps": {"colour": "#2F80ED", "description": "Feed pumps"}}`.
     #: Optional per tag; see `raptor.core.tags`.
     tag_info: dict = field(default_factory=dict)
+    #: .rbds-only record of the patterns placed in the model (Fault isolation,
+    #: Common cause), keyed by the element that stands for each. See
+    #: `raptor.core.patterns`. Legacy .rbd has no representation.
+    patterns: dict = field(default_factory=dict)
     #: .rbds-only DISPLAY-unit override: view/enter time values in e.g.
     #: years on an hours-native model without hand-converting. `None` =
     #: show the model's own native `units` unchanged. Never touches a

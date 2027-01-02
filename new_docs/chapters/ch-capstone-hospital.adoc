@@ -13,7 +13,7 @@ Numbers: one core, 1,000 trials, the default seed (check_numbers rows
 - Hospital4: A 0.999874445, SEM 0.00000466: 66.0 min (SE 2.45); MDT
   22.0 h; R 0.373. Hand 67.5.
 - What If on Hospital4, 1,000 paired trials, 1 core (raptor whatif -j 1;
-  = plain runs): spare (rate:IPS_delivery=0) 0.999956537 = 22.8 min (SE
+  = plain runs): spare (expression:IPS_delivery=0) 0.999956537 = 22.8 min (SE
   1.09), gain 43.2 (SE 2.6); perfect UPS 0.999873186 = 66.7, gain -0.7
   (SE 3.4); perfect feeder and board 0.999890055 = 57.8, gain 8.2 (SE
   3.3). Pairing cut the variance by 3 % on one core.
@@ -50,7 +50,7 @@ Numbers: one core, 1,000 trials, the default seed (check_numbers rows
 * The analysis chapters: <<ch-weaklink>>, <<ch-drivers>>, <<ch-testing-fixes>>,
   <<ch-advisor>> and <<ch-debugger>>. Also cold standby and its
   switchover data (<<ch-standby>>), calendar triggers (<<ch-pm>>), k of n
-  (<<ch-voting>>), and pre-repair delays and rates (<<ch-crews>>).
+  (<<ch-voting>>), and pre-repair delays and expressions (<<ch-crews>>).
 * The model `models/Hospital4.rbds`: Hospital3Fixed, the hospital as
   <<ch-debugger>> left it, extended to the six operating theatres.
 +
@@ -164,7 +164,7 @@ electrician closes the maintenance bypass in about half an hour.
 |Theatre_DB |Exponential, mean 2,200,000; repair lognormal, mean 24, sd
 12 |The UPS-backed theatre board: once in 250 years.
 |IPS_1 to IPS_6 |Exponential, mean 1,750,000 each; pre-repair delay
-fixed 24 (the rate *IPS_delivery*); repair lognormal, mean 6, sd 3
+fixed 24 (the expression *IPS_delivery*); repair lognormal, mean 6, sd 3
 |A panel fails about once in 200 years, so one of the six fails about
 once in 33 years. Wait for the delivery, then fit and test.
 |Changeover_1 to Changeover_6 (2N only) |Exponential, mean 4,400,000
@@ -367,7 +367,7 @@ shelf, so the wait is 0.
 . In the *What If* group, click *What If…*.
 . Click *Add blank*. In the new row, replace *Scenario* with **Spare
   transformer**, and in *Changes (separate with ;)* type
-  **rate:IPS_delivery=0**.
+  **expression:IPS_delivery=0**.
 . Add two more blank rows: **N+1 ceiling: perfect UPS** with
   **block:UPS.fail_params=999999999**, and **2N ceiling: perfect feeder
   and board** with **block:Feeder.fail_params=999999999;
@@ -377,7 +377,7 @@ shelf, so the wait is 0.
 
 [[fig-hospital4-whatif]]
 .Two ceilings and the spare, on paired trials
-image::hospital4-whatif.png["The What If window after 1,000 trials on 4 cores, with three scenarios: Spare transformer (rate:IPS_delivery=0), N+1 ceiling: perfect UPS (block:UPS.fail_params=999999999) and 2N ceiling: perfect feeder and board (block:Feeder.fail_params=999999999; block:Theatre_DB.fail_params=999999999). The Metric is Availability, with the note: ± is 2 standard errors of the change, about 95 %. Results, as Availability, Change vs Base, Chance better and Change in time down per outage (hours): Base 99.988 %; Spare transformer 99.996 %, +0.00807 pts ± 0.00072, 100 %, -14.4 ± 0.86; N+1 ceiling 99.987 %, -0.000263 pts ± 0.0012, 33 %, +3.12 ± 1.1; 2N ceiling 99.989 %, +0.00177 pts ± 0.0010, 100 %, +0.944 ± 1.1. The caption says that Spare transformer gives the largest gain in availability, +0.00807 ± 0.00072 points."]
+image::hospital4-whatif.png["The What If window after 1,000 trials on 4 cores, with three scenarios: Spare transformer (expression:IPS_delivery=0), N+1 ceiling: perfect UPS (block:UPS.fail_params=999999999) and 2N ceiling: perfect feeder and board (block:Feeder.fail_params=999999999; block:Theatre_DB.fail_params=999999999). The Metric is Availability, with the note: ± is 2 standard errors of the change, about 95 %. Results, as Availability, Change vs Base, Chance better and Change in time down per outage (hours): Base 99.988 %; Spare transformer 99.996 %, +0.00807 pts ± 0.00072, 100 %, -14.4 ± 0.86; N+1 ceiling 99.987 %, -0.000263 pts ± 0.0012, 33 %, +3.12 ± 1.1; 2N ceiling 99.989 %, +0.00177 pts ± 0.0010, 100 %, +0.944 ± 1.1. The caption says that Spare transformer gives the largest gain in availability, +0.00807 ± 0.00072 points."]
 
 The picture's ± is about 2 SE. In minutes a year, from one core:
 
@@ -447,7 +447,7 @@ Both paths are live, so the 1-of-2 nodes are not cold.
 
 . Open `models/Hospital4AB.rbds`, or your copy, and press kbd:[F5]. On
   one core the run takes 5 to 7 minutes.
-. In *What If*, test **rate:IPS_delivery=0** on it too.
+. In *What If*, test **expression:IPS_delivery=0** on it too.
 
 [cols="4,2,2",options="header"]
 |===
@@ -488,7 +488,7 @@ Your second guess: neither offer alone meets the target. N misses it by
 
 ==== Step 6: how sure, and year by year
 
-Run the model with the rate *IPS_delivery* at 0, and the *Overview*
+Run the model with the expression *IPS_delivery* at 0, and the *Overview*
 story says *met*. It then puts *Battery* first, and says what emptied
 it: the feeder and essential-board outages.
 
@@ -623,7 +623,7 @@ ____
 ====
 [source,bash]
 ----
-raptor whatif MyHospital4.rbds -n 1000 -j 1 --name Spare --change rate:IPS_delivery=0
+raptor whatif MyHospital4.rbds -n 1000 -j 1 --name Spare --change expression:IPS_delivery=0
 raptor whatif MyHospital4.rbds -n 1000 -j 1 --name "Perfect UPS" --change block:UPS.fail_params=999999999
 raptor explain MyHospital4.rbds -j 1 --below 0.99995
 raptor spf MyHospital4.rbds

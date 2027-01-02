@@ -91,7 +91,7 @@ def add_parser(sub: Any) -> None:
         "declassify", help="write a share-safe copy with names/notes removed",
         description="Write a declassified .rbds: element names become type "
                     "labels, and comments, chosen annotations, project "
-                    "metadata, rate names/formulas and Advisor notes can be "
+                    "metadata, expression names/formulas and Advisor notes can be "
                     "removed. IDs, links and data are kept.")
     dd.add_argument("model", metavar="MODEL")
     dd.add_argument("output", metavar="OUTPUT")
@@ -108,8 +108,10 @@ def add_parser(sub: Any) -> None:
                     help="keep the print title block and project preferences")
     dd.add_argument("--keep-advisor", action="store_true",
                     help="keep the reasons attached to dismissed Advisor findings")
-    dd.add_argument("--keep-rates", action="store_true",
-                    help="keep the rate library and field formulas")
+    dd.add_argument("--keep-expressions", "--keep-rates", dest="keep_rates",
+                    action="store_true",
+                    help="keep the expressions library and field formulas "
+                         "(--keep-rates is the same option)")
     dd.set_defaults(func=declassify_command)
 
     r = sub.add_parser(

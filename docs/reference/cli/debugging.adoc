@@ -75,7 +75,7 @@ raptor fev [options] MODEL
 
 |`--phase` `N` |Go to phase N first (phased models).
 |`--fail` `SEL` |Fail a block or event (repeatable).
-|`--repair` `SEL` |Repair a failed block or event (repeatable).
+|`--repair` `SEL` |Repair a failed block or event, also a block that a dependency forced down (repeatable).
 |`--cycle` `SEL` |Click an element, as the mouse does: cycles a hatched (induced) block (repeatable).
 |`--script` `FILE` |Read actions from FILE, one per line (- for stdin); each `write` line records the text at that point.
 |`--log` `FILE` |Write the legacy-format Failure Effects log (CRLF, the file Write To Failure Effects Log appends to).
@@ -92,7 +92,7 @@ raptor fev plant.rbds --fail Pump_A --fail Pump_B -f json
 raptor fev plane.rbds --phase 3 --fail Hydraulics_A
 ----
 
-`--cycle` acts as a mouse click. On a working block it is a failure, and on a failed block a repair. A _hatched_ block is one that another element has stopped, not its own failure: each click moves it to the next state that its dependency allows.
+`--cycle` acts as a mouse click. On a working block it is a failure, and on a failed block a repair. A _hatched_ block is one that another element has stopped, not its own failure: each click moves it to the next state that its dependency allows, or repairs it if there is no other. `--repair` repairs it at once, and the element it depends on stays failed (<<inspector-dependency>>).
 
 The *Down Nodes* and *Degraded Nodes* lists name the nodes between Start and End, as Raptor 7's do. The end node is not in them: *System Status* is its state, and `Red` means that it is down.
 
@@ -115,7 +115,7 @@ Each `write` adds the state at that point to the `--log` file.
 
 |`click` |Left-click a block or event (cycles a hatched block).
 |`fail` |Click an operating block, or an event that has not failed.
-|`repair` |Click a failed or PM block, or a failed event.
+|`repair` |Repair a failed or PM block, also one that a dependency forced down, or a failed event.
 |`phase` |Go to phase N.
 |`next` |The forward phase arrow (wraps).
 |`prev` |The back phase arrow (wraps).

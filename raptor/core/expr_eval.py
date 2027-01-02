@@ -162,12 +162,12 @@ def _rate_value(name: str, rates: list[dict] | None) -> float:
                 value = float(r["value"])
             except (KeyError, TypeError, ValueError):
                 raise ExpressionError(
-                    f"rate {name!r} has no valid value") from None
+                    f"expression {name!r} has no valid value") from None
             if not math.isfinite(value):
                 raise ExpressionError(
-                    f"rate {name!r} has a non-finite value")
+                    f"expression {name!r} has a non-finite value")
             return value
-    raise ExpressionError(f"no saved rate named {name!r}")
+    raise ExpressionError(f"no saved expression named {name!r}")
 
 
 def _substitute_rates(expr: str, rates: list[dict] | None) -> str:

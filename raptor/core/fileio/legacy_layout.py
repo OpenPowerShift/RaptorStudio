@@ -30,6 +30,7 @@ pass through untouched and stay byte-stable round trips.
 """
 from __future__ import annotations
 
+from typing import Any
 import contextlib
 import contextvars
 import logging
@@ -138,13 +139,18 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),  # noq
                                direction: str = "LR",
                                max_columns: int | None = None,
                                spacing: float = 1.0,
-                               auto_compact: bool = False):
+                               auto_compact: bool = False,
+                               hubs=frozenset()):
     """Layered layout for ONE container.
 
     members: iterable of hashable keys ("kind", id); edges: (a, b)
     successor pairs; entries: keys where flow starts; pins: keys where it
     ends (with the entries, they are markers rather than series elements).
     Returns {key: (x, y)} on the 1.25 grid.
+
+    `hubs` holds the ids of the nodes that the loads of a fault-isolation
+    pattern feed (`patterns.hubs`): a drawing that is one such line gets a
+    shape of its own.
 
     `layered_rows` chooses the columns and rows; this function turns them
     into coordinates: how wide each column is, where a long flow is broken
@@ -189,7 +195,8 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),  # noq
     `report["outside_world"]` is counted up when the level cannot be drawn
     inside Raptor's canvas."""
     from .layered_rows import (
-        assign_layers, assign_rows, bands, connected_parts, single_link_cuts,
+        assign_layers, assign_rows, bands, connected_parts, even_breaks,
+        single_link_cuts, tapped_line,
     )
     from .view_transform import NODE_NARROW_HALF_PX
 
@@ -264,11 +271,31 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),  # noq
     stack: list[tuple[dict, float, float, float]] = []
 
     def add_part(part: list) -> None:
-        layer, forward = assign_layers(part, succ, pred, entry_keys)
-        n_layers = max(layer.values()) + 1
-        by_layer, row, lanes = assign_rows(
-            layer, forward, grid=GRID, row_step=row_step, lane_step=lane_step,
-            room=room)
+        tapped = tapped_line(part, succ, pred, entry_keys, hubs) if hubs else None
+        layer: dict
+        row: dict
+        lanes: dict
+        by_layer: list
+        forward: Any
+        if tapped:
+            # The line in one row, and the node its loads feed a row above
+            # and past its end: their links share that row, like a bus.
+            line, hub, rest = tapped
+            layer = {k: i for i, k in enumerate(line)}
+            layer[hub] = len(line)
+            layer.update((k, len(line) + 1 + i) for i, k in enumerate(rest))
+            row = {k: 0.0 for k in line} | {k: -row_step for k in (hub, *rest)}
+            n_layers = len(line) + 1 + len(rest)
+            by_layer = [[[k for k in part if layer[k] == i]] for i in range(n_layers)]
+            lanes = {(hub, i): -row_step
+                     for i in range(min(layer[k] for k in pred[hub]), n_layers)}
+            forward = []
+        else:
+            layer, forward = assign_layers(part, succ, pred, entry_keys)
+            n_layers = max(layer.values()) + 1
+            by_layer, row, lanes = assign_rows(
+                layer, forward, grid=GRID, row_step=row_step, lane_step=lane_step,
+                room=room)
         columns = [[k for column in side for k in column] for side in by_layer]
         members_of = [column for side in by_layer for column in side]
         #: The first column of each layer: a folded layer has several.
@@ -321,12 +348,26 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),  # noq
             target = math.ceil(math.sqrt(2.5 * n_layers * rows))
             if target < n_layers:
                 limit, tail = target, 2
-        breaks = bands(
-            n_layers, cuts,
-            lambda first, last: width(first, last) <= flow_hi - flow_lo + 1e-9,
-            lambda first, last: (limit is not None
-                                 and sum(counted[first:last + 1]) > limit),
-            tail=tail, even=max_columns is None)
+        if tapped:
+            # Break after a load, into rows of much the same length, with
+            # the end of the drawing past the longest of them. Two rows to a
+            # band: a short line stays in one piece, and a vertical one
+            # stands its bands side by side.
+            most = max_columns or (
+                math.ceil(math.sqrt((10.0 if horizontal else 2.8) * n_layers))
+                if auto_compact and n_layers > 12 else n_layers)
+            after_end = at[-1] - at[len(line) - 1]
+            breaks = even_breaks(
+                len(line), {layer[k] + 1 for k in pred[hub] if k != line[-1]}, most,
+                lambda first, last: (width(first, last) + after_end
+                                     <= flow_hi - flow_lo + 1e-9))
+        else:
+            breaks = bands(
+                n_layers, cuts,
+                lambda first, last: width(first, last) <= flow_hi - flow_lo + 1e-9,
+                lambda first, last: (limit is not None
+                                     and sum(counted[first:last + 1]) > limit),
+                tail=tail, even=max_columns is None)
 
         # An automatic break turns a plain series round, so the link from a
         # full band's end to the next one's start stays short. A band with
@@ -353,6 +394,12 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),  # noq
                 for k in members_of[c]:
                     here[k] = (start + sign * (at[c] - at[first_col[first]]),
                                row[k] - zero)
+            if tapped and end == n_layers:
+                longest = max(width(i, j - 1) for i, j in itertools.pairwise(
+                    [0, *breaks, len(line)]))
+                for k in (hub, *rest):
+                    here[k] = (here[k][0] + longest - width(first, len(line) - 1),
+                               here[k][1])
             used = [row[k] - zero for k in inside]
             used += [r - zero for (_t, i), r in lanes.items() if first <= i < end]
             stack.append((here, min(used), max(used),
@@ -555,7 +602,7 @@ def _place_container(children: dict[str, list], links, entries, outs,
                      id_of, report: dict | None = None, *,
                      direction: str = "LR",
                      max_columns: int | None = None,
-                     spacing: float = 1.0) -> None:
+                     spacing: float = 1.0, hubs=frozenset()) -> None:
     """Layered layout for one container; writes snapped positions back
     into the rows. `outs` (extra pinned keys, e.g. the container's own
     out node) mark where the flow ends."""
@@ -593,7 +640,7 @@ def _place_container(children: dict[str, list], links, entries, outs,
                                      scale=element_size.REFERENCE_SCALE,
                                      direction=direction,
                                      max_columns=max_columns,
-                                     spacing=spacing)
+                                     spacing=spacing, hubs=hubs)
     for k, (x, y) in pos.items():
         members[k]["xPos"] = f"{x:.6f}"
         members[k]["yPos"] = f"{y:.6f}"
@@ -800,6 +847,8 @@ def normalize_legacy_layout(f, force: bool = False,
     if not force and (_SAVE_GATE_OFF.get() or not needs_legacy_normalization(f)):
         return False
     kids = _container_children(f)
+    from raptor.core.patterns import hubs
+    taps = hubs(f)
     links = _link_endpoints(f)
 
     hier_rows: dict[int, dict] = {}
@@ -848,7 +897,7 @@ def normalize_legacy_layout(f, force: bool = False,
             outs = {("node", outh)} if outh else set()
         _place_container(children, links, entries, outs, id_of, report,
                          direction=direction,
-                         max_columns=max_columns, spacing=spacing)
+                         max_columns=max_columns, spacing=spacing, hubs=taps)
 
     # events follow their parent element's movement delta
     moved: dict[int, tuple[float, float]] = {}

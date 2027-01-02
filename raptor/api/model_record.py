@@ -47,7 +47,7 @@ _IDENTITY = frozenset({"id", "name", "parent", "x", "y", "in_id", "out_id",
 #: Model file entries that only say how the diagram looks.
 DRAWING_KEYS = ("annotations", "link_grips", "flow_directions", "view",
                 "view_transform", "images", "x_layout", "tag_info", "advisor",
-                "debug", "part_links")
+                "debug", "part_links", "patterns")
 #: The same, and bookkeeping, among the columns of an element.
 _DRAWN = frozenset(f"legacy.{c}" for c in (
     "zoom", "xCenter", "yCenter", "xOrigin", "yOrigin", "myDepth", "isCNd",
@@ -570,7 +570,7 @@ def _end(row: dict, side: str) -> str:
 
 #: The titles that the tables can have.
 TABLE_TITLES = (
-    "Settings", "Rates", "Values to confirm", "Hierarchies", "Elements",
+    "Settings", "Expressions", "Values to confirm", "Hierarchies", "Elements",
     "Input sets", "Links", "Spare pools in the model", "Resources in the model",
     "Triggers", "Phases",
     "Comments and notes", "Defaults", "Not used by the simulation")
@@ -863,10 +863,10 @@ def _rates_table(rbd: Any, sets: list[tuple[str, Element, int]]) -> Table | None
                      rate.get("description", ""), ", ".join(dict.fromkeys(used.get(name.lower(), []))),
                      json.dumps(other, ensure_ascii=False) if other else ""])
     keep = 6 if any(r[5] for r in rows) else 5
-    return _table("rates", "Rates",
-                  ["Rate", "Formula", "Value", "Description and source",
+    return _table("rates", "Expressions",
+                  ["Expression", "Formula", "Value", "Description and source",
                    "Used by", "Other"][:keep], [r[:keep] for r in rows],
-                  text=("Rate", "Formula", "Description and source", "Used by",
+                  text=("Expression", "Formula", "Description and source", "Used by",
                         "Other"))
 
 
@@ -913,7 +913,7 @@ def _open_items_table(rates: Table | None, notes: Table | None) -> Table | None:
         return None
     return _table("open_items", "Values to confirm", ["Ref", "Why", "Text"],
                   rows, ["Inputs whose comment or description says that they "
-                         "are not final, and rates with no "
+                         "are not final, and expressions with no "
                          "source."], text=("Ref", "Why", "Text"))
 
 

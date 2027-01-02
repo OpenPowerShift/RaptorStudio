@@ -721,6 +721,38 @@ def draw_link(mode: str, router: Router, run: Run, obstacles: ObstacleIndex,
     return points
 
 
+def bus_route(load: Rect, hub: Rect, last: Rect, flow: str,
+              obstacles: ObstacleIndex) -> list[Point] | None:
+    """The way from one load of a fault-isolation line to the node that all
+    its loads feed: out of the load, up to the row of that node, and along it.
+
+    The links share that row as a bus, whatever the link style: drawn
+    slanted, each crossed the sections after its load. A load in an earlier
+    band uses the same row of its own band, then a shared drop to the node.
+    `last` is the line's last load. None when elements have been moved so
+    that there is no such way."""
+    def middle(r: Rect) -> Point:
+        return (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+    at, to, end = middle(load), middle(hub), middle(last)
+    if flow not in ("LR", "RL", "TB", "BT"):
+        flow = ("LR" if abs(to[0] - at[0]) >= abs(to[1] - at[1]) else "TB")
+    i = 0 if flow in ("LR", "RL") else 1
+    sign = 1.0 if flow in ("LR", "TB") else -1.0
+    out = load[i + 2] if sign > 0 else load[i]
+    into = hub[i] if sign > 0 else hub[i + 2]
+    turn, drop = out + sign * STUB, into - sign * STUB
+    level = at[1 - i] + to[1 - i] - end[1 - i]
+    if (drop - turn) * sign < 0 or abs(level - at[1 - i]) < 1.0:
+        return None
+    points = [(out, at[1 - i]), (turn, at[1 - i]), (turn, level)]
+    if abs(level - to[1 - i]) >= 1.0:
+        points += [(drop, level), (drop, to[1 - i])]
+    points.append((into, to[1 - i]))
+    if i:
+        points = [(b, a) for a, b in points]
+    return None if runs_through(points, obstacles) else points
+
+
 def angled(p0: Point, exit_side: str, p3: Point, entry_side: str) -> list[Point] | None:
     """Port, short stub, straight run, short stub, port. None when the stubs
     would point back at each other (the target is behind the source), where

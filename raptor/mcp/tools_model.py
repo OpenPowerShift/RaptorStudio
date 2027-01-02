@@ -1097,7 +1097,7 @@ def diff_models(model_a: str, model_b: str, ignore: list[str] | None = None,
 
     This compares *the models themselves*: elements added, removed, renamed or
     changed (distributions, sparing, maintenance, costs...), connections added
-    or removed, hierarchy moves, k-of-n changes, system settings, rates, spare
+    or removed, hierarchy moves, k-of-n changes, system settings, expressions, spare
     pools, resources, triggers, phases, tags and targets. It runs nothing. `compare_models`
     is the other one: it runs models and compares their *results*.
 
@@ -1231,7 +1231,7 @@ def update_element(model_id: str, selector: str,
     with `get_element`.
 
     Numeric fields may be numbers OR expression strings such as
-    "50.0 + @Rate * 1.4  # basis"; expressions are resolved to a float and
+    "50.0 + @Name * 1.4  # basis"; expressions are resolved to a float and
     their derivation is kept in the model's `formulas`.  Returns
     {changed, warnings, element} where `element` is a compact
     {id, name, kind} summary; pass full=true for every field of the element.
@@ -1666,6 +1666,7 @@ def _apply_layout_selection(rbd: Any,  # noqa: C901
     from raptor.core.fileio.legacy_layout import (
         _link_endpoints, layout_container_positions,
     )
+    from raptor.core.patterns import hubs
     kind_of = {"BLOCK_DATA": "block", "NODE_DATA": "node",
                "EVENT_DATA": "event", "HIERARCHY_DATA": "hier"}
     members = _selected_members(rbd, selected, kind_of)
@@ -1696,7 +1697,7 @@ def _apply_layout_selection(rbd: Any,  # noqa: C901
     pos = layout_container_positions(
         members.keys(), edges, entries, pins=set(), report=report,
         sizes=sizes, scale=element_size.REFERENCE_SCALE,
-        direction=direction, max_columns=max_columns, spacing=spacing)
+        direction=direction, max_columns=max_columns, spacing=spacing, hubs=hubs(rbd))
     old = []
     for row in members.values():
         try:
@@ -2116,9 +2117,9 @@ def configure_system(
     return ok(result, markdown=md)
 
 
-@mcp.tool(annotations=EDIT("Manage rates", idempotent=False))
+@mcp.tool(annotations=EDIT("Manage expressions", idempotent=False))
 @guarded
-def manage_rates(  # noqa: C901, PLR0912 - one branch per action
+def manage_expressions(  # noqa: C901, PLR0912 - one branch per action
     model_id: str,
     action: Literal["list", "add", "update", "delete",
                      "rename"] = "list",
@@ -2128,19 +2129,19 @@ def manage_rates(  # noqa: C901, PLR0912 - one branch per action
     replace_links: bool = False,
     new_name: str | None = None,
 ) -> CallToolResult:
-    """Manage the model's named Rates library.
+    """Manage the model's named Expressions library: values and formulas that
+    any numeric field can use as `@Name` (a life, a repair time, a flow).
 
     action: 'list', 'add', 'update', 'delete' or 'rename'.
-    `expr` is an expression like "0.00015 * 20000 / 8760  # failure rate".
-    Rates can then be referenced in any numeric field as `@RateName * k`,
-    which keeps the derivation in the model's `formulas`.
-    'rename' takes `name` (the existing rate) and `new_name`; every field
-    and rate expression that recorded the old name is rewritten to the new
-    one, so links keep following the rate.
-    'delete' refuses a rate that fields or other rates still link to,
+    `expr` is a number or a formula like "0.00015 * 20000 / 8760  # failure rate".
+    Refer to it in a field as `@Name * k`, which keeps the derivation in the model's `formulas`.
+    'rename' takes `name` (the existing one) and `new_name`; every field
+    and expression that recorded the old name is rewritten to the new
+    one, so the links stay.
+    'delete' refuses one that fields or other expressions still link to,
     naming them; pass `replace_links=true` to delete it anyway, turning
     each link into its current value (listed in `replaced`).
-    Returns {rates} for 'list', else the affected entry.
+    Returns {expressions} for 'list', else the affected entry.
     """
     if action != "list":
         context.require_write()
@@ -2155,13 +2156,13 @@ def manage_rates(  # noqa: C901, PLR0912 - one branch per action
             import json as _json
             rates = _json.loads(rates)
         rows = [[r.get("name"), r.get("expr"), r.get("value")] for r in rates]
-        md = markdown_table(["name", "expr", "value"], rows) if rows else "*No rates defined.*"
-        return ok({"rates": rates}, markdown=md)
+        md = markdown_table(["name", "expr", "value"], rows) if rows else "*No expressions defined.*"
+        return ok({"expressions": rates}, markdown=md)
     if action not in ("add", "update", "delete", "rename"):
         raise ValueError(
             f"unknown action {action!r}; use list/add/update/delete/rename")
     if not name:
-        raise ValueError(f"action {action!r} requires a rate name")
+        raise ValueError(f"action {action!r} requires a name")
     if action in ("add", "update") and expr is None:
         raise ValueError(f"action {action!r} requires an expr")
     if action == "rename" and not new_name:
@@ -2179,11 +2180,11 @@ def manage_rates(  # noqa: C901, PLR0912 - one branch per action
         entry = delete_rate(ws, model_id, name, replace_links=replace_links)
     verb = {"add": "added", "update": "updated", "delete": "deleted",
             "rename": "renamed"}[action]
-    md = f"Rate `{name}` {verb}."
+    md = f"Expression `{name}` {verb}."
     if action == "rename":
         md += (f" Now `{entry['to']}`; "
                f"{entry['fields_rewritten']} field link(s) and "
-               f"{entry['rates_rewritten']} rate expression(s) rewritten.")
+               f"{entry['rates_rewritten']} other expression(s) rewritten.")
     if action == "delete" and entry.get("links_replaced"):
         n = entry["links_replaced"]
         md += (f" {n} link{'s now hold their' if n != 1 else ' now holds its'}"

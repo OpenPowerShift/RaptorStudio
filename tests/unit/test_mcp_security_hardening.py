@@ -183,7 +183,7 @@ def test_model_names_are_validated(ws):
 def test_expression_rates_report_clean_errors(ws):
     mid = new_model()
     for expr in ("0**-1", "(-8)**0.5"):
-        e = err(call("manage_rates", model_id=mid, action="add", name="r1",
+        e = err(call("manage_expressions", model_id=mid, action="add", name="r1",
                      expr=expr))
         assert e["code"] == "invalid_argument", expr
 

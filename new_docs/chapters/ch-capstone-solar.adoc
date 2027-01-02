@@ -7,12 +7,12 @@ cores; a sweep 3 to 6 minutes.*
 *New ideas: none, but the PM tab has one new box, "Defer PM until a
 non-mission phase occurs", and the results have one new control,
 "Phases". The chapter uses phases, flow, PM, costs, a
-spare pool, rates, Sweep and What If together.*
+spare pool, expressions, Sweep and What If together.*
 
 === You will learn
 
 * Turn a written description of a plant into a model: hierarchies,
-  shares of flow, phases, PM and rates. Say what each choice assumes.
+  shares of flow, phases, PM and expressions. Say what each choice assumes.
 * Answer a board's four questions with one model. Give each number
   with its SE and its source: a run, a sweep or a hand calculation.
 * Find the risk that the runs cannot see, and price it by hand.
@@ -25,7 +25,7 @@ spare pool, rates, Sweep and What If together.*
   <<ch-cost>>.
 * PM and *refresh block like new*: <<ch-pm>>. Spare pools and the
   Poisson count: <<ch-sparing>>.
-* Hierarchies: <<ch-hierarchy>>. Rates and *Edit all levels*:
+* Hierarchies: <<ch-hierarchy>>. Expressions and *Edit all levels*:
   <<ch-big-models>>.
 * *Sweep*, *Columns…* and *What If*: <<ch-testing-fixes>>. Cores and
   the SE: <<ch-trials>>.
@@ -304,7 +304,7 @@ less sure still: a 72-hour technician would lose 0.3 % more.
 First, the maker's faster service.
 
 . On the ribbon, select *Analyse*, then *Sweep…*.
-. In *Change*, select *Rate @Inverter_response*. Set *From* 12 to 72 in
+. In *Change*, select *Expression @Inverter_response*. Set *From* 12 to 72 in
   6 values, and *Trials each* to 100.
 . Click *Columns…*, tick *Delivered capacity fraction* and *Grand
   total*, and untick *Reliability*, *MTBDE*, *MDT* and *System
@@ -312,7 +312,7 @@ First, the maker's faster service.
 
 [[fig-solarfarm1-response-sweep]]
 .The maker's response time against the delivered fraction
-image::solarfarm1-response-sweep.png["The Sweep window for SolarFarm1: Change Rate @Inverter_response, From 12 to 72 in 6 values, Trials each 100. The table has the columns Value, Availability, Delivered capacity fraction and Grand total, for 12, 24, 36, 48, 60 and 72 hours. The delivered capacity fraction falls from about 0.4953 at 12 hours to about 0.4920 at 72 hours. The chart beside the table plots the delivered capacity fraction with its shaded band: it falls steadily from left to right, through the current value at 48 hours"]
+image::solarfarm1-response-sweep.png["The Sweep window for SolarFarm1: Change Expression @Inverter_response, From 12 to 72 in 6 values, Trials each 100. The table has the columns Value, Availability, Delivered capacity fraction and Grand total, for 12, 24, 36, 48, 60 and 72 hours. The delivered capacity fraction falls from about 0.4953 at 12 hours to about 0.4920 at 72 hours. The chart beside the table plots the delivered capacity fraction with its shaded band: it falls steadily from left to right, through the current value at 48 hours"]
 
 A sweep covers all phases, nights included, so double each delivered
 fraction:
@@ -371,13 +371,13 @@ about 14.5 months.
 ==== Step 4: how often to clean
 
 . Return to `MySolarFarm1.rbds`. Select *Analyse*, then *Sweep…*.
-. Set *Change* to *Rate @Clean_interval*, *From* 168 to 672 in 4
+. Set *Change* to *Expression @Clean_interval*, *From* 168 to 672 in 4
   values (7, 14, 21 and 28 days). Set the same columns, set *Plot* to
   *Grand total*, and click *Run*.
 
 [[fig-solarfarm1-clean-sweep]]
 .The cleaning interval against the cleaning bill
-image::solarfarm1-clean-sweep.png["The Sweep window for SolarFarm1: Change Rate @Clean_interval, From 168 to 672 in 4 values, Trials each 100. The table has the columns Value, Availability, Delivered capacity fraction and Grand total, for 168, 336, 504 and 672 hours. The delivered capacity fraction is about 0.4934, 0.4935, 0.4930 and 0.4925; the Grand total about $405,800, $259,400, $235,000 and $238,800. The chart beside the table plots the Grand total: it falls steeply from 168 to 336 hours, then is almost level to 672 hours"]
+image::solarfarm1-clean-sweep.png["The Sweep window for SolarFarm1: Change Expression @Clean_interval, From 168 to 672 in 4 values, Trials each 100. The table has the columns Value, Availability, Delivered capacity fraction and Grand total, for 168, 336, 504 and 672 hours. The delivered capacity fraction is about 0.4934, 0.4935, 0.4930 and 0.4925; the Grand total about $405,800, $259,400, $235,000 and $238,800. The chart beside the table plots the Grand total: it falls steeply from 168 to 336 hours, then is almost level to 672 hours"]
 
 The run counts only the dust past the alarm. Add the dust below it
 from the soiling station's table, and price each per cent of the
@@ -404,7 +404,7 @@ called out about 113 times a year, not 72 (+56 %).
 Test weekly cleaning on paired trials:
 
 . Select *Analyse*, then *What If…*. Click *Add blank*, and type
-  **Weekly cleaning** with **rate:Clean_interval=168**. Set *Trials*
+  **Weekly cleaning** with **expression:Clean_interval=168**. Set *Trials*
   to 100, and click *Run*.
 
 The card moves by −0.011 points, SE 0.018 (the table's ± is about
@@ -534,15 +534,15 @@ The sweeps and runs of this chapter, as a script (<<ch-cli>>):
 [source,bash]
 ----
 raptor run models/SolarFarm1.rbds -j 2
-raptor sweep models/SolarFarm1.rbds --vary rate:Inverter_response=12,24,48,72 \
+raptor sweep models/SolarFarm1.rbds --vary expression:Inverter_response=12,24,48,72 \
     --metric Capacity_Weighted_Availability --metric Grand_Total -j 2
-raptor sweep models/SolarFarm1.rbds --vary rate:Clean_interval=168:672:168 \
+raptor sweep models/SolarFarm1.rbds --vary expression:Clean_interval=168:672:168 \
     --metric Capacity_Weighted_Availability --metric Grand_Total -j 2
 raptor run models/SolarFarmString.rbds -j 2
 raptor run models/SolarFarmString.rbds -j 2 --set pool:String_spares.stock=0 \
     --set pool:String_spares.slo=0
 raptor whatif models/SolarFarm1.rbds -j 2 --name "Weekly cleaning" \
-    --change rate:Clean_interval=168
+    --change expression:Clean_interval=168
 ----
 
 The first line gives a *Capacity_Weighted_Availability* of 0.493465,
@@ -552,7 +552,7 @@ over all phases.
 === What you learned
 
 * A description becomes a model one sentence at a time: a share of
-  flow, a phase cell, a PM, a rate.
+  flow, a phase cell, a PM, an expression.
 * A Cut phase says when a fault costs nothing; *Phases* on *Mission*
   then reads the results of the hours that count.
 * A two-state block stands for a gradual loss only past a threshold;

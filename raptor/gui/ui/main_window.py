@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 
 from raptor.gui.ui.fev_mixin import FevMixin
 from raptor.gui.ui.isolate_mixin import IsolateMixin
+from raptor.gui.ui.pattern_mixin import PatternMixin
 from raptor.gui.ui.background_run_mixin import BackgroundRunMixin
 from raptor.gui.ui.overlay_mixin import OverlayMixin
 from raptor.gui.overlay_layers import (
@@ -194,7 +195,7 @@ def ensure_fusion(app: QApplication) -> None:
         app.setStyle(QStyleFactory.create("Fusion"))
     app.setProperty("raptorFusion", True)
 
-class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixin, SelectionMixin, FindZoomMixin, RecentFilesMixin, ExportMixin, HelpMixin, RibbonBuilders, RunExperimentMixin, FevMixin, IsolateMixin,
+class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixin, SelectionMixin, FindZoomMixin, RecentFilesMixin, ExportMixin, HelpMixin, RibbonBuilders, RunExperimentMixin, FevMixin, IsolateMixin, PatternMixin,
                  ValidationMixin, DockLayoutMixin, StepMixin, BreakpointMixin,
                  FileIoMixin,
                  RunProgressMixin, AutosaveMixin, StatusSummaryMixin, OverlayMixin,
@@ -1096,6 +1097,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._show_inspector_dock)
         self._diagram_dock.view.tags_requested.connect(
             self._show_tags_dock)
+        self._diagram_dock.view.pattern_requested.connect(self._edit_pattern_of)
         # Any selection change can enable/disable the z-order buttons and
         # Align & Distribute, neither of which depends on WHICH element
         # is selected.
@@ -2322,6 +2324,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             .comment_to_annotation(etype, oid))
         self._inspector.node_renamed.connect(self._on_node_renamed)
         self._inspector.hier_renamed.connect(self._on_hier_renamed)
+        self._inspector.pattern_requested.connect(self._edit_pattern_of)
         self._inspector.phasing_changed.connect(self._on_phasing_changed)
         self._inspector.block_pm_stagger_changed.connect(
             self._on_block_pm_stagger_changed)

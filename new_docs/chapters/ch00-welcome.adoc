@@ -303,7 +303,7 @@ The ribbon has a tab for each kind of work:
 
 |Model |Build the diagram: Select, Connect, Add Block, Add Node.
 |Arrange |Tidy the diagram: Auto Layout (kbd:[Ctrl+L]) and Align.
-|Data |Edit many blocks at once, and the shared data: rates and spare pools.
+|Data |Edit many blocks at once, and the shared data: expressions and spare pools.
 |Analyse |Studies of many runs: the exact solver, What If, Sensitivity and
 the optimisers.
 |Simulate |Run the model (kbd:[F5]), and set the number of trials.

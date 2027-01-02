@@ -360,15 +360,15 @@ class TestScriptedConversation:
             srv.initialize()
             mid = srv.structured("open_model",
                                  {"path": "MotorDemo"})["model_id"]
-            entry = srv.structured("manage_rates", {
+            entry = srv.structured("manage_expressions", {
                 "model_id": mid, "action": "add",
                 "name": "TestRate", "expr": "0.001 * 1000  # test rate",
             })
             assert entry["name"] == "TestRate"
             assert abs(float(entry["value"]) - 1.0) < 1e-9
-            rates = srv.structured("manage_rates",
+            rates = srv.structured("manage_expressions",
                                    {"model_id": mid, "action": "list"})
-            assert any(r["name"] == "TestRate" for r in rates["rates"])
+            assert any(r["name"] == "TestRate" for r in rates["expressions"])
 
     def test_step_10_save_rbds(self):
         with MCPServer() as srv:
