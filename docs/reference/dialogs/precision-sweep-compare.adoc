@@ -150,7 +150,7 @@ which any short run would meet.
 [[dialog-sweep]]
 == Sweep
 
-*Analyse ▸ Sweep…* runs the model at a range of values for one number: a rate,
+*Analyse ▸ Sweep…* runs the model at a range of values for one number: an expression,
 a block's failure or repair parameter, or the k of a k-of-n node (how many of its n paths must work). It shows the
 results as a table and a chart. The dialog is modeless.
 
@@ -159,9 +159,9 @@ results as a table and a chart. The dialog is modeless.
 |Control |Kind |What it does
 
 |*Look in* |choice |Limits *Change* to one hierarchy and the elements inside it: *Whole model*, *Top level only*, or a named hierarchy. Shown only when the model has hierarchies.
-|*Change* |choice |The element to sweep: rates first (shown as `Rate @NAME`), then blocks, then k-of-n nodes, then spare pools. Type part of a name to find it.
+|*Change* |choice |The element to sweep: expressions first (shown as `Expression @NAME`), then blocks, then k-of-n nodes, then spare pools. Type part of a name to find it.
 |*Number* |choice |The number to vary within that element, for example `Failure: Shape (Weibull)`, `Repair: Constant (Fixed)`, `k — paths needed (of 5)`, or a spare pool's `Initial stock`. A spare pool offers its initial stock and spare purchase cost, and the numbers of each ordering strategy that is on; the *Spare Pools* window greys the others.
-|*Now* |read-only |The value the model holds now, and a note when the number is linked to a rate or variable.
+|*Now* |read-only |The value the model holds now, and a note when the number is linked to an expression or variable.
 |*From* and *to* |number |The ends of the range. They start at half and at one and a half times the current value, or two below and two above it when the number is a whole count. They stay inside the limits for that number.
 |*in values* |number |How many values to run, 2 to 101. Default 5, or one per whole number for a counted value.
 |*Trials each* |number |Trials at every value, at least 1. Starts at the model's run count.
@@ -183,7 +183,7 @@ model once per value and fills the table as each run finishes. *Stop* ends the
 sweep after the run in hand: the progress line reads `Stopped: N of M done` and
 the rows that finished stay.
 
-With nothing to sweep, the dialog shows `This model has no rates, block parameters
+With nothing to sweep, the dialog shows `This model has no expressions, block parameters
 or k-of-n nodes to sweep.` and disables *Run*. No model open: the plan line
 reads `Open a model first.` A value outside the number's own rules stops the
 run before it starts, with `Can't sweep to <value>: <reason> (<number>). Change

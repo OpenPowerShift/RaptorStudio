@@ -21,7 +21,7 @@ period.*
 * <<ch-capacity>> finished: its WindFarm5, and $60 a MWh at a capacity
   factor of 0.35.
 * The pool *Gearboxes* (<<ch-sparing>>), the resources *Crane* and
-  *Crews* (<<ch-crews>>), the rate *Gearbox_scale* (<<ch-big-models>>)
+  *Crews* (<<ch-crews>>), the expression *Gearbox_scale* (<<ch-big-models>>)
   and the SE of a difference (<<ch-trials>>).
 * The model `models/WindFarm7.rbds`: WindFarm5 with a price list and
   *Cost* analysis on.
@@ -242,9 +242,9 @@ exactly that of WindFarm5.
 
 === Change one thing: the refurbished gearbox
 
-. Select *Data → Rates…*.
+. Select *Data → Expressions…*.
 . Select *Gearbox_scale*.
-. Double-click the 85000 in *Expression*, so that it is selected.
+. Double-click the 85000 in *Formula*, so that it is selected.
 . Type **55000**.
 . Click *Apply*.
 . If the *Results on screen* window opens, select *Discard results &
@@ -314,9 +314,9 @@ little: the mean life changes by less than 2 % for shapes from 1.5 to 3.
 
 Put the new gearbox back:
 
-. Select *Data → Rates…*.
+. Select *Data → Expressions…*.
 . Select *Gearbox_scale*.
-. Double-click the 55000 in *Expression*, so that it is selected.
+. Double-click the 55000 in *Formula*, so that it is selected.
 . Type **85000**.
 . Click *Apply*.
 . If the *Results on screen* window opens, select *Discard results &
@@ -396,7 +396,7 @@ The shorter life alone (the price stays the model's own):
 
 [source,bash]
 ----
-raptor run MyWindFarm7.rbds -n 200 -j 8 --set rate:Gearbox_scale=55000 --metrics Grand_Total
+raptor run MyWindFarm7.rbds -n 200 -j 8 --set expression:Gearbox_scale=55000 --metrics Grand_Total
 ----
 
 `--set` cannot change a pool's *Spare purchase cost*.

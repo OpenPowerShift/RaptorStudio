@@ -18,7 +18,7 @@ palette. Both produce the same report.
 |*Use:* |choice |What the report is for. Each choice ticks the sections that suit it, listed below. Tick other sections, and it reads *My own choice*.
 |*Summary* |tick box |The answer, what drives it, and how to read the measures. Needs a completed run.
 |*Charts* |tick box |The charts of the results, with the ones you opened on the Charts tab. Needs a completed run.
-|*Basis of the study* |tick box |The run settings, the named rates with their formulas and sources, and the values to confirm.
+|*Basis of the study* |tick box |The run settings, the named expressions with their formulas and sources, and the values to confirm.
 |*System results* |tick box |The system's measures, costs and flows, and what caused the downtime. Needs a completed run.
 |*Model by level* |tick box |A diagram of each level, with a table of its elements and their main results. Levels that are built alike are drawn once.
 |*Pages across:* |number |1 to 20, default 1. Tiles a large diagram across that many pages at one legible scale instead of shrinking it onto one page. Enabled only while *Model by level* is ticked.

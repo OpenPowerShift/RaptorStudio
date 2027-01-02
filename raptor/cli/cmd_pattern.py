@@ -13,7 +13,7 @@ _DESCRIPTION = (
     "fault-isolation: a fault stops a whole line until it is isolated, then only "
     "the loads beyond it wait. common-cause: units that back each other up can "
     "all be stopped at once. Times are in the model's own time unit and flows in "
-    "its own flow unit. A value can be a number, a saved rate (@Name) or a "
+    "its own flow unit. A value can be a number, a saved expression (@Name) or a "
     "formula. The model file changes only with --in-place.")
 
 

@@ -74,6 +74,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-file-export-tables,Export Tables…>> |*File ▸ Print and Export* |Opens the <<dialog-export-tables,Export Tables>> dialog, where you tick the tables you want and the formats to write them in: an Excel workbook, an OpenDocument spreadsheet, CSV files or text.
 |<<cmd-file-export-awb,Export to Availability Workbench…>> |*File ▸ Print and Export* |Writes the model as an Availability Workbench 5.0 project.
 |<<cmd-file-export,Export…>> |*File ▸ Print and Export* |Opens one save dialog for every single-file export.
+|<<ctl-rates,Expressions…>> |*Data ▸ Reliability Data* |Opens the <<dialog-rates,Expressions>> library: named values and formulas that fields can link to, such as a failure rate, a repair time, a flow or a cost.
 |<<cmd-sim-extract-hierarchy,Extract Hierarchy…>> |*Model ▸ Hierarchy* |Saves one hierarchy as a model of its own, so you can run, check or share that part alone.
 |<<cmd-analyse-fev-fail,Fail>> |*Debug ▸ Failure Effects* |Fails the selected block or event element (a hexagon).
 |<<cmd-analyse-fev-view,Failure Effects>> |*Debug ▸ Failure Effects* |Opens Failure Effects View.
@@ -135,7 +136,6 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-home-syscfg,Project Settings>> |*Model ▸ Model* |Opens <<dialog-project-settings,Project Settings>>: the time unit, the display unit, the currency, a comment, and the random-number streams that elements can share.
 |<<cmd-model-quick-add,Quick Add>> |*Model ▸ Build* |Opens a small search box that adds to the diagram without changing tools.
 |<<cmd-file-quit,Quit>> |*File ▸ File* |Closes every window and ends RAPTOR Studio.
-|<<ctl-rates,Rates…>> |*Data ▸ Reliability Data* |Opens the <<dialog-rates,Rates>> library: named values and formulas that failure and repair parameters can link to.
 |<<cmd-sim-recommend,Recommend…>> |*Analyse ▸ What If* |Opens <<dialog-recommend,Recommend changes>>.
 |<<cmd-arrange-anno-rect,Rectangle>> |*Model ▸ Annotate* |Draws a rectangle: click one corner, then the opposite one.
 |<<cmd-home-redo,Redo>> |The quick-access buttons above the ribbon |Repeats the edit that *Undo* took back.

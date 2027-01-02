@@ -924,8 +924,9 @@ def test_diff_json_md_csv(capsys, diff_pair):
 
 def test_diff_only_and_ignore(capsys, diff_pair):
     _, same, changed = diff_pair
-    code, out, _ = run_cli(capsys, "diff", same, changed, "--only", "links,rates", "--exit-code")
-    assert code == 0 and "no differences" in out         # the change is outside those groups
+    for group in ("rates", "expressions"):       # its name before #900, and since
+        code, out, _ = run_cli(capsys, "diff", same, changed, "--only", f"links,{group}", "--exit-code")
+        assert code == 0 and "no differences" in out     # the change is outside those groups
     code, out, _ = run_cli(capsys, "diff", same, changed, "--ignore", "layout,failure", "--exit-code")
     assert code == 0 and "no differences" in out
     code, _, err = run_cli(capsys, "diff", same, changed, "--ignore", "bogus")

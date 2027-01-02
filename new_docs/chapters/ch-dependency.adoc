@@ -123,8 +123,8 @@ You can model both:
   that the event stops. For a beta factor, the cause block has the rate
   β/θ, and each similar part keeps the rate (1 − β)/θ.
 
-*Model ▸ Hierarchy ▸ Patterns…* builds a cause block for you. Select the
-redundant blocks first, choose *Common cause*, and click a unit or the
+One way to add a cause block is the *Patterns* tool, which builds it for you.
+Select the redundant blocks, then *Model ▸ Hierarchy ▸ Patterns…*. Choose *Common cause*, and click a unit or the
 cause to see what each stops. It also has rules for a beta factor on parts
 that are not alike (see xref:reference-topics:patterns.adoc#beta-factor[The beta factor]).
 
@@ -216,6 +216,16 @@ dependent* and *System dependent*, matter for repairable systems
 
 WARNING: On the canvas, a dependency shows only as that small badge.
 Look for badges before you trust a parallel pair.
+
+[NOTE]
+====
+*Idle %* and *Failure %* work differently. An Idle block is _held_: it waits
+until its master works again. A failure is only _started_ by the master, at
+the moment when the master goes down. The dependent block then has its own
+repair, and can work again while its master is still down. *PM %* works in the
+same way as *Failure %*. Such a dependency is called *edge-triggered*.
+<<sec-switching-time>> uses it.
+====
 
 *Going further* shows the steps to make a dependency yourself. Now test
 this one:
@@ -365,7 +375,8 @@ The value of *diverse* redundancy is the common causes that it avoids.
   flood in the cabinet. (d) A lightning strike on the pole.
 . With good surge protection, a close lightning strike destroys both
   modems about once in 50 years at each gauge (mean 438,000 h). Draw it,
-  and calculate the reliability of Gauge3 with it.
+  and calculate the reliability of Gauge3 with it. (*Patterns…* can add the
+  block.)
 . A colleague says: "In Gauge3Dep the satellite modem stops wearing while
   the converter is dead. So Gauge3Dep must be a little better than
   Gauge3." Is that right?

@@ -111,7 +111,8 @@ give the chance of failure on demand.
 |A common-cause element or a beta factor
 |No
 |Model a shared cause as a block in series, or as a dependency with a
-*Failure %* (<<ch-dependency>>, <<ch-events>>).
+*Failure %*. *Patterns…* on the *Model* tab can build the block, also from a
+beta factor (<<ch-dependency>>, <<ch-events>>).
 
 |Importance measures (Annex D)
 |Yes

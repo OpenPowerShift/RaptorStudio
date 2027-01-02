@@ -1907,7 +1907,7 @@
   ],
   "type": "object"
  },
- "manage_rates": {
+ "manage_expressions": {
   "properties": {
    "description": {
     "type": "string"
@@ -1915,11 +1915,11 @@
    "expr": {
     "type": "string"
    },
+   "expressions": {
+    "type": "array"
+   },
    "name": {
     "type": "string"
-   },
-   "rates": {
-    "type": "array"
    },
    "value": {
     "type": "number"

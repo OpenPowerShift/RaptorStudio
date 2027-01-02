@@ -2245,7 +2245,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             head = table.horizontalHeaderItem(col)
             meaning = head.toolTip() if head is not None else ""
             note = (f"Linked: {text} gives {shown:.6g}. Type a number to "
-                    "unlink it, or @Rate to link it to another rate.")
+                    "unlink it, or @Name to link it to another expression.")
             w.setToolTip(f"{meaning}\n{note}" if meaning else note)
         from raptor.gui.ui.rates_dialog import attach_rate_autocomplete
         attach_rate_autocomplete(

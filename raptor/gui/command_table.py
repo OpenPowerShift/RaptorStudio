@@ -1038,7 +1038,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         icon="sweep_icon:accent",
         tooltip=(
             "Run the model once per value of one number -- a failure or "
-            "repair parameter, a rate, the k of a k-of-n node -- and see the "
+            "repair parameter, an expression, the k of a k-of-n node -- and see the "
             "results as a table and a chart. Choose the table's columns, "
             "then export just those as CSV or XLSX. Full speed, on the "
             "cores in the Cores box. Runs on copies: the open model is not "

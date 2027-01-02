@@ -367,7 +367,8 @@ worst, so the choices always bracket the truth; the bracket can be wide
 * *Independence.* Every result assumes that the parts fail independently.
   A lightning strike that kills the modem and the logger together is not in
   the answer, and a parallel pair then looks too good. The simulation has
-  the same blind spot unless you model the common cause. When the two
+  the same blind spot unless you model the common cause (<<ch-dependency>>),
+  by hand or with the *Patterns* tool. When the two
   agree, both read the model the same way; wrong data stays wrong in both.
 * *Repairs.* *Reliability* mode has no repairs: it refuses a model with
   repair laws, unless you tick *Ignore ▸ Repairs*. Then it gives the

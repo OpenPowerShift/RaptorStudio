@@ -352,7 +352,7 @@ TEMPLATES: dict[str, tuple[int, ...]] = {
     "Pre-LDT %1": (1,),
     "Post-LDT %1": (1,),
     "PM %1": (1,),
-    "Use a saved rate or formula for %1": (1,),
+    "Use a saved expression or formula for %1": (1,),
     "Unknown (%1)": (),
     "Unknown distribution code #%1 \u2014 pick one to fix it": (),
     "Phase %1": (100,),
@@ -469,7 +469,7 @@ TEMPLATES.update(chart_strings.SCOPED_TEMPLATES)
 #: sentences above. Both forms are spelt out for the translator.
 COUNTED: tuple[str, ...] = (
     "run", "trial", "block", "element", "change", "comment", "annotation",
-    "formula", "rate", "resource", "spare", "system failure", "problem",
+    "formula", "rate", "expression", "resource", "spare", "system failure", "problem",
     "warning", "suggestion", "note", "step", "event",
     "component failure", "failed block", "induced failure", "failed event",
     "down node",

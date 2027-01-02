@@ -230,7 +230,7 @@ def _fev_scenario(workspace: Workspace, model_id: str, session, fail, repair,
             if b is None or b.op_status not in (BlockStatus.REPAIRING, BlockStatus.PM):
                 raise AnalysisError(
                     f"Could not repair block {selector!r} (already running or not found)")
-            session.click_block(eid)
+            session.repair_block(eid)
         affected.append(str(selector))
 
     result = {
@@ -299,7 +299,7 @@ def failure_effects_many(workspace: Workspace, model_id: str,
 FEV_SCRIPT_ACTIONS = {
     "click": "left-click a block or event (cycles a hatched block)",
     "fail": "click an operating block, or an event that has not failed",
-    "repair": "click a failed or PM block, or a failed event",
+    "repair": "repair a failed or PM block, also one that a dependency forced down, or a failed event",
     "phase": "go to phase N",
     "next": "the forward phase arrow (wraps)",
     "prev": "the back phase arrow (wraps)",
@@ -395,7 +395,10 @@ def fev_script(workspace: Workspace, model_id: str,
                     raise AnalysisError(f"cannot fail block {arg!r} (it is {b.op_status.value})")
                 if verb == "repair" and b.op_status not in (BlockStatus.REPAIRING, BlockStatus.PM):
                     raise AnalysisError(f"cannot repair block {arg!r} (it is {b.op_status.value})")
-                session.click_block(eid)
+                if verb == "repair":
+                    session.repair_block(eid)
+                else:
+                    session.click_block(eid)
         elif verb == "phase":
             need_phased()
             try:

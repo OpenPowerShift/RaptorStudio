@@ -1,4 +1,4 @@
-"""Rates library: named, reusable value expressions with a
+"""Expressions library (named "Rates" before #900): named, reusable value expressions with a
 human-readable basis -- e.g. a Highway failure rate derived from
 "0.00015 failures/km x 20000 km/yr" -- defined once here and then
 linked into any block's Failure/Repair Param field (or any other value
@@ -54,7 +54,7 @@ class RatesCmd(QUndoCommand):
     """
 
     def __init__(self, view, rbd, old, new, old_formulas, new_formulas):
-        super().__init__("Edit rates")
+        super().__init__("Edit expressions")
         self._v = view
         self._rbd = rbd
         self._old = [dict(r) for r in old]
@@ -180,8 +180,8 @@ class RatesDialog(QDialog):
         #: numbers but silently stop following the rate.
         self._pending_formulas: dict = dict(
             getattr(rbd, "formulas", None) or {})
-        self.setWindowTitle("Rates" + (" — Use a Saved Rate" if picker
-                                       else ""))
+        self.setWindowTitle("Expressions" + (" — Use a Saved Expression" if picker
+                                             else ""))
         self.setModal(True)
 
         outer = QVBoxLayout(self)
@@ -192,13 +192,13 @@ class RatesDialog(QDialog):
 
         list_col = QVBoxLayout()
         list_col.setSpacing(SPACING["xs"])
-        list_col.addWidget(QLabel("Rates"))
+        list_col.addWidget(QLabel("Expressions"))
         self.listw = QListWidget()
         self.listw.setMinimumWidth(170)
         list_col.addWidget(self.listw, 1)
         top.addLayout(list_col, 1)
 
-        card = QGroupBox("Rate — Details")
+        card = QGroupBox("Expression — Details")
         self.form = QFormLayout(card)
         self.form.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
         self.form.setHorizontalSpacing(SPACING["md"])
@@ -213,14 +213,14 @@ class RatesDialog(QDialog):
             "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")
         self.expr_edit.editingFinished.connect(
             lambda: self._commit_current(rename=False))
-        self.form.addRow("Expression:", self.expr_edit)
+        self.form.addRow("Formula:", self.expr_edit)
         attach_rate_autocomplete(
             self.expr_edit,
             lambda: [x.get("name", "") for x in
                     self._other_rates(self._current())])
         self.desc_edit = QPlainTextEdit()
         self.desc_edit.setPlaceholderText(
-            "What this rate represents, e.g. \"Highway failure rate\". "
+            "What this expression represents, e.g. \"Highway failure rate\". "
             "Markdown is supported.")
         self.desc_edit.setMaximumHeight(70)
         self.desc_edit.textChanged.connect(
@@ -288,7 +288,7 @@ class RatesDialog(QDialog):
         bottom.addWidget(del_b)
         bottom.addStretch(1)
         if picker:
-            use_b = QPushButton("Use this rate")
+            use_b = QPushButton("Use this expression")
             use_b.clicked.connect(self._use_selected)
             bottom.addWidget(use_b)
         else:
@@ -404,7 +404,7 @@ class RatesDialog(QDialog):
             return
         users = self._users(r)
         if not users:
-            self.usage_label.setText("Nothing links to this rate.")
+            self.usage_label.setText("Nothing links to this expression.")
             return
         n = len(users)
         self.usage_label.setText(
@@ -430,7 +430,7 @@ class RatesDialog(QDialog):
         # identity.
         clash = rate_name_conflict(self.rates, new_name, exclude=r)
         if clash is not None:
-            return f"A rate named {clash!r} already exists."
+            return f"An expression named {clash!r} already exists."
         return None
 
     def _commit_current(self, *, rename: bool = True):
@@ -526,7 +526,7 @@ class RatesDialog(QDialog):
         """Say what the delete changed: the links are now plain numbers."""
         n = self._links_replaced
         names = ", ".join(self._detached)
-        msg = (f"Deleted rate {names}: {n} "
+        msg = (f"Deleted expression {names}: {n} "
                f"{'link' if n == 1 else 'links'} replaced with "
                f"{'its' if n == 1 else 'their'} current "
                f"{'value' if n == 1 else 'values'}.")
@@ -552,12 +552,12 @@ class RatesDialog(QDialog):
 
     # ------------------------------------------------------------------
     def _add_rate(self):
-        base = "NewRate"
+        base = "NewExpression"
         n = 1
         name = base
         # Case-insensitively, via the shared owner. With a plain
         # case-sensitive set this could *generate* a collision: given an
-        # existing `newrate`, `name in existing` is False for `NewRate`,
+        # existing `newexpression`, `name in existing` is False for `NewExpression`,
         # so the dialog invented a second rate that `find_rate` then
         # refuses to address.
         while find_rate(self.rates, name) is not None:
@@ -583,13 +583,13 @@ class RatesDialog(QDialog):
             from raptor.gui.ui import dialogs
             n = len(users)
             answer = dialogs.choice_box(
-                self, "Delete Rate",
-                f"Rate {name!r} is used by {n} "
+                self, "Delete Expression",
+                f"Expression {name!r} is used by {n} "
                 f"{'link' if n == 1 else 'links'}: "
                 f"{describe_users(users, limit=8)}.\n\n"
                 f"Deleting it replaces each link with its current value; "
-                f"the fields keep their numbers but no longer follow a "
-                f"rate.",
+                f"the fields keep their numbers but no longer follow an "
+                f"expression.",
                 [("replace", "Replace links with their current values")],
                 cancel_text="Cancel")
             if answer != "replace":
@@ -619,14 +619,14 @@ def open_rates_dialog(win) -> None:
     def make() -> RatesDialog:
         dlg = RatesDialog(win, win._rbd, win._mark_dirty, picker=False,
                           view=win._diagram_dock.view)
-        dlg.resize(640, 400)
+        dlg.resize(680, 470)
         return dlg
     from raptor.gui.ui.modality import exec_once
     exec_once(win, "RATES", make)
 
 
 def pick_rate(parent, rbd, mark_dirty) -> str | None:
-    """Field-level entry point ("Use saved rate…", e.g. the Inspector's
+    """Field-level entry point ("Use saved expression…", e.g. the Inspector's
     Failure/Repair Param rows) -- returns the picked rate's name, or
     None if cancelled/no rates exist. Takes `rbd`/`mark_dirty`
     directly rather than a MainWindow (see class docstring): the
@@ -635,7 +635,7 @@ def pick_rate(parent, rbd, mark_dirty) -> str | None:
     if rbd is None:
         return None
     dlg = RatesDialog(parent, rbd, mark_dirty, picker=True)
-    dlg.resize(640, 400)
+    dlg.resize(680, 470)
     if exec_dialog(dlg) == QDialog.DialogCode.Accepted:
         return dlg.picked_name
     return None

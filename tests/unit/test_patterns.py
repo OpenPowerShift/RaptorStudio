@@ -509,3 +509,17 @@ def test_the_links_of_the_loads_share_one_row():
     buses = [q for q in paths if q.count("L") == 3]
     assert len(buses) == 4
     assert len({q.split("L")[-1].split(",")[1] for q in buses}) == 1
+
+
+def test_the_isolation_ends_by_hand_while_its_section_stays_failed():
+    """#899: in Failure Effects View the isolation can be repaired alone, and
+    the line then works up to the failed section."""
+    from raptor.core.engine.fev import FevSession
+    session = FevSession(_place(FAULT, 3).model)
+    section = session.block_by_name("Section_2")
+    session.click_block(section.id)
+    assert session.capacity()["delivered"] == 0
+    session.repair_block(session.block_by_name("Isolate_Section_2").id)
+    down = {b.name for b in session.blocks if b.op_status.value == "Repairing"}
+    assert down == {"Section_2"}
+    assert 0 < session.capacity()["delivered"] < session.capacity()["flow_generated"]

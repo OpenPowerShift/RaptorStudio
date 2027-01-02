@@ -2212,8 +2212,8 @@ def import_lib_icon(colour: str) -> QIcon:
 
 
 def rates_icon(colour: str) -> QIcon:
-    """Rates library: lambda, the failure-rate symbol."""
-    return _text_glyph("λ", "rates", colour)
+    """Expressions library: fx, as spreadsheets mark a formula."""
+    return _text_glyph("fx", "rates", colour)
 
 
 # ---- Simulate / Debug ---------------------------------------------------

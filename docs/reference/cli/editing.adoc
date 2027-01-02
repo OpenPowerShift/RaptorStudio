@@ -189,7 +189,7 @@ raptor edit plant.rbds out-of-service Pump_B --state in-service --in-place
 
 Places, edits and lists <<patterns-what,patterns>>: fault isolation and common cause, built from ordinary blocks. The model name comes before the action: `raptor pattern MODEL ACTION`. Without `--in-place`, a command shows what it would do and changes nothing. A `.rbd` file cannot keep a pattern's answers, so `--in-place` needs a `.rbds` file.
 
-Times are in the model's own time unit and flows in its own flow unit. A value can be a number, a saved rate (`@Name`) or a formula.
+Times are in the model's own time unit and flows in its own flow unit. A value can be a number, a saved expression (`@Name`) or a formula.
 
 [[cli-pattern-fault-isolation]]
 === raptor pattern fault-isolation

@@ -859,7 +859,7 @@ v.go_home()
 app.processEvents()
 from raptor.gui.ui.rates_dialog import RatesDialog  # noqa: E402
 _rates = RatesDialog(w, w._rbd, w._mark_dirty, view=v)
-_rates.resize(640, 400)
+_rates.resize(680, 470)
 _rates.show()
 _rates.listw.setCurrentRow(next(i for i in range(_rates.listw.count())
                                 if _rates.listw.item(i).text()

@@ -436,7 +436,7 @@ class PatternDialog(QDialog):
         lay.addWidget(_choice(self.hierarchy, i18n.tr(
             "Put the pattern in its own hierarchy")))
         lay.addWidget(_label(i18n.tr(
-            "A field takes a number, a saved rate (@name) or a formula."), muted=True))
+            "A field takes a number, a saved expression (@name) or a formula."), muted=True))
         lay.addStretch(1)
         return box
 

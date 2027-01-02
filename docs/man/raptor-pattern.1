@@ -4,7 +4,7 @@ raptor\-pattern \- place, edit and list patterns (fault isolation, common cause)
 .SH SYNOPSIS
 \fBraptor pattern\fR [\-h] MODEL ACTION ...
 .SH DESCRIPTION
-A pattern is an arrangement of ordinary blocks that is built in one step. fault\-isolation: a fault stops a whole line until it is isolated, then only the loads beyond it wait. common\-cause: units that back each other up can all be stopped at once. Times are in the model's own time unit and flows in its own flow unit. A value can be a number, a saved rate (@Name) or a formula. The model file changes only with \-\-in\-place.
+A pattern is an arrangement of ordinary blocks that is built in one step. fault\-isolation: a fault stops a whole line until it is isolated, then only the loads beyond it wait. common\-cause: units that back each other up can all be stopped at once. Times are in the model's own time unit and flows in its own flow unit. A value can be a number, a saved expression (@Name) or a formula. The model file changes only with \-\-in\-place.
 .SH COMMANDS
 .TP
 \fBfault\-isolation\fR

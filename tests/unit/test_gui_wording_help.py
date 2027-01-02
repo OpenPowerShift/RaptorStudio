@@ -79,7 +79,7 @@ def _dialogs(win):
         "Resource Pools": _EntityDialog(win, "RESOURCE_DATA"),
         "Triggers": _EntityDialog(win, "TRIGGERS"),
         "Phases": PhasingDialog(win),
-        "Rates": RatesDialog(win, win._rbd, win._mark_dirty,
+        "Expressions": RatesDialog(win, win._rbd, win._mark_dirty,
                              view=win._diagram_dock.view),
         "Project Health": ProjectHealthDialog(win, health.report(win._rbd)),
     }
@@ -137,8 +137,8 @@ def test_block_defaults_and_preferences_open_their_own_sections():
     assert context_help.resolve_title("Preferences") == (
         help_targets.DIALOG_SETTINGS, "dialog-preferences")
     # a title with a detail after the dash is looked up by its name
-    assert context_help.resolve_title("Rates — Use a Saved Rate") == (
-        context_help.resolve_title("Rates"))
+    assert context_help.resolve_title("Expressions — Use a Saved Expression") == (
+        context_help.resolve_title("Expressions"))
 
 
 # ---- G9: a number and the right plural, never "(s)" ----------------------

@@ -2,9 +2,9 @@
 .SH NAME
 raptor\-declassify \- write a share\-safe copy with names/notes removed
 .SH SYNOPSIS
-\fBraptor declassify\fR [\-h] [\-\-annotations {keep,text,all}] [\-\-keep\-names] [\-\-keep\-comments] [\-\-keep\-metadata] [\-\-keep\-advisor] [\-\-keep\-rates] MODEL OUTPUT
+\fBraptor declassify\fR [\-h] [\-\-annotations {keep,text,all}] [\-\-keep\-names] [\-\-keep\-comments] [\-\-keep\-metadata] [\-\-keep\-advisor] [\-\-keep\-expressions] MODEL OUTPUT
 .SH DESCRIPTION
-Write a declassified .rbds: element names become type labels, and comments, chosen annotations, project metadata, rate names/formulas and Advisor notes can be removed. IDs, links and data are kept.
+Write a declassified .rbds: element names become type labels, and comments, chosen annotations, project metadata, expression names/formulas and Advisor notes can be removed. IDs, links and data are kept.
 .SH OPTIONS
 .SS Options
 .TP
@@ -23,7 +23,7 @@ keep the print title block and project preferences
 \fB\-\-keep\-advisor\fR
 keep the reasons attached to dismissed Advisor findings
 .TP
-\fB\-\-keep\-rates\fR
-keep the rate library and field formulas
+\fB\-\-keep\-expressions\fR, \fB\-\-keep\-rates\fR
+keep the expressions library and field formulas (\-\-keep\-rates is the same option)
 .SH SEE ALSO
 \fBraptor\fR(1)

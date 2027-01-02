@@ -242,7 +242,7 @@ Available:: While Failure Effects View is open.
 Undo:: One undo step, while the view is open. *Fail* also reverses it.
 Terminal:: `raptor fev MODEL --fail NAME --repair NAME`
 
-Puts the selected failed block or event back to working. With nothing selected, it waits for you to click one.
+Puts the selected failed block or event back to working. This includes a hatched block, which a dependency forced down: the element it depends on stays failed (<<inspector-dependency>>). With nothing selected, it waits for you to click one.
 
 *See also:* <<cmd-analyse-fev-fail>>.
 

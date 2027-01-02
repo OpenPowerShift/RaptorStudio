@@ -207,7 +207,7 @@
 "%1 element(s) selected": [],
 "%1 exists but is not a part library; choose another name.\n%2": [],
 "%1 fails at a constant rate: scheduled preventive maintenance cannot reduce its failures%2.": [],
-"%1 field formula(s)/rate link(s)": [],
+"%1 field formula(s)/expression link(s)": [],
 "%1 fires after a random wait (%2).": [],
 "%1 has a %2 chance of running out %3: stock %4, about %5 needed.": [
 201
@@ -397,7 +397,7 @@
 "%1 runs · model %2 · run %3": [],
 "%1 runs × %2 trials, on %3 of %4 core (Simulate ▸ Run ▸ Cores). Runs on a copy: the open model is not changed.": [],
 "%1 runs × %2 trials, on %3 of %4 cores (Simulate ▸ Run ▸ Cores). Runs on a copy: the open model is not changed.": [],
-"%1 saved rate(s)": [],
+"%1 saved expression(s)": [],
 "%1 starts %2 of the system downtime, but as a standby with a limited life: it ran out while %3 was down. Fewer or shorter outages there, or a longer life for %4, help most. Its repair time (for a battery, its recharge) is time in which it cannot take over.": [],
 "%1 starts %2 of the system downtime, but as a standby with a limited life: it ran out while these were down: %3. Fewer or shorter outages there, or a longer life for %4, help most. Its repair time (for a battery, its recharge) is time in which it cannot take over.": [],
 "%1 starts %2 of the system downtime. %3 alone does not stop the system, but for %4 of that time %5 was out too, %6.": [
@@ -562,7 +562,6 @@
 "A plain number with no unit of its own: a field that links to it takes it as written, so a time is in %1 (the model's time unit).": [
 -1
 ],
-"A rate named %1 already exists.": [],
 "A run (of %1)": [],
 "A run costs %1 on average.": [],
 "A stock-level order is placed when the shelf falls to the reorder level, so only that many spares cover the lead time. A reorder level of %1 keeps the chance at or below %2.": [],
@@ -604,6 +603,7 @@
 "All of it is in the hierarchy %1.": [],
 "All the downtime came from %1 of the %2 runs: rare long outages drive the average. %3": [],
 "An auto-saved recovery copy from a previous session exists.\n\nOpen it now?\n\n%1": [],
+"An expression named %1 already exists.": [],
 "Analysis failed: %1": [],
 "Analytical Analysis — %1": [],
 "Anchored to %1": [],
@@ -797,14 +797,14 @@
 "Delete the %1 selected items": [],
 "Deleted %1 annotation(s)": [],
 "Deleted %1 annotation(s) and the selected elements": [],
-"Deleted rate %1: %2 link replaced with its current value.": [],
-"Deleted rate %1: %2 link replaced with its current values.": [],
-"Deleted rate %1: %2 link replaced with their current value.": [],
-"Deleted rate %1: %2 link replaced with their current values.": [],
-"Deleted rate %1: %2 links replaced with its current value.": [],
-"Deleted rate %1: %2 links replaced with its current values.": [],
-"Deleted rate %1: %2 links replaced with their current value.": [],
-"Deleted rate %1: %2 links replaced with their current values.": [],
+"Deleted expression %1: %2 link replaced with its current value.": [],
+"Deleted expression %1: %2 link replaced with its current values.": [],
+"Deleted expression %1: %2 link replaced with their current value.": [],
+"Deleted expression %1: %2 link replaced with their current values.": [],
+"Deleted expression %1: %2 links replaced with its current value.": [],
+"Deleted expression %1: %2 links replaced with its current values.": [],
+"Deleted expression %1: %2 links replaced with their current value.": [],
+"Deleted expression %1: %2 links replaced with their current values.": [],
 "Deleted the other selected elements; %1 hierarchy(ies) stayed. To delete a hierarchy, select only hierarchies": [],
 "Dependent on %1 '%2'": [
 201,
@@ -866,6 +866,9 @@
 "Exported %1 table(s) as %2 file(s) to %3": [],
 "Exported %1 to %2": [],
 "Exporting %1 table(s)…": [],
+"Expression  @%1": [],
+"Expression %1 is used by %2 link: %3.\n\nDeleting it replaces each link with its current value; the fields keep their numbers but no longer follow an expression.": [],
+"Expression %1 is used by %2 links: %3.\n\nDeleting it replaces each link with its current value; the fields keep their numbers but no longer follow an expression.": [],
 "Extract Hierarchy — %1": [],
 "Fail %1": [],
 "Failed to save:\n%1": [],
@@ -877,6 +880,7 @@
 202,
 203
 ],
+"Failure Effects — %1 is Idle until what it depends on works again": [],
 "Failure param %1": [],
 "Failure/repair sample values for this element's empirical distribution. Units: %1": [
 -1
@@ -989,7 +993,7 @@
 "Level %1": [],
 "Library saved: %1 (%2 templates)": [],
 "Link cycle (%1) cannot be simulated": [],
-"Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.": [],
+"Linked: %1 gives %2. Type a number to unlink it, or @Name to link it to another expression.": [],
 "Linking from %1 — click the target element; right-click cancels": [
 201
 ],
@@ -1156,9 +1160,6 @@
 "Ranked by %1 importance, measured on <b>%2</b>. Baseline %3. %4 blocks, %5 batches of %6 runs. Most influential: <b>%7</b>.": [
 201
 ],
-"Rate  @%1": [],
-"Rate %1 is used by %2 link: %3.\n\nDeleting it replaces each link with its current value; the fields keep their numbers but no longer follow a rate.": [],
-"Rate %1 is used by %2 links: %3.\n\nDeleting it replaces each link with its current value; the fields keep their numbers but no longer follow a rate.": [],
 "Raw Report — %1": [],
 "Record %1": [
 201
@@ -1340,7 +1341,7 @@
 201
 ],
 "The .rbd format has no place for these run settings, so they will be DROPPED: %1. Reopening the .rbd gives the defaults. Save as .rbds to keep them.": [],
-"The .rbd format has no way to store %1 -- only the plain computed numbers they produced. Continuing will save those plain values and PERMANENTLY drop the formulas/rates themselves (this model's own copy is untouched; only the .rbd FILE loses them). Save as .rbds instead to keep them.\n\nContinue and save plain values only?": [
+"The .rbd format has no way to store %1 -- only the plain computed numbers they produced. Continuing will save those plain values and PERMANENTLY drop the formulas/expressions themselves (this model's own copy is untouched; only the .rbd FILE loses them). Save as .rbds instead to keep them.\n\nContinue and save plain values only?": [
 201
 ],
 "The .rbd was saved with this layout, but %1": [],
@@ -1434,7 +1435,7 @@
 "Updated %1 from %2": [
 202
 ],
-"Use a saved rate or formula for %1 %2": [
+"Use a saved expression or formula for %1 %2": [
 201,
 202
 ],
@@ -1476,7 +1477,7 @@
 "about %1 hours": [],
 "about %1 minutes": [],
 "about %1 seconds": [],
-"added rate(s) %1 that the copied fields use": [],
+"added expression(s) %1 that the copied fields use": [],
 "after %1 runs: %2": [],
 "age%1: the line is the fitted chance of having failed by then, the dots your answers": [
 -1
@@ -1499,6 +1500,7 @@
 "duplicate command id %1": [],
 "e.g. entered(%1, Failed) — press ? for options, Ctrl+Space for suggestions": [],
 "every %1 finding": [],
+"expression(s) %1 are not in this model; the copied fields keep their numbers without the link": [],
 "flow %1 of %2": [],
 "from %1, with a new join node": [],
 "group run scope ends at run %1, but the model has %2 run(s)": [],
@@ -1510,7 +1512,7 @@
 "its anchor to %1 leads back to itself through other annotations, so its place can never settle": [],
 "k — paths needed (of %1)": [],
 "k=%1 exceeds the node's %2 incoming path(s) -- this is a \"%3 of %4\" vote that can never fail. Wire the redundant blocks INTO this node (a node's n comes from its incoming links), or lower k to at most %5": [],
-"linked to @%1 — sweep the rate instead to move every block that uses it": [],
+"linked to @%1 — sweep the expression instead to move every block that uses it": [],
 "mean life (%1 %2) is shorter than mean repair time (%3 %4), so it will be down most of the time. Check the failure parameters.%5": [
 -2,
 -4
@@ -1530,7 +1532,6 @@
 201
 ],
 "random streams: %1": [],
-"rate(s) %1 are not in this model; the copied fields keep their numbers without the link": [],
 "row %1: both cells must be numbers": [],
 "row %1: the share must be between 0 and 100 %": [],
 "run %1 %2 is outside the configured runs (1 to %3); it can never be true.": [],

@@ -47,9 +47,37 @@ def test_the_hatched_cycle_follows_the_table(flags):
     assert a.op_status == (S.REPAIRING if f else S.PM if p else S.IDLE)
     for _ in range(8):
         expected = _reference_next(a.op_status, f, p, i, n)
+        if expected == a.op_status != S.IDLE:       # no other outcome: a click repairs (#899)
+            s.click_block(a.id)
+            assert a.op_status == S.RUNNING and not a.run_state.fev_induced_by_dependency
+            return
         s.click_block(a.id)
         assert a.op_status == expected, (flags, expected)
         assert a.run_state.fev_induced_by_dependency
+
+
+@pytest.mark.parametrize("flags", [c for c in itertools.product((0, 1), repeat=4) if c[0] or c[1]])
+def test_repair_works_on_a_block_that_a_dependency_forced_down(flags):
+    """#899: the dependency starts the outage; it does not hold it."""
+    s, a = _session_with_attitude_hatched(*flags)
+    masters = [s.block_by_name(n) for n in ("HighGain", "LowGain")]
+    s.repair_block(a.id)
+    assert a.op_status == S.RUNNING and not a.run_state.fev_induced_by_dependency
+    assert a not in s.fev_dep_group and not a.ignore_dep
+    assert all(m.op_status == S.REPAIRING for m in masters)
+    s.click_block(a.id)                              # and it can fail on its own
+    assert a.op_status == S.REPAIRING
+    s.repair_block(a.id)
+    assert a.op_status == S.RUNNING
+    s.refresh_all()
+    assert s.snapshot() == FevSession(load_rbd(str(HIER))).snapshot()
+
+
+def test_an_idle_block_waits_for_what_it_depends_on():
+    s, a = _session_with_attitude_hatched(0, 0, 1, 0)
+    s.repair_block(a.id)
+    s.click_block(a.id)
+    assert a.op_status == S.IDLE and a.run_state.fev_induced_by_dependency
 
 
 def test_a_block_with_no_dependency_effect_is_not_hatched():

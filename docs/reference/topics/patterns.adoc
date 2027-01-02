@@ -45,9 +45,10 @@ one *Isolate_…* block for each section, in series:
 * Its own life is *Fixed*, far longer than the run, so that it never fails by
   itself.
 
-The section only *starts* the isolation. It does not hold it: the isolation
-block runs its own time and then works again, while the section is still under
-repair.
+The dependency is *edge-triggered*: the section's failure only _starts_ the
+isolation. It does not hold it. The isolation block runs its own time and then
+works again, while the section is still under repair
+(<<inspector-dependency>>).
 
 There is one isolation block for each section because a block can depend on
 only one other block.
@@ -66,17 +67,11 @@ slightly pessimistic, and it matters only if failures are very frequent.
 ====
 The <<panel-failure-effects,Failure Effects View>> has no clock. Click a section, and
 it shows the moment of the fault: the section and its isolation block are both
-down, and the line is off. Clicking the isolation block does not repair it: the
-view steps only through the outcomes that the dependency allows, and here there
-is one, as in Raptor 7. This does not mean that the section holds it down.
+down, and the line is off. Then click the isolation block to repair it. The
+section stays failed, and you see the line after the isolation.
 
-To see the line after the isolation, use any of these:
-
-* Step through a run (<<stepping>>). The isolation block works again long before
-  the section does.
-* Click the times in the *Patterns* dialog.
-* In the view, click another isolation block twice, to fail it and repair it.
-  The first isolation block is then no longer hatched, and a click repairs it.
+To see the same in time, step through a run (<<stepping>>), or click the times in
+the *Patterns* dialog.
 ====
 
 [[pattern-common-cause]]

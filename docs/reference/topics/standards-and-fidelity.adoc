@@ -123,6 +123,9 @@ as having failed. <<same-instant>> gives the rules.
   phase. A repair cancels maintenance that waits for a phase, and maintenance
   that waited for a spare or a crew is checked again when that arrives (see
   <<pm-defer-non-mission>>).
+* In Failure Effects View, a click repairs a block that a dependency forced down
+  when the dependency allows no other outcome, and *Repair* always does. Raptor 7
+  ignores that click. Runs are the same in both (<<inspector-dependency>>).
 * Failure Effects View does not draw flow numbers for a capacity analysis.
 * The PDF report, the spreadsheet export and the Run Info sheet are new;
   Raptor 7 has no equivalent. Their numbers are those of the reports.

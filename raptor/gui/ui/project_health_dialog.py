@@ -43,7 +43,7 @@ class ProjectHealthDialog(QDialog):
             f"{plural(self._report.annotations, 'annotation')} · "
             f"{plural(self._report.comments, 'comment')} · "
             f"{plural(self._report.formulas, 'formula')} · "
-            f"{plural(self._report.rates, 'rate')}")
+            f"{plural(self._report.rates, 'expression')}")
         counts.setObjectName("SectionNote")
         counts.setWordWrap(True)
         lay.addWidget(counts)
@@ -172,7 +172,7 @@ class ShareSafeDialog(QDialog):
         self._metadata.setChecked(True)
         self._advisor = QCheckBox("Clear Advisor notes")
         self._advisor.setChecked(True)
-        self._rates = QCheckBox("Remove rate names, descriptions and formulas")
+        self._rates = QCheckBox("Remove expression names, descriptions and formulas")
         self._rates.setChecked(True)
         form.addRow("", self._names)
         form.addRow("", self._comments)
@@ -185,7 +185,7 @@ class ShareSafeDialog(QDialog):
             "<b>Residual risk:</b> the copy still contains the structure, "
             "element IDs, links, positions, costs and all numerical data. "
             "Those can identify a system even without names. Keep names, "
-            "comments, annotations, rate descriptions, project metadata or "
+            "comments, annotations, expression descriptions, project metadata or "
             "Advisor notes only when you mean to share that prose. Remove "
             "confidential costs from the source before sharing.")
         self._risk.setObjectName("SectionNote")

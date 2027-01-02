@@ -1955,7 +1955,7 @@ class RateLinksCmd(_ViewCmd):
     needs_rule_check = False
 
     def __init__(self, view, after_formulas: dict, after_rates: list,
-                 text: str = "Link copies to rates") -> None:
+                 text: str = "Link copies to expressions") -> None:
         super().__init__(view, text)
         rbd = view._rbd_ref
         self._before = (copy.deepcopy(dict(rbd.formulas or {})),

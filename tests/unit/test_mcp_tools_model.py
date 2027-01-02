@@ -35,7 +35,7 @@ class TestSchemas:
             UpdateElementInput, DeleteElementInput, UndoLastEditInput,
             AutoLayoutInput,
             ConfigureSparingInput, ConfigureMaintenanceInput,
-            ConfigurePhasesInput, ConfigureSystemInput, ManageRatesInput,
+            ConfigurePhasesInput, ConfigureSystemInput, ManageExpressionsInput,
             ValidateModelInput, EstimateRuntimeInput, SimulateInput,
             GetReportInput, SinglePointFailuresInput, FailureEffectsInput,
             CompareModelsInput, SweepParameterInput, RenderDiagramInput,
@@ -153,17 +153,17 @@ class TestBuildAndDescribe:
                   if r.get("ID") != "0"}
             assert len(xs) == 3, f"blocks not spread out: {xs}"
 
-    def test_manage_rates_list(self):
+    def test_manage_expressions_list(self):
         from raptor.mcp.server import mcp
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmpdir:
             mcp._raptor_args = type("A", (), {"workspace": tmpdir})()
             mcp._raptor_ws = None
-            from raptor.mcp.tools_model import open_model, manage_rates
+            from raptor.mcp.tools_model import open_model, manage_expressions
             result = _sc(open_model("MotorDemo"))
-            rates = _sc(manage_rates(result["model_id"], action="list"))
-            assert isinstance(rates["rates"], list)
+            rates = _sc(manage_expressions(result["model_id"], action="list"))
+            assert isinstance(rates["expressions"], list)
 
 
 class TestBadArguments:

@@ -546,9 +546,9 @@ class InspectorRowsMixin(_Base):
                 rate_btn.setSizePolicy(QSizePolicy.Policy.Fixed,
                                        QSizePolicy.Policy.Fixed)
                 rate_btn.setAccessibleName(
-                    f"Use a saved rate or formula for {use} {labels[i]}")
+                    f"Use a saved expression or formula for {use} {labels[i]}")
                 rate_btn.setToolTip(
-                    "Use a saved rate, or type a formula (e.g. "
+                    "Use a saved expression, or type a formula (e.g. "
                     "\"0.00015 * 20000 / 8760  # 0.00015 fail/km, "
                     "20000 km/yr\")")
                 rate_btn.clicked.connect(
@@ -770,9 +770,9 @@ class InspectorRowsMixin(_Base):
             rate_btn.setSizePolicy(QSizePolicy.Policy.Fixed,
                                    QSizePolicy.Policy.Fixed)
             rate_btn.setAccessibleName(
-                f"Use a saved rate or formula for {label}")
+                f"Use a saved expression or formula for {label}")
             rate_btn.setToolTip(
-                "Use a saved rate, or type a formula (e.g. "
+                "Use a saved expression, or type a formula (e.g. "
                 "\"0.00015 * 20000 / 8760  # 0.00015 fail/km, "
                 "20000 km/yr\")")
             rate_btn.clicked.connect(

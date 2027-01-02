@@ -102,7 +102,7 @@ def _flows(a: Answers, given: dict[str, Any], new: bool) -> None:
             total = int(float(a.upstream))
         except ValueError:
             raise PatternError("give the flows too when the upstream flow is a "
-                               "rate or a formula") from None
+                               "expression or a formula") from None
         shares = (shares_of(total, len(a.members)) if a.kind == FAULT_ISOLATION
                   else [total] * len(a.members))
         for m, part in zip(a.members, shares):

@@ -108,8 +108,8 @@ def session(rec: Recorder, workspace: Path) -> None:  # noqa: PLR0915
     rec.call("configure_sparing", model_id=m1, selector="B1", mode="infinite")
     rec.call("configure_maintenance", model_id=m1, selector="B1", pm_freq=50.0)
     rec.call("configure_phases", model_id=m3, phases=[{"name": "P1", "duration_dist": 19, "params": [10.0, 0, 0]}])
-    rec.call("manage_rates", model_id=m1, action="list")
-    rec.call("manage_rates", model_id=m1, action="add", name="audit_rate",
+    rec.call("manage_expressions", model_id=m1, action="list")
+    rec.call("manage_expressions", model_id=m1, action="add", name="audit_rate",
              expr="1/1000")
     rec.call("configure_block_defaults", action="list")
     rec.call("add_block", model_id=m3, name="X1", fail_dist=19, fail_params=[10.0])

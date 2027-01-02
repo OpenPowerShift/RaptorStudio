@@ -18,12 +18,12 @@ and sensitivity.*
 === You need
 
 * <<ch-drivers>> finished. You also use the SE of a difference
-  (<<ch-trials>>), rates (<<ch-big-models>>), the crews and the crane
+  (<<ch-trials>>), expressions (<<ch-big-models>>), the crews and the crane
   (<<ch-crews>>), and the price of a lost whole-farm hour, $907
   (<<ch-cost>>).
 * The model `models/WindFarm9.rbds`: WindFarm8 with the approved
   transformer-sharing scheme of <<ch-weaklink>> (repair 240 h, SD 72 h)
-  and one more rate, *Crew_response* (18 h). This rate is the mean wait
+  and one more expression, *Crew_response* (18 h). This expression is the mean wait
   for a crew, and the 48 pitch, converter, control and yaw blocks use
   it.
 +
@@ -176,17 +176,17 @@ trials.
   crew**, and in *Changes (separate with ;)* type
   **resource:Crews.units=3**.
 . Add two more blank rows: **Priority call-out** with
-  **rate:Crew_response=9**, and **Drivetrain monitoring** with
-  **rate:Crane_mobilisation=0**.
+  **expression:Crew_response=9**, and **Drivetrain monitoring** with
+  **expression:Crane_mobilisation=0**.
 . Leave *Trials* at 1,000. Click *Run*. It takes about 8 minutes on 8
   cores.
 
-A rate change sets every field that uses the rate: the wait of all 48
+An expression change sets every field that uses the expression: the wait of all 48
 crew blocks, or the mobilisation of all 36 crane blocks.
 
 [[fig-windfarm9-whatif]]
 .What If with the board's three proposals
-image::windfarm9-whatif.png["The What If window. At the top: Scope Whole model, Block, Change, Add scenario, Add blank and Remove. The scenario table: Third crew with resource:Crews.units=3, Priority call-out with rate:Crew_response=9, Drivetrain monitoring with rate:Crane_mobilisation=0. Trials 1,000. Metric Delivered capacity fraction, with the note: ± is 2 standard errors of the change, about 95 %. The results table has the columns Scenario, Delivered capacity fraction, Change vs Base, Chance better and Change in time down per outage (hours): Base 97.311 %; Third crew 97.313 %, +0.00193 pts ± 0.024, 56 %, +0.204 ± 0.65; Priority call-out 97.762 %, +0.451 pts ± 0.025, 100 %, -0.0396 ± 0.65; Drivetrain monitoring 97.547 %, +0.236 pts ± 0.024, 100 %, -0.276 ± 0.63. The caption says: Priority call-out gives the largest gain in delivered capacity fraction: +0.451 ± 0.025 points. With several scenarios, each is compared with Base; the largest is not a league table of noise. The buttons are ? (help), Copy, Play before and after, Run, Stop, Apply and Close."]
+image::windfarm9-whatif.png["The What If window. At the top: Scope Whole model, Block, Change, Add scenario, Add blank and Remove. The scenario table: Third crew with resource:Crews.units=3, Priority call-out with expression:Crew_response=9, Drivetrain monitoring with expression:Crane_mobilisation=0. Trials 1,000. Metric Delivered capacity fraction, with the note: ± is 2 standard errors of the change, about 95 %. The results table has the columns Scenario, Delivered capacity fraction, Change vs Base, Chance better and Change in time down per outage (hours): Base 97.311 %; Third crew 97.313 %, +0.00193 pts ± 0.024, 56 %, +0.204 ± 0.65; Priority call-out 97.762 %, +0.451 pts ± 0.025, 100 %, -0.0396 ± 0.65; Drivetrain monitoring 97.547 %, +0.236 pts ± 0.024, 100 %, -0.276 ± 0.63. The caption says: Priority call-out gives the largest gain in delivered capacity fraction: +0.451 ± 0.025 points. With several scenarios, each is compared with Base; the largest is not a league table of noise. The buttons are ? (help), Copy, Play before and after, Run, Stop, Apply and Close."]
 
 The results table gives each scenario's *Delivered capacity fraction*,
 its *Change vs Base* in points, the *Chance better* that it is really
@@ -307,11 +307,11 @@ not a lever. The hollow bar, the Gearbox_08 repair, cannot be told from
 no effect.
 
 Sensitivity varies lives, repairs, maintenance intervals, stocks, pools
-and resources. It never varies a delay or a rate, so it cannot find the
+and resources. It never varies a delay or an expression, so it cannot find the
 crew wait or the crane mobilisation. It also cannot find a family: the
 call-out moves all 48 crew blocks and gives 0.45 points, larger than
-any single input. To test a family, link its blocks to a rate
-(<<ch-big-models>>) and test the rate with *What If*.
+any single input. To test a family, link its blocks to an expression
+(<<ch-big-models>>) and test the expression with *What If*.
 
 === Answer the board
 
@@ -366,7 +366,7 @@ of the system downtime, but the crew wait is the change that pays.
   also drive, service and inspect, so they queue a little more, but
   not enough for a third crew to give 198 h.
 * *The tools.* Recommend changes one block at a time. Sensitivity skips
-  delays and rates (issue #719).
+  delays and expressions (issue #719).
 * *One at a time.* *Sensitivity* cannot show inputs that matter only
   together.
 * *Constant wind,* as in <<ch-capacity>>.
@@ -404,16 +404,16 @@ of the system downtime, but the crew wait is the change that pays.
   energy once, but that overlap is under 1 h a year.
 . *Sensitivity screens 10 inputs, in the order of the lost capacity of
   each single block.* The 12 gearboxes have about the same share, and
-  chance puts Gearbox_08 first. One gearbox is 1/12 of the family. Link the 12 gearboxes to a rate
+  chance puts Gearbox_08 first. One gearbox is 1/12 of the family. Link the 12 gearboxes to an expression
   (*Gearbox_scale* already sets their life, <<ch-big-models>>), and
-  test the rate with *What If*.
+  test the expression with *What If*.
 ====
 
 === Going further: sweeps, Compare and Out of Service
 
 *Sweep.* What wait must the call-out contract promise? Select
 *Analyse*, then *Sweep…* in the *Sensitivity* group. In *Change*,
-select *Rate @Crew_response*. In the *From* row, type 6 to 18 in 5
+select *Expression @Crew_response*. In the *From* row, type 6 to 18 in 5
 values. Click *Columns…* and tick *Delivered capacity fraction*, then
 click *Run*. It takes about 10 minutes at 1,000 trials; set *Trials
 each* to 200 for a quick look. The table gives no SE of the difference,
@@ -424,7 +424,7 @@ so test the value that you choose with *What If*.
 ====
 [source,bash]
 ----
-raptor sweep models/WindFarm9.rbds --vary rate:Crew_response=6:18:3 --metric Capacity_Weighted_Availability -j 8
+raptor sweep models/WindFarm9.rbds --vary expression:Crew_response=6:18:3 --metric Capacity_Weighted_Availability -j 8
 ----
 ====
 
@@ -462,7 +462,7 @@ blocks' data, not from a run, so its list is different.
 [source,bash]
 ----
 raptor recommend models/WindFarm9.rbds -j 8
-raptor whatif models/WindFarm9.rbds --change rate:Crew_response=9 --name "Priority call-out" -j 8
+raptor whatif models/WindFarm9.rbds --change expression:Crew_response=9 --name "Priority call-out" -j 8
 raptor sensitivity models/WindFarm9.rbds --metric capacity_weighted_availability -n 200 -j 8
 ----
 ====
@@ -482,7 +482,7 @@ An AI assistant uses the MCP tools `recommend_changes`, `what_if` and
 * A gain within 2 SE of zero is not a result, but its upper limit can
   still decide. A real gain pays only when it is more than its cost.
 * *Sensitivity* moves one input of one block at a time. To test a
-  family, use a rate and *What If*.
+  family, use an expression and *What If*.
 
 Next chapter: back at the hospital. A colleague's model says that the
 plant needs a fourth generator. You check the model before the board

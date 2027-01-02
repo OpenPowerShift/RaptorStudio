@@ -356,7 +356,12 @@ class FevMixin:
                 return
             hatched = b.run_state.fev_induced_by_dependency
             self._fev_do(self._fev_word(mode, b.op_status.value, name),
-                         "click_block", element_id)
+                         "repair_block" if mode == "repair" else "click_block", element_id)
+            if hatched and b.op_status == BlockStatus.IDLE and not (operating or failed):
+                self._fev_refresh(name)
+                self._statusbar.showMessage(
+                    f"Failure Effects — {name} is Idle until what it depends on works again")
+                return
             if not (operating or failed or hatched):
                 # Raptor 7 ignores the click; say why nothing happened.
                 self._fev_refresh(name)

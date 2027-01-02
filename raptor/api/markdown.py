@@ -791,7 +791,7 @@ def sweep_table(
 
 _DIFF_TITLES = {
     "elements": "Elements", "links": "Connections", "structure": "Structure",
-    "system": "System settings", "rates": "Rates",
+    "system": "System settings", "rates": "Expressions",
     "spare_pools": "Spare pools", "resources": "Resources",
     "triggers": "Triggers", "phases": "Phases", "project": "Project",
 }

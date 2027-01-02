@@ -1330,8 +1330,8 @@
    "has_icon": true,
    "has_menu": false,
    "shortcuts": [],
-   "text": "Rates\u2026",
-   "tooltip": "Rates library \u2014 named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block. Renaming a rate rewrites the links that recorded the old name.\n\nUnavailable: open or create a model first."
+   "text": "Expressions\u2026",
+   "tooltip": "Expressions library \u2014 named, reusable values and formulas (e.g. a failure rate derived from km/yr usage) that fields can link to with @Name instead of repeating the same derivation on every block. Renaming an expression rewrites the links that recorded the old name.\n\nUnavailable: open or create a model first."
   },
   "_recommend_action": {
    "checkable": false,
@@ -1859,7 +1859,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Sweep\u2026",
-   "tooltip": "Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.\n\nUnavailable: open or create a model first."
+   "tooltip": "Run the model once per value of one number -- a failure or repair parameter, an expression, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.\n\nUnavailable: open or create a model first."
   },
   "_syscfg_action": {
    "checkable": false,
@@ -2937,7 +2937,7 @@
       {
        "kind": "action",
        "large": true,
-       "text": "Rates\u2026"
+       "text": "Expressions\u2026"
       },
       {
        "kind": "action",

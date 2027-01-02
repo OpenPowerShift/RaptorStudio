@@ -60,7 +60,7 @@ def place_pattern(model_id: str,
     law, repair, spares and maintenance. Without `blocks`, new ones are made on
     `level` (a hierarchy id, 0 for the top level).
 
-    `settings`, each a number, a saved rate (`"@Name"`) or a formula, in the
+    `settings`, each a number, a saved expression (`"@Name"`) or a formula, in the
     model's own time and flow units:
     - both: `count`, `name` (new blocks, before their number), `upstream` (flow that reaches the
       pattern), `flows` (list, or one for all), `flow_as` (`flow` amounts or

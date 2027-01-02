@@ -255,8 +255,8 @@ First click the picture for *Fault isolation* or *Common cause*. The pattern use
 that were selected when you opened the dialog. If they do not fit, the dialog
 says why and offers *Make new blocks instead*.
 
-A field takes a number, a saved rate or a formula. Type `@` to choose from the
-saved rates (<<dialog-rates>>). Times are in the
+A field takes a number, a saved expression or a formula. Type `@` to choose from the
+saved expressions (<<dialog-rates>>). Times are in the
 model's own time unit and flows in its own flow unit. In each pair of fields,
 the field after ± is the standard deviation; 0 makes the time fixed.
 

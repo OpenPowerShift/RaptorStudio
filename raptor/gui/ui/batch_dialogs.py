@@ -188,8 +188,8 @@ def _rows(rbd, section: str) -> list[dict]:
 
 
 def _rate_choices(rbd) -> list[tuple[str, list[SweepTarget]]]:
-    return [(f"Rate  @{r['name']}", [SweepTarget(
-        "Value", f"rate:{r['name']}", _f(r.get("value")),
+    return [(f"Expression  @{r['name']}", [SweepTarget(
+        "Value", f"expression:{r['name']}", _f(r.get("value")),
         note=r.get("description", "") or "")])
         for r in getattr(rbd, "rates", None) or [] if r.get("name")]
 
@@ -209,7 +209,7 @@ def _block_targets(row: dict, formulas: dict) -> list[SweepTarget]:
                 continue
             col = f"{pcol}{i + 1}"
             rate = (formulas.get(f"block:{bid}:{col}") or {}).get("rate")
-            note = (f"linked to @{rate} — sweep the rate instead to move "
+            note = (f"linked to @{rate} — sweep the expression instead to move "
                     f"every block that uses it" if rate else "")
             targets.append(SweepTarget(
                 f"{side}: {lbl} ({dname})", f"block:{bid}.{field}[{i}]",
@@ -869,7 +869,7 @@ class SweepDialog(_BatchDialog):
         self._element.currentIndexChanged.connect(self._fill_fields)
         self._field.currentIndexChanged.connect(self._fill_range)
         if not self._choices:
-            self._now.setText("This model has no rates, block parameters, "
+            self._now.setText("This model has no expressions, block parameters, "
                               "k-of-n nodes or spare pools to sweep.")
             self._run_btn.setEnabled(False)
         else:

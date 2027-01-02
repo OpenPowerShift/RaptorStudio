@@ -68,7 +68,7 @@ There is no undo on the command line. Save a version first with `raptor history 
 kind:selector.field=value
 ----
 
-* *kind* is `block`, `event`, `node`, `link`, `hier`, `pool`, `resource`, `rate` or `system`.
+* *kind* is `block`, `event`, `node`, `link`, `hier`, `pool`, `resource`, `expression` or `system`.
 * *selector* is the element's name, or its id number. `system` has none.
 * *field* is the text after the last dot. An index in square brackets picks one of several values, counted from 0.
 
@@ -82,7 +82,7 @@ kind:selector.field=value
 |`block:Pump_A.fail_dist=weibull` |The failure distribution.
 |`block:Pump_A.fail_params=1.5,500` |All the parameters of that distribution, in the order the Inspector shows them. For a Weibull law that is shape, then scale, then location.
 |`'block:12.repair_params[0]=36'` |The first repair parameter of block 12.
-|`rate:MTBF=1200` |A named rate, and so every field linked to it.
+|`expression:MTBF=1200` |A named expression, and so every field linked to it. `rate:MTBF`, the older form, means the same.
 |`pool:Seals.stock=6` |The initial stock of a spare pool.
 |`pool:Seals.slo=true` |Turns the pool's stock-level ordering on. `rso`, `eso` and `slo`, the routine, emergency and stock-level ordering, take `true` or `false` (or `1` or `0`).
 |`pool:Seals.slo_time=24` |The delivery time of a stock-level order, in the model's own unit.
@@ -94,7 +94,7 @@ A spare pool's fields are the ones its *Spare Pools* window edits: `stock`, `rso
 
 Change a distribution and its parameters together. The parameters of one distribution mean something else in another.
 
-A value that the distribution cannot have is refused with exit code 2, and nothing is written. No parameter of a failure or repair law, of a delay before or after repair, or of a maintenance duration that the block uses may be negative. The same check applies to a `rate` that such a parameter uses.
+A value that the distribution cannot have is refused with exit code 2, and nothing is written. No parameter of a failure or repair law, of a delay before or after repair, or of a maintenance duration that the block uses may be negative. The same check applies to an `expression` that such a parameter uses.
 
 [[cli-targets]]
 == Writing a target

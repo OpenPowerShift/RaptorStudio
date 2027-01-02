@@ -946,8 +946,8 @@
       <translation>Varredura…</translation>
     </message>
     <message>
-      <source>Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
-      <translation>Executar o modelo uma vez por valor de um número -- um parâmetro de falha ou reparo, uma taxa, o k de um nó k-de-n -- e ver os resultados como tabela e gráfico. Escolha as colunas da tabela e exporte apenas elas como CSV ou XLSX. Velocidade máxima, nos núcleos da caixa Núcleos. Executa em cópias: o modelo aberto não é alterado.</translation>
+      <source>Run the model once per value of one number -- a failure or repair parameter, an expression, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
+      <translation>Executar o modelo uma vez por valor de um número -- um parâmetro de falha ou reparo, uma expressão, o k de um nó k-de-n -- e ver os resultados como tabela e gráfico. Escolha as colunas da tabela e exporte apenas elas como CSV ou XLSX. Velocidade máxima, nos núcleos da caixa Núcleos. Executa em cópias: o modelo aberto não é alterado.</translation>
     </message>
     <message>
       <source>Compare…</source>
@@ -3189,8 +3189,8 @@
       <translation>Parando após a execução atual…</translation>
     </message>
     <message>
-      <source>This model has no rates, block parameters, k-of-n nodes or spare pools to sweep.</source>
-      <translation>Este modelo não tem taxas, parâmetros de bloco, nós k-de-n ou pools de sobressalentes para variar.</translation>
+      <source>This model has no expressions, block parameters, k-of-n nodes or spare pools to sweep.</source>
+      <translation>Este modelo não tem expressões, parâmetros de bloco, nós k-de-n ou pools de sobressalentes para variar.</translation>
     </message>
     <message>
       <source>Look in:</source>
@@ -7345,8 +7345,8 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Falha na importação</translation>
     </message>
     <message>
-      <source>The sidecar (.raptor.json) beside the project was not used, so the model has only what the .awb file holds. AWB cannot hold costs, waits, flows, tags or rates: they are not in this model. The details give the reason.</source>
-      <translation>O arquivo complementar (.raptor.json) ao lado do projeto não foi usado, portanto o modelo tem apenas o que o arquivo .awb contém. O AWB não pode guardar custos, esperas, fluxos, etiquetas nem taxas: eles não estão neste modelo. Os detalhes informam o motivo.</translation>
+      <source>The sidecar (.raptor.json) beside the project was not used, so the model has only what the .awb file holds. AWB cannot hold costs, waits, flows, tags or expressions: they are not in this model. The details give the reason.</source>
+      <translation>O arquivo complementar (.raptor.json) ao lado do projeto não foi usado, portanto o modelo tem apenas o que o arquivo .awb contém. O AWB não pode guardar custos, esperas, fluxos, etiquetas nem expressões: eles não estão neste modelo. Os detalhes informam o motivo.</translation>
     </message>
     <message>
       <source>Part Library not supported in the .rbd format</source>
@@ -7889,8 +7889,8 @@ Baixe a edição mais recente no site da documentação ou reinstale a partir de
       <translation>Configurações do sistema</translation>
     </message>
     <message>
-      <source>Rates</source>
-      <translation>Taxas</translation>
+      <source>Expressions</source>
+      <translation>Expressões</translation>
     </message>
     <message>
       <source>Spare pools</source>
@@ -8887,8 +8887,8 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Adicionar, renomear ou excluir fases de missão</translation>
     </message>
     <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>Use uma taxa salva ou digite uma fórmula (por exemplo, "0.00015 * 20000 / 8760  # 0.00015 falhas/km, 20000 km/ano")</translation>
+      <source>Use a saved expression, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>Use uma expressão salva ou digite uma fórmula (por exemplo, "0.00015 * 20000 / 8760  # 0.00015 falhas/km, 20000 km/ano")</translation>
     </message>
     <message>
       <source>Pattern:</source>
@@ -9863,8 +9863,8 @@ Continuar?</translation>
       <translation>Colocar o padrão em sua própria hierarquia</translation>
     </message>
     <message>
-      <source>A field takes a number, a saved rate (@name) or a formula.</source>
-      <translation>Um campo aceita um número, uma taxa salva (@name) ou uma fórmula.</translation>
+      <source>A field takes a number, a saved expression (@name) or a formula.</source>
+      <translation>Um campo aceita um número, uma expressão salva (@name) ou uma fórmula.</translation>
     </message>
     <message>
       <source>What can stop all units at once?</source>
@@ -10423,16 +10423,16 @@ Continuar?</translation>
       <translation>Limpar notas do Advisor</translation>
     </message>
     <message>
-      <source>Remove rate names, descriptions and formulas</source>
-      <translation>Remover nomes, descrições e fórmulas de taxas</translation>
+      <source>Remove expression names, descriptions and formulas</source>
+      <translation>Remover nomes, descrições e fórmulas de expressões</translation>
     </message>
     <message>
       <source>Annotations:</source>
       <translation>Anotações:</translation>
     </message>
     <message>
-      <source>&lt;b&gt;Residual risk:&lt;/b&gt; the copy still contains the structure, element IDs, links, positions, costs and all numerical data. Those can identify a system even without names. Keep names, comments, annotations, rate descriptions, project metadata or Advisor notes only when you mean to share that prose. Remove confidential costs from the source before sharing.</source>
-      <translation>&lt;b&gt;Risco residual:&lt;/b&gt; a cópia ainda contém a estrutura, os IDs dos elementos, ligações, posições, custos e todos os dados numéricos. Isso pode identificar um sistema mesmo sem nomes. Mantenha nomes, comentários, anotações, descrições de taxas, metadados do projeto ou notas do Advisor apenas quando quiser compartilhar esse texto. Remova os custos confidenciais da origem antes de compartilhar.</translation>
+      <source>&lt;b&gt;Residual risk:&lt;/b&gt; the copy still contains the structure, element IDs, links, positions, costs and all numerical data. Those can identify a system even without names. Keep names, comments, annotations, expression descriptions, project metadata or Advisor notes only when you mean to share that prose. Remove confidential costs from the source before sharing.</source>
+      <translation>&lt;b&gt;Risco residual:&lt;/b&gt; a cópia ainda contém a estrutura, os IDs dos elementos, ligações, posições, custos e todos os dados numéricos. Isso pode identificar um sistema mesmo sem nomes. Mantenha nomes, comentários, anotações, descrições de expressões, metadados do projeto ou notas do Advisor apenas quando quiser compartilhar esse texto. Remova os custos confidenciais da origem antes de compartilhar.</translation>
     </message>
     <message>
       <source>Choose file…</source>
@@ -10471,20 +10471,20 @@ Continuar?</translation>
       <translation>%1 itens em “%2”; o gráfico desenha %3. Clique em um título para ordenar.</translation>
     </message>
     <message>
-      <source>Rate — Details</source>
-      <translation>Taxa — detalhes</translation>
+      <source>Expression — Details</source>
+      <translation>Expressão — detalhes</translation>
     </message>
     <message>
       <source>0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr</source>
       <translation>0.00015 * 20000 / 8760  # 0.00015 falhas/km, 20000 km/ano</translation>
     </message>
     <message>
-      <source>Expression:</source>
-      <translation>Expressão:</translation>
+      <source>Formula:</source>
+      <translation>Fórmula:</translation>
     </message>
     <message>
-      <source>What this rate represents, e.g. "Highway failure rate". Markdown is supported.</source>
-      <translation>O que esta taxa representa, por exemplo "Taxa de falha de rodovia". Markdown é compatível.</translation>
+      <source>What this expression represents, e.g. "Highway failure rate". Markdown is supported.</source>
+      <translation>O que esta expressão representa, por exemplo "Taxa de falha de rodovia". Markdown é compatível.</translation>
     </message>
     <message>
       <source>Description preview</source>
@@ -10503,12 +10503,12 @@ Continuar?</translation>
       <translation>Usado por:</translation>
     </message>
     <message>
-      <source>Use this rate</source>
-      <translation>Usar esta taxa</translation>
+      <source>Use this expression</source>
+      <translation>Usar esta expressão</translation>
     </message>
     <message>
-      <source>Nothing links to this rate.</source>
-      <translation>Nada está vinculado a esta taxa.</translation>
+      <source>Nothing links to this expression.</source>
+      <translation>Nada está vinculado a esta expressão.</translation>
     </message>
     <message>
       <source>Opening a new window…</source>
@@ -11311,8 +11311,8 @@ O Custo é simulado quando Custo está ativado no grupo “Resultados a calcular
       <translation>Ir para hierarquia</translation>
     </message>
     <message>
-      <source>Rates library — named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block. Renaming a rate rewrites the links that recorded the old name</source>
-      <translation>Biblioteca de taxas — expressões de valor nomeadas e reutilizáveis (por exemplo, uma taxa de falha derivada do uso em km/ano) às quais os campos de Parâmetro de falha/reparo podem se vincular em vez de redigitar a mesma derivação em cada bloco. Renomear uma taxa reescreve os vínculos que registravam o nome antigo</translation>
+      <source>Expressions library — named, reusable values and formulas (e.g. a failure rate derived from km/yr usage) that fields can link to with @Name instead of repeating the same derivation on every block. Renaming an expression rewrites the links that recorded the old name</source>
+      <translation>Biblioteca de expressões — valores e fórmulas nomeados e reutilizáveis (por exemplo, uma taxa de falha derivada do uso em km/ano) aos quais os campos podem se vincular com @Nome, em vez de repetir a mesma derivação em cada bloco. Renomear uma expressão reescreve os vínculos que registravam o nome antigo</translation>
     </message>
     <message>
       <source>Align or evenly distribute the selected elements and annotations (select 2+ to align, 3+ to distribute)</source>
@@ -14249,8 +14249,8 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
       <translation>Recursos…</translation>
     </message>
     <message>
-      <source>Rates…</source>
-      <translation>Taxas…</translation>
+      <source>Expressions…</source>
+      <translation>Expressões…</translation>
     </message>
     <message>
       <source>Triggers…</source>
@@ -14643,8 +14643,8 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>%1 da MP</translation>
     </message>
     <message>
-      <source>Use a saved rate or formula for %1</source>
-      <translation>Usar uma taxa ou fórmula salva para %1</translation>
+      <source>Use a saved expression or formula for %1</source>
+      <translation>Usar uma expressão ou fórmula salva para %1</translation>
     </message>
     <message>
       <source>Unknown (%1)</source>
@@ -15253,6 +15253,14 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>%1 rates</source>
       <translation>%1 taxas</translation>
+    </message>
+    <message>
+      <source>%1 expression</source>
+      <translation>%1 expressão</translation>
+    </message>
+    <message>
+      <source>%1 expressions</source>
+      <translation>%1 expressões</translation>
     </message>
     <message>
       <source>%1 resource</source>
@@ -19445,8 +19453,8 @@ fase</translation>
       <translation>Espera fria: geradores que partem quando a rede falha</translation>
     </message>
     <message>
-      <source>Generators, UPS and PM; every figure from Rates</source>
-      <translation>Geradores, UPS e MP; todos os números das Taxas</translation>
+      <source>Generators, UPS and PM; every figure from Expressions</source>
+      <translation>Geradores, UPS e MP; todos os números das Expressões</translation>
     </message>
     <message>
       <source>Four stages, voting pumps, shared spare motors</source>
@@ -20337,8 +20345,8 @@ fase</translation>
       <translation>De quantos ensaios a resposta precisa: executa uma cópia em lotes crescentes até que o intervalo de confiança fique dentro de uma precisão declarada (para disponibilidade, da indisponibilidade) e então define os ensaios para a próxima Execução.</translation>
     </message>
     <message>
-      <source>Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
-      <translation>Executar o modelo uma vez por valor de um número -- um parâmetro de falha ou reparo, uma taxa, o k de um nó k-de-n -- e ver os resultados como tabela e gráfico. Escolha as colunas da tabela e exporte apenas elas como CSV ou XLSX. Velocidade máxima, nos núcleos da caixa Núcleos. Executa em cópias: o modelo aberto não é alterado.</translation>
+      <source>Run the model once per value of one number -- a failure or repair parameter, an expression, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
+      <translation>Executar o modelo uma vez por valor de um número -- um parâmetro de falha ou reparo, uma expressão, o k de um nó k-de-n -- e ver os resultados como tabela e gráfico. Escolha as colunas da tabela e exporte apenas elas como CSV ou XLSX. Velocidade máxima, nos núcleos da caixa Núcleos. Executa em cópias: o modelo aberto não é alterado.</translation>
     </message>
     <message>
       <source>Run several models -- this one and others from disk -- with the same number of trials and compare their results, best in bold. Full speed, on the cores in the Cores box. Runs on copies: nothing is changed.</source>
@@ -22353,8 +22361,8 @@ Salva no modelo; a simulação não muda.</translation>
       <translation>Editar campo de fluxo</translation>
     </message>
     <message>
-      <source>Link copies to rates</source>
-      <translation>Vincular as cópias às taxas</translation>
+      <source>Link copies to expressions</source>
+      <translation>Vincular as cópias às expressões</translation>
     </message>
     <message>
       <source>Edit block cost</source>
@@ -24217,20 +24225,20 @@ A edição foi revertida, para que os parâmetros na tela continuem sendo os des
       <translation>Tipo de peça</translation>
     </message>
     <message>
-      <source>Edit rates</source>
-      <translation>Editar taxas</translation>
+      <source>Edit expressions</source>
+      <translation>Editar expressões</translation>
     </message>
     <message>
-      <source>Rates — Use a Saved Rate</source>
-      <translation>Taxas — usar uma taxa salva</translation>
+      <source>Expressions — Use a Saved Expression</source>
+      <translation>Expressões — usar uma expressão salva</translation>
     </message>
     <message>
       <source>A plain number with no unit of its own: a field that links to it takes it as written.</source>
       <translation>Um número simples sem unidade própria: um campo vinculado a ele o usa como está escrito.</translation>
     </message>
     <message>
-      <source>Delete Rate</source>
-      <translation>Excluir taxa</translation>
+      <source>Delete Expression</source>
+      <translation>Excluir expressão</translation>
     </message>
     <message>
       <source>Replace links with their current values</source>
@@ -26177,8 +26185,8 @@ Continuar com %2?</translation>
       <translation>Agora %1.</translation>
     </message>
     <message>
-      <source>Rate  @%1</source>
-      <translation>Taxa  @%1</translation>
+      <source>Expression  @%1</source>
+      <translation>Expressão  @%1</translation>
     </message>
     <message>
       <source>Block  %1  (id %2)</source>
@@ -26213,8 +26221,8 @@ Continuar com %2?</translation>
       <translation>Este modelo — %1 (como está agora, incluindo edições não salvas)</translation>
     </message>
     <message>
-      <source>linked to @%1 — sweep the rate instead to move every block that uses it</source>
-      <translation>vinculado a @%1 — varra a taxa para mover todos os blocos que a usam</translation>
+      <source>linked to @%1 — sweep the expression instead to move every block that uses it</source>
+      <translation>vinculado a @%1 — varra a expressão para mover todos os blocos que a usam</translation>
     </message>
     <message>
       <source>Spare pool  %1</source>
@@ -26685,8 +26693,8 @@ Salva no modelo; a simulação não muda.</translation>
       <translation>%1, parâmetro %2 da distribuição %3 deste bloco (unidades conforme a configuração de tempo do modelo)</translation>
     </message>
     <message>
-      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
-      <translation>Vinculado: %1 resulta em %2. Digite um número para desvincular, ou @Taxa para vincular a outra taxa.</translation>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Name to link it to another expression.</source>
+      <translation>Vinculado: %1 resulta em %2. Digite um número para desvincular, ou @Nome para vincular a outra expressão.</translation>
     </message>
     <message>
       <source>%1 match(es)</source>
@@ -26857,12 +26865,12 @@ Texto completo: %1</translation>
       <translation>%1 dependência(s) de elementos não copiados foram descartadas</translation>
     </message>
     <message>
-      <source>added rate(s) %1 that the copied fields use</source>
-      <translation>taxa(s) %1 usada(s) pelos campos copiados foram adicionadas</translation>
+      <source>added expression(s) %1 that the copied fields use</source>
+      <translation>expressão(s) %1 usada(s) pelos campos copiados foram adicionadas</translation>
     </message>
     <message>
-      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
-      <translation>a(s) taxa(s) %1 não está(ão) neste modelo; os campos copiados mantêm seus números sem o vínculo</translation>
+      <source>expression(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>a(s) expressão(s) %1 não está(ão) neste modelo; os campos copiados mantêm seus números sem o vínculo</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>
@@ -27861,6 +27869,10 @@ Clique para selecioná-lo no diagrama</translation>
       <translation>Efeitos de falha — %1 está %2; nada a fazer (%3)</translation>
     </message>
     <message>
+      <source>Failure Effects — %1 is Idle until what it depends on works again</source>
+      <translation>Efeitos de falha — %1 fica ocioso até que aquilo de que depende volte a funcionar</translation>
+    </message>
+    <message>
       <source>Failure Effects — %1 is %2, so a click does not fail it</source>
       <translation>Efeitos de falha — %1 está %2, por isso um clique não o faz falhar</translation>
     </message>
@@ -27955,18 +27967,18 @@ Clique para selecioná-lo no diagrama</translation>
       <translation>%1 arquivo(s) de biblioteca anexado(s)</translation>
     </message>
     <message>
-      <source>%1 field formula(s)/rate link(s)</source>
-      <translation>%1 fórmula(s) de campo/vínculo(s) com taxas</translation>
+      <source>%1 field formula(s)/expression link(s)</source>
+      <translation>%1 fórmula(s) de campo/vínculo(s) com expressões</translation>
     </message>
     <message>
-      <source>%1 saved rate(s)</source>
-      <translation>%1 taxa(s) salva(s)</translation>
+      <source>%1 saved expression(s)</source>
+      <translation>%1 expressão(s) salva(s)</translation>
     </message>
     <message>
-      <source>The .rbd format has no way to store %1 -- only the plain computed numbers they produced. Continuing will save those plain values and PERMANENTLY drop the formulas/rates themselves (this model's own copy is untouched; only the .rbd FILE loses them). Save as .rbds instead to keep them.
+      <source>The .rbd format has no way to store %1 -- only the plain computed numbers they produced. Continuing will save those plain values and PERMANENTLY drop the formulas/expressions themselves (this model's own copy is untouched; only the .rbd FILE loses them). Save as .rbds instead to keep them.
 
 Continue and save plain values only?</source>
-      <translation>O formato .rbd não consegue armazenar %1 -- somente os números simples que produziram. Continuar salvará esses valores simples e descartará PERMANENTEMENTE as próprias fórmulas/taxas (a cópia deste modelo não é alterada; só o ARQUIVO .rbd as perde). Salve como .rbds para mantê-las.
+      <translation>O formato .rbd não consegue armazenar %1 -- somente os números simples que produziram. Continuar salvará esses valores simples e descartará PERMANENTEMENTE as próprias fórmulas/expressões (a cópia deste modelo não é alterada; só o ARQUIVO .rbd as perde). Salve como .rbds para mantê-las.
 
 Continuar e salvar somente os valores simples?</translation>
     </message>
@@ -28111,8 +28123,8 @@ Em uma cópia do código-fonte, execute `python tools/setup_help.py` (ou `npm ru
       <translation>Inserir dados… (%1)</translation>
     </message>
     <message>
-      <source>Use a saved rate or formula for %1 %2</source>
-      <translation>Usar uma taxa salva ou fórmula para %1 %2</translation>
+      <source>Use a saved expression or formula for %1 %2</source>
+      <translation>Usar uma expressão salva ou fórmula para %1 %2</translation>
     </message>
     <message>
       <source>%1 characters — the .rbd file format truncates names to 20 on save (.rbds keeps the full name).</source>
@@ -28823,60 +28835,60 @@ Aplicar mesmo assim?</translation>
       <translation>Repetir %1</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with its current value.</source>
-      <translation>Taxa %1 excluída: %2 vínculo substituído pelo valor atual.</translation>
+      <source>Deleted expression %1: %2 link replaced with its current value.</source>
+      <translation>Expressão %1 excluída: %2 vínculo substituído pelo valor atual.</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with its current values.</source>
-      <translation>Taxa %1 excluída: %2 vínculo substituído pelos valores atuais.</translation>
+      <source>Deleted expression %1: %2 link replaced with its current values.</source>
+      <translation>Expressão %1 excluída: %2 vínculo substituído pelos valores atuais.</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with their current value.</source>
-      <translation>Taxa %1 excluída: %2 vínculo substituído pelo valor atual.</translation>
+      <source>Deleted expression %1: %2 link replaced with their current value.</source>
+      <translation>Expressão %1 excluída: %2 vínculo substituído pelo valor atual.</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with their current values.</source>
-      <translation>Taxa %1 excluída: %2 vínculo substituído pelos valores atuais.</translation>
+      <source>Deleted expression %1: %2 link replaced with their current values.</source>
+      <translation>Expressão %1 excluída: %2 vínculo substituído pelos valores atuais.</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with its current value.</source>
-      <translation>Taxa %1 excluída: %2 vínculos substituídos pelo valor atual.</translation>
+      <source>Deleted expression %1: %2 links replaced with its current value.</source>
+      <translation>Expressão %1 excluída: %2 vínculos substituídos pelo valor atual.</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with its current values.</source>
-      <translation>Taxa %1 excluída: %2 vínculos substituídos pelos valores atuais.</translation>
+      <source>Deleted expression %1: %2 links replaced with its current values.</source>
+      <translation>Expressão %1 excluída: %2 vínculos substituídos pelos valores atuais.</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with their current value.</source>
-      <translation>Taxa %1 excluída: %2 vínculos substituídos pelo valor atual.</translation>
+      <source>Deleted expression %1: %2 links replaced with their current value.</source>
+      <translation>Expressão %1 excluída: %2 vínculos substituídos pelo valor atual.</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with their current values.</source>
-      <translation>Taxa %1 excluída: %2 vínculos substituídos pelos valores atuais.</translation>
+      <source>Deleted expression %1: %2 links replaced with their current values.</source>
+      <translation>Expressão %1 excluída: %2 vínculos substituídos pelos valores atuais.</translation>
     </message>
     <message>
       <source>A plain number with no unit of its own: a field that links to it takes it as written, so a time is in %1 (the model's time unit).</source>
       <translation>Um número simples sem unidade própria: um campo vinculado a ele o usa como está escrito, então um tempo está em %1 (a unidade de tempo do modelo).</translation>
     </message>
     <message>
-      <source>A rate named %1 already exists.</source>
-      <translation>Já existe uma taxa chamada %1.</translation>
+      <source>An expression named %1 already exists.</source>
+      <translation>Já existe uma expressão chamada %1.</translation>
     </message>
     <message>
-      <source>Rate %1 is used by %2 link: %3.
+      <source>Expression %1 is used by %2 link: %3.
 
-Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow a rate.</source>
-      <translation>A taxa %1 é usada por %2 vínculo: %3.
+Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow an expression.</source>
+      <translation>A expressão %1 é usada por %2 vínculo: %3.
 
-Excluí-la substitui cada vínculo pelo valor atual; os campos mantêm seus números, mas não seguem mais uma taxa.</translation>
+Excluí-la substitui cada vínculo pelo valor atual; os campos mantêm seus números, mas não seguem mais uma expressão.</translation>
     </message>
     <message>
-      <source>Rate %1 is used by %2 links: %3.
+      <source>Expression %1 is used by %2 links: %3.
 
-Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow a rate.</source>
-      <translation>A taxa %1 é usada por %2 vínculos: %3.
+Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow an expression.</source>
+      <translation>A expressão %1 é usada por %2 vínculos: %3.
 
-Excluí-la substitui cada vínculo pelo valor atual; os campos mantêm seus números, mas não seguem mais uma taxa.</translation>
+Excluí-la substitui cada vínculo pelo valor atual; os campos mantêm seus números, mas não seguem mais uma expressão.</translation>
     </message>
     <message>
       <source>Opened the example %1 as a new model — Save As to keep your changes</source>

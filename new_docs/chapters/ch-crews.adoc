@@ -3,7 +3,7 @@
 
 *Time: about 50 minutes, with six runs.*
 *New ideas: resources and their queue, and logistics delays (and, in
-passing, a rate: one named value that many fields use).*
+passing, an expression: one named value that many fields use).*
 
 === You will learn
 
@@ -127,11 +127,11 @@ hours. The exponential part, mean 48 hours, is the wait for light wind
 after that: most waits are short, a few are long. The Inspector shows the
 whole mean, 336 + 48 = 384 hours (16 days).
 
-The *Location* shows *@Crane_mobilisation*: a *rate*, one named value
+The *Location* shows *@Crane_mobilisation*: an *expression*, one named value
 that all 36 crane blocks use. To try another crane contract you change
-the rate, not 36 fields; <<ch-big-models>> shows how to make rates.
+the expression, not 36 fields; <<ch-big-models>> shows how to make expressions.
 
-. Select *Data → Rates…*. *Used by* for *Crane_mobilisation* counts 36
+. Select *Data → Expressions…*. *Used by* for *Crane_mobilisation* counts 36
   links. Click *Close*.
 
 [cols="3,2,3,2,5",options="header"]
@@ -296,9 +296,9 @@ the 120 hours of mobilisation.
 Predict: with the framework contract (72 hours instead of 336), how many
 hours a year does each turbine gain?
 
-. Select *Data → Rates…*.
+. Select *Data → Expressions…*.
 . Select *Crane_mobilisation*.
-. Set *Expression* to **72**.
+. Set *Formula* to **72**.
 . Click *Apply*.
 . Click *Close*.
 . Press kbd:[F5].
@@ -307,18 +307,18 @@ The turbines' average is about *0.9734*: about 83 hours a turbine a year
 better. The hand check is 0.31 jobs × (336 − 72) h = 82 hours. Now try a
 crane on site:
 
-. Select *Data → Rates…*.
+. Select *Data → Expressions…*.
 . Select *Crane_mobilisation*.
-. Set *Expression* to **24**.
+. Set *Formula* to **24**.
 . Click *Apply*.
 . Click *Close*.
 . Press kbd:[F5].
 
-The average is about *0.9749*: another 13 hours. Reset the rate:
+The average is about *0.9749*: another 13 hours. Reset the expression:
 
-. Select *Data → Rates…*.
+. Select *Data → Expressions…*.
 . Select *Crane_mobilisation*.
-. Set *Expression* back to **336**.
+. Set *Formula* back to **336**.
 . Click *Apply*.
 . Click *Close*.
 
@@ -466,7 +466,7 @@ them turbine by turbine.
 [source,bash]
 ----
 raptor optimise resources MyWindFarm3.rbds --target "system.ao>=0.99" -n 200 -j 8
-raptor run MyWindFarm3.rbds -n 200 -j 8 --set rate:Crane_mobilisation=72
+raptor run MyWindFarm3.rbds -n 200 -j 8 --set expression:Crane_mobilisation=72
 raptor analytic MyWindFarm3.rbds --mode availability --ignore spares,resources --hierarchy T01
 ----
 ====

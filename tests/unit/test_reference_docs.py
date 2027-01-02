@@ -301,7 +301,7 @@ def test_the_bundle_check_names_pages_and_sections_it_lacks(tmp_path):
 
 
 def test_prefix_titles_with_a_detail_still_resolve():
-    assert context_help.resolve_title("Rates — Use a Saved Rate") == (
+    assert context_help.resolve_title("Expressions — Use a Saved Expression") == (
         help_targets.DIALOG_DISTRIBUTIONS, "dialog-rates")
     assert context_help.resolve_title("Version History — plant.rbds") == (
         help_targets.DIALOG_FILES, "dialog-version-history")

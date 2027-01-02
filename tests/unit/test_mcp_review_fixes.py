@@ -115,7 +115,7 @@ class TestEnumSchemas:
         ("save_model_as", "format", {"rbds", "rbd"}),
         ("get_report", "format", {"markdown", "raw"}),
         ("get_timeseries", "series", {"availability", "capacity", "cost"}),
-        ("manage_rates", "action",
+        ("manage_expressions", "action",
          {"list", "add", "update", "delete", "rename"}),
         ("add_node", "type", {"start", "regular", "end", "in", "out"}),
     ])
@@ -215,15 +215,15 @@ class TestStructuredErrors:
 class TestReadOnly:
     def test_can_open_and_simulate_but_not_edit(self, tmp_path):
         _use_workspace(tmp_path, read_only=True)
-        from raptor.mcp.tools_model import open_model, update_element, manage_rates
+        from raptor.mcp.tools_model import open_model, update_element, manage_expressions
         from raptor.mcp.tools_run import simulate
         opened = open_model("MotorDemo")
         assert not opened.is_error, _text(opened)
         mid = opened.structured_content["model_id"]
         assert asyncio.run(simulate(mid, num_runs=1, confirm_long_run=True)).is_error is False
         assert update_element(mid, "x", {"a": 1}).is_error
-        assert not manage_rates(mid, action="list").is_error
-        assert manage_rates(mid, action="add", name="R", expr="1").is_error
+        assert not manage_expressions(mid, action="list").is_error
+        assert manage_expressions(mid, action="add", name="R", expr="1").is_error
 
 
 # --------------------------------------------------------------------------
@@ -422,9 +422,9 @@ def test_round_two_mcp_guards(tmp_path):
     sc = lambda r: r.structured_content  # noqa: E731
 
     mid = sc(call("create_model", {"name": "guards"}))["model_id"]
-    sc(call("manage_rates", {"model_id": mid, "action": "add",
+    sc(call("manage_expressions", {"model_id": mid, "action": "add",
                              "name": "r1", "expr": "1/1000"}))
-    assert sc(call("manage_rates", {"model_id": mid, "action": "delete",
+    assert sc(call("manage_expressions", {"model_id": mid, "action": "delete",
                                     "name": "r1"}))["deleted"] == "r1"
 
     sc(call("configure_system", {"model_id": mid, "num_runs": 6000}))
@@ -545,7 +545,7 @@ class TestPackagedDocs:
         assert "new_docs/book.adoc" in text
 
 
-def test_manage_rates_delete_of_a_linked_rate_is_never_silent(tmp_path):
+def test_manage_expressions_delete_of_a_linked_rate_is_never_silent(tmp_path):
     """G35: deleting a rate a field links to used to drop the link
     without a word. Now it is refused, naming the users, unless
     replace_links=true -- and then the result lists what became a value."""
@@ -553,35 +553,35 @@ def test_manage_rates_delete_of_a_linked_rate_is_never_silent(tmp_path):
     _use_workspace(tmp_path)
     call = lambda n, a: asyncio.run(server.mcp.call_tool(n, a))  # noqa: E731
     mid = _open_motor()
-    call("manage_rates", {"model_id": mid, "action": "add",
+    call("manage_expressions", {"model_id": mid, "action": "add",
                           "name": "Base", "expr": "500"})
     call("update_element", {"model_id": mid, "selector": "Armature",
                             "patch": {"fail_params[0]": "@Base"}})
-    refused = call("manage_rates", {"model_id": mid, "action": "delete",
+    refused = call("manage_expressions", {"model_id": mid, "action": "delete",
                                     "name": "Base"})
     assert refused.is_error
     assert "still used by 1 link(s) (Armature (FParam1))" in _text(refused)
-    done = call("manage_rates", {"model_id": mid, "action": "delete",
+    done = call("manage_expressions", {"model_id": mid, "action": "delete",
                                  "name": "Base", "replace_links": True})
     assert not done.is_error, _text(done)
     assert done.structured_content["replaced"] == ["Armature (FParam1)"]
     assert "1 link now holds its current value" in _text(done)
 
 
-def test_manage_rates_rename_rewrites_links(tmp_path):
+def test_manage_expressions_rename_rewrites_links(tmp_path):
     """#406: an MCP rename must keep the links pointing at the rate."""
     from raptor.mcp import server, tools_model  # noqa: F401
     _use_workspace(tmp_path)
     call = lambda n, a: asyncio.run(server.mcp.call_tool(n, a))  # noqa: E731
     mid = _open_motor()
-    call("manage_rates", {"model_id": mid, "action": "add",
+    call("manage_expressions", {"model_id": mid, "action": "add",
                           "name": "Base", "expr": "500"})
     call("update_element", {"model_id": mid, "selector": "Armature",
                             "patch": {"fail_params[0]": "@Base"}})
-    renamed = call("manage_rates", {"model_id": mid, "action": "rename",
+    renamed = call("manage_expressions", {"model_id": mid, "action": "rename",
                                     "name": "Base", "new_name": "Duty"})
     assert not renamed.is_error, _text(renamed)
     assert renamed.structured_content["fields_rewritten"] == 1
-    assert "Rate `Base` renamed." in _text(renamed)
-    listed = call("manage_rates", {"model_id": mid, "action": "list"})
-    assert listed.structured_content["rates"][0]["name"] == "Duty"
+    assert "Expression `Base` renamed." in _text(renamed)
+    listed = call("manage_expressions", {"model_id": mid, "action": "list"})
+    assert listed.structured_content["expressions"][0]["name"] == "Duty"

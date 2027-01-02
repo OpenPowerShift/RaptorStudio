@@ -441,7 +441,8 @@ Your third guess: the ATS.
   and a cold set in standby cannot be failed.
 * *Single-Point Failures fails one drawn block at a time.* It misses a
   common cause that is not drawn, such as one fuel tank or a flooded
-  basement.
+  basement. Draw it as a block, by hand or with the *Patterns* tool
+  (<<ch-dependency>>), and the list shows it.
 ====
 
 === Check your understanding

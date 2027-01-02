@@ -10,7 +10,7 @@ check.*
 Checks (2026-12-27), raptor 0.12.0. Server: raptor mcp --workspace WS
 --allow-read DIR (stdio), driven by a Python MCP client (mcp 2.3.0):
 initialize, tools/list (114 tools), tools/call. DIR holds Hillside.rbds
-(WindFarm9 + rate:Crew_response=9, ch-cli) and update-2027Q1.txt. Every
+(WindFarm9 + expression:Crew_response=9, ch-cli) and update-2027Q1.txt. Every
 call and result in this chapter is from that session; the model and run
 ids are its own.
 - open_model("Hillside.rbds"): 88 blocks, 30 nodes. estimate_runtime
@@ -463,7 +463,7 @@ miss 97 %.
   `recommend_changes` says which measure its verdicts are judged by.
 * *The conversation leaves your computer.* The server runs locally, but
   its results go to the assistant's provider, and a result can carry
-  the model's notes, such as Hillside's rate descriptions. If a contract
+  the model's notes, such as Hillside's expression descriptions. If a contract
   forbids that, give the assistant the share-safe copy of
   <<ch-model-management>>: it gives the same digits.
 * *Words are not results.* Keep the run ids and tool calls with the

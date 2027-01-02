@@ -24,7 +24,7 @@ from raptor.gui.resources.design_tokens import active_colour
 _GROUP_TITLES = {
     "elements": "Elements", "links": "Connections",
     "structure": "Structure", "system": "System settings",
-    "rates": "Rates", "spare_pools": "Spare pools",
+    "rates": "Expressions", "spare_pools": "Spare pools",
     "resources": "Resources", "triggers": "Triggers", "phases": "Phases",
     "project": "Project",
 }

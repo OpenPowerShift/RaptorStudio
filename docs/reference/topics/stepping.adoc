@@ -216,6 +216,11 @@ the next one you click.
 |Click a hatched element. Hatching marks an element that a dependency has forced to
 fail, idle or go into maintenance.
 
+|Repair a block that a dependency forced down
+|Right-click it and choose *Repair*. The element it depends on stays failed, as it
+can in a run (<<inspector-dependency>>). If the dependency allows no other outcome,
+a click does the same. An Idle block waits for the element it depends on.
+
 |Move through the phases
 |Choose the phase in the *Failure Effects* panel, or select *Prev Phase* or *Next
 Phase*. Each phase's cut, linked and stress changes

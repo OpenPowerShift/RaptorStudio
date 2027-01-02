@@ -11,7 +11,7 @@ every run --no-config -n 200 -j 2 (any -j from 2 up gives the same
 digits; -j 1 gives another sample). Idle machine: about 50 s a run,
 sweep about 4 min; under load 168 s a run, and the sweep passed the
 10-minute default timeout.
-- Hillside.rbds (WindFarm9 + rate:Crew_response=9): CWA 0.977454
+- Hillside.rbds (WindFarm9 + expression:Crew_response=9): CWA 0.977454
   (SE 0.000178), Availability 0.998192 (SE 0.000117); lost
   (1 - 0.977454) x 8,760 = 197.5 whole-farm h a year.
 - Hillside-2027Q1.rbds (+ 12 Pitch fail mean 3,500 h): CWA 0.976442
@@ -30,7 +30,7 @@ sweep about 4 min; under load 168 s a run, and the sweep passed the
 - Crew jobs: 12 x 8,760 x (1/4,400 + 1/17,600 + 1/6,000 + 1/22,000)
   = 52.2 a year (pitch, converter, control, yaw); with pitch 3,500 h
   58.3; 58.3 / 12 = 4.9 h a year an hour of wait.
-- Sweep of Hillside-2027Q1, rate:Crew_response=9:27:6: 9 0.976442 (the
+- Sweep of Hillside-2027Q1, expression:Crew_response=9:27:6: 9 0.976442 (the
   plain run), 15 0.97376, 21 0.970157, 27 0.967309. Margin at 9 h:
   0.00644 x 8,760 = 56 h a year. 97 % crossed at 21 + 6 x 0.000157 /
   0.002848 = 21.3 h. Slope 0.0005074 an hour = 4.4 h a year ($4,000).
@@ -58,7 +58,7 @@ sweep about 4 min; under load 168 s a run, and the sweep passed the
 
 * <<ch-testing-fixes>> finished: the board funded the priority
   call-out, so the mean wait for a crew is now 9 h. You also use the SE
-  of a difference and the cores note (<<ch-trials>>), rates and set
+  of a difference and the cores note (<<ch-trials>>), expressions and set
   files (<<ch-big-models>>), and the price of a lost whole-farm hour,
   $907 (<<ch-cost>>).
 * The model `models/WindFarm9.rbds`. You make the approved model from
@@ -134,22 +134,22 @@ In the listings below, `...` marks output that is left out.
 +
 [source,bash]
 ----
-raptor set models/WindFarm9.rbds rate:Crew_response=9 -o Hillside.rbds
+raptor set models/WindFarm9.rbds expression:Crew_response=9 -o Hillside.rbds
 ----
 +
 ----
 wrote Hillside.rbds (1 change(s))
 ----
-. Read the change back. The rate also sets the pre-repair wait of the
+. Read the change back. The expression also sets the pre-repair wait of the
   48 crew blocks (lognormal, mean 9 h, SD 24 h, location 0).
 +
 [source,bash]
 ----
-raptor get Hillside.rbds rate:Crew_response block:Pitch_01.pre_params
+raptor get Hillside.rbds expression:Crew_response block:Pitch_01.pre_params
 ----
 +
 ----
-rate:Crew_response={"name": "Crew_response", "expr": "9", "description": "Mean wait from a fault to a crew at the turbine, hours (day shifts; lognormal, SD 24 h)", "value": 9.0}
+expression:Crew_response={"name": "Crew_response", "expr": "9", "description": "Mean wait from a fault to a crew at the turbine, hours (day shifts; lognormal, SD 24 h)", "value": 9.0}
 block:Pitch_01.pre_params=9,24,0
 ----
 . Check the model as a run would, without a run:
@@ -450,14 +450,14 @@ Now sweep the updated model, and save the result for the dashboard
 
 [source,bash]
 ----
-raptor --no-config sweep Hillside-2027Q1.rbds --vary rate:Crew_response=9:27:6 --metric Capacity_Weighted_Availability -n 200 -j 2 --timeout 30m -f csv > sweep.csv
+raptor --no-config sweep Hillside-2027Q1.rbds --vary expression:Crew_response=9:27:6 --metric Capacity_Weighted_Availability -n 200 -j 2 --timeout 30m -f csv > sweep.csv
 echo $?
 cat sweep.csv
 ----
 
 ----
 0
-rate:Crew_response,Capacity_Weighted_Availability,trials
+expression:Crew_response,Capacity_Weighted_Availability,trials
 9,0.976442,200
 15,0.97376,200
 21,0.970157,200
@@ -469,7 +469,7 @@ busy computer, it can pass the default of 10 minutes: `--timeout`
 covers the whole sweep, not each value. Then it prints:
 
 ----
-warning: partial results: --timeout 10m ran out; rate:Crew_response=27 ran 85 of 200 trials
+warning: partial results: --timeout 10m ran out; expression:Crew_response=27 ran 85 of 200 trials
 ----
 
 The exit code is 5, and the last row of `sweep.csv` has 85 in its

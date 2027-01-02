@@ -35,7 +35,7 @@ DIALOG_TITLES: dict[str, Target] = {
     "Triggers": (help_targets.DIALOG_POOLS, "dialog-triggers"),
     "Phases": (help_targets.DIALOG_POOLS, "dialog-phases"),
     "Phase value": (help_targets.DIALOG_POOLS, "dialog-phase-value"),
-    "Rates": (help_targets.DIALOG_DISTRIBUTIONS, "dialog-rates"),
+    "Expressions": (help_targets.DIALOG_DISTRIBUTIONS, "dialog-rates"),
     "Project Health": (help_targets.DIALOG_FILES, "dialog-project-health"),
     "Share-safe Copy": (help_targets.DIALOG_FILES, "dialog-share-safe"),
     "Differences": (help_targets.DIALOG_FILES, "dialog-differences"),

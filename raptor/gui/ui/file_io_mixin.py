@@ -762,7 +762,7 @@ class FileIoMixin(_Base):
             out.append(i18n.tr(
                 "The sidecar (.raptor.json) beside the project was not used, "
                 "so the model has only what the .awb file holds. AWB cannot "
-                "hold costs, waits, flows, tags or rates: they are not in "
+                "hold costs, waits, flows, tags or expressions: they are not in "
                 "this model. The details give the reason."))
         out += [w for w in report.warnings if w != report.sidecar_problem]
         if losses := len(report.not_in_target):
@@ -1072,16 +1072,16 @@ class FileIoMixin(_Base):
         if n_forms or n_rates:
             parts = []
             if n_forms:
-                parts.append(f"{n_forms} field formula(s)/rate link(s)")
+                parts.append(f"{n_forms} field formula(s)/expression link(s)")
             if n_rates:
-                parts.append(f"{n_rates} saved rate(s)")
+                parts.append(f"{n_rates} saved expression(s)")
             from raptor.gui.ui.dialogs import question_box
             if not question_box(
                     self, "Formulas not supported in the .rbd format",
                     "The .rbd format has no way to store "
                     + " and ".join(parts) + " -- only the plain computed "
                     "numbers they produced. Continuing will save those "
-                    "plain values and PERMANENTLY drop the formulas/rates "
+                    "plain values and PERMANENTLY drop the formulas/expressions "
                     "themselves (this model's own copy is untouched; "
                     "only the .rbd FILE loses them). Save as .rbds instead to "
                     "keep them.\n\nContinue and save plain values only?",

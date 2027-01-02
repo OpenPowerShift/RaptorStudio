@@ -3,7 +3,7 @@
 
 *Time: about 75 minutes, with four runs.*
 *New ideas: none. This chapter uses the wind-farm chapters together: repair and the
-statistics window, spare pools, the crane and its delays, rates, energy
+statistics window, spare pools, the crane and its delays, expressions, energy
 and cost.*
 
 === You will learn
@@ -19,7 +19,7 @@ and cost.*
 === You need
 
 * The wind-farm chapters finished, <<ch-repair>> to <<ch-cost>>. Most of all: the spare
-  pool and its holding cost (<<ch-sparing>>), the crane and the rate
+  pool and its holding cost (<<ch-sparing>>), the crane and the expression
   *Crane_mobilisation* (<<ch-crews>>), the delivered capacity fraction
   and the capacity target (<<ch-capacity>>), and the cost fields and the
   SE of a difference (<<ch-cost>>).
@@ -142,9 +142,9 @@ Plan = $2,024,900 (simulated) + $40,000 (fee) + $150,000 (holding)
 Predict: the owned crane saves every mobilisation charge and every crane
 hour. Do these savings pay $750,000 a year?
 
-. Select *Data → Rates…*.
+. Select *Data → Expressions…*.
 . Select *Crane_mobilisation*.
-. Set *Expression* to **24**.
+. Set *Formula* to **24**.
 . Click *Apply*.
 . Click *Close*.
 . Select *Data → Resources…*.
@@ -199,9 +199,9 @@ would work 7 % of the time. Answer to guess 1: no.
 
 Put the call-out back:
 
-. Select *Data → Rates…*.
+. Select *Data → Expressions…*.
 . Select *Crane_mobilisation*.
-. Set *Expression* to **72**.
+. Set *Formula* to **72**.
 . Click *Apply*.
 . Click *Close*.
 . Select *Data → Resources…*.
@@ -418,7 +418,7 @@ Each `--set` line is one option (about 5 to 10 minutes each on 8 cores):
 [source,bash]
 ----
 raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Grand_Total,Capacity_Weighted_Availability
-raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Grand_Total,Capacity_Weighted_Availability --set rate:Crane_mobilisation=24 --set resource:Crane.fixed_per_use=0 --set resource:Crane.per_time_unit=0
+raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Grand_Total,Capacity_Weighted_Availability --set expression:Crane_mobilisation=24 --set resource:Crane.fixed_per_use=0 --set resource:Crane.per_time_unit=0
 raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Grand_Total,Capacity_Weighted_Availability --set pool:Gearboxes.stock=1 --set pool:Gearboxes.level=0
 ----
 

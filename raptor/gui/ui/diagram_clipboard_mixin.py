@@ -602,10 +602,10 @@ class ClipboardMixin(_Base):
         links = self._pasted_links(buffer, plan)
         if links is not None and links.added:
             shown = rate_links.shown_names(links.added)
-            notes.append(f"added rate(s) {shown} that the copied fields use")
+            notes.append(f"added expression(s) {shown} that the copied fields use")
         if links is not None and links.missing:
             shown = rate_links.shown_names(links.missing)
-            notes.append(f"rate(s) {shown} are not in this model; the "
+            notes.append(f"expression(s) {shown} are not in this model; the "
                          "copied fields keep their numbers without the link")
 
         # Pasted content, not typed input: Raptor 7's PasteObject checks only

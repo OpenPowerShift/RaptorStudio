@@ -434,7 +434,7 @@ Undo:: One undo step.
 
 Reads another model file, `.rbds` or `.rbd`, and adds it to this one as a single hierarchy, named after the file. Its Start and End nodes become the In and Out markers. The oval appears in the middle of the view with no links, so connect it.
 
-Only the elements, their links and their tags come across. Spare pools, repair resources, triggers, phases, rates, annotations and comments do not. A block that uses a missing pool gives an error. If this model has a pool of the same name, the block uses that one without a message. Hierarchies inside the other model, and dependencies between its elements, are kept. Press *F7* before you run.
+Only the elements, their links and their tags come across. Spare pools, repair resources, triggers, phases, expressions, annotations and comments do not. A block that uses a missing pool gives an error. If this model has a pool of the same name, the block uses that one without a message. Hierarchies inside the other model, and dependencies between its elements, are kept. Press *F7* before you run.
 
 The other file's run settings are not used: this model's run length and trials apply to everything. Check that both models use the same time unit first, because the numbers are not converted. The import is refused when it would nest hierarchies more than eight levels deep.
 

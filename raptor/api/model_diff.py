@@ -572,7 +572,7 @@ class _Diff:
             ta, tb = fa.get(rest, "(none)"), fb.get(rest, "(none)")
             if ta != tb:
                 out.append({"field": f"link:{rest}",
-                            "label": f"Rate link {rest}",
+                            "label": f"Expression link {rest}",
                             "category": _formula_category(rest),
                             "a": ta, "b": tb})
         return out
@@ -851,7 +851,7 @@ def _other_formula_changes(a: Any, b: Any) -> list[dict]:
         return {k: _formula_text(v) for k, v in (rbd.formulas or {}).items()
                 if k.split(":", 1)[0] not in known}
     fa, fb = pick(a), pick(b)
-    return [{"field": f"link:{k}", "label": f"Rate link {k}",
+    return [{"field": f"link:{k}", "label": f"Expression link {k}",
              "category": "system", "a": fa.get(k, "(none)"),
              "b": fb.get(k, "(none)")}
             for k in sorted(set(fa) | set(fb))
@@ -1138,7 +1138,7 @@ def _flat_named(result: dict, group: str, kind: str) -> Iterator[dict[str, str]]
                        c["a"], c["b"])
 
 
-_NAMED_KIND = {"rates": "Rate", "spare_pools": "Spare pool",
+_NAMED_KIND = {"rates": "Expression", "spare_pools": "Spare pool",
                "resources": "Resource", "triggers": "Trigger",
                "phases": "Phase"}
 

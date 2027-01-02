@@ -946,8 +946,8 @@
       <translation>スイープ…</translation>
     </message>
     <message>
-      <source>Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
-      <translation>1 つの数値の各値（故障または修復パラメータ、率、k-of-n ノードの k）ごとにモデルを 1 回実行し、結果を表とグラフで確認します。表の列を選択し、その列だけを CSV または XLSX としてエクスポートします。コアボックスのコアでフルスピード実行します。コピー上で実行するため、開いているモデルは変更されません。</translation>
+      <source>Run the model once per value of one number -- a failure or repair parameter, an expression, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
+      <translation>1 つの数値の各値（故障または修復パラメータ、式、k-of-n ノードの k）ごとにモデルを 1 回実行し、結果を表とグラフで確認します。表の列を選択し、その列だけを CSV または XLSX としてエクスポートします。コアボックスのコアでフルスピード実行します。コピー上で実行するため、開いているモデルは変更されません。</translation>
     </message>
     <message>
       <source>Compare…</source>
@@ -3189,8 +3189,8 @@
       <translation>現在の実行の完了後に停止します…</translation>
     </message>
     <message>
-      <source>This model has no rates, block parameters, k-of-n nodes or spare pools to sweep.</source>
-      <translation>このモデルにはスイープする率、ブロックパラメータ、k-of-n ノード、予備品プールがありません。</translation>
+      <source>This model has no expressions, block parameters, k-of-n nodes or spare pools to sweep.</source>
+      <translation>このモデルにはスイープする式、ブロックパラメータ、k-of-n ノード、予備品プールがありません。</translation>
     </message>
     <message>
       <source>Look in:</source>
@@ -7345,8 +7345,8 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>インポートに失敗しました</translation>
     </message>
     <message>
-      <source>The sidecar (.raptor.json) beside the project was not used, so the model has only what the .awb file holds. AWB cannot hold costs, waits, flows, tags or rates: they are not in this model. The details give the reason.</source>
-      <translation>プロジェクトの横にある付属ファイル (.raptor.json) は使用されなかったため、モデルには .awb ファイルの内容だけが含まれます。AWB はコスト、待ち時間、フロー、タグ、率を保持できないため、これらはこのモデルにありません。理由は詳細に示されています。</translation>
+      <source>The sidecar (.raptor.json) beside the project was not used, so the model has only what the .awb file holds. AWB cannot hold costs, waits, flows, tags or expressions: they are not in this model. The details give the reason.</source>
+      <translation>プロジェクトの横にある付属ファイル (.raptor.json) は使用されなかったため、モデルには .awb ファイルの内容だけが含まれます。AWB はコスト、待ち時間、フロー、タグ、式を保持できないため、これらはこのモデルにありません。理由は詳細に示されています。</translation>
     </message>
     <message>
       <source>Part Library not supported in the .rbd format</source>
@@ -7889,8 +7889,8 @@ Download the latest edition from the documentation site, or reinstall from a pac
       <translation>システム設定</translation>
     </message>
     <message>
-      <source>Rates</source>
-      <translation>率</translation>
+      <source>Expressions</source>
+      <translation>式</translation>
     </message>
     <message>
       <source>Spare pools</source>
@@ -8887,8 +8887,8 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>ミッションのフェーズを追加、名前変更、削除します</translation>
     </message>
     <message>
-      <source>Use a saved rate, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
-      <translation>保存済みの率を使用するか、式を入力します（例：「0.00015 * 20000 / 8760  # 0.00015 故障/km、20000 km/年」）</translation>
+      <source>Use a saved expression, or type a formula (e.g. "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")</source>
+      <translation>保存済みの式を使用するか、数式を入力します（例：「0.00015 * 20000 / 8760  # 0.00015 故障/km、20000 km/年」）</translation>
     </message>
     <message>
       <source>Pattern:</source>
@@ -9863,8 +9863,8 @@ Continue?</source>
       <translation>パターンを専用の階層に入れる</translation>
     </message>
     <message>
-      <source>A field takes a number, a saved rate (@name) or a formula.</source>
-      <translation>数値、保存した率（@name）、または式を入力できます。</translation>
+      <source>A field takes a number, a saved expression (@name) or a formula.</source>
+      <translation>数値、保存した式（@name）、または数式を入力できます。</translation>
     </message>
     <message>
       <source>What can stop all units at once?</source>
@@ -10423,16 +10423,16 @@ Continue?</source>
       <translation>Advisor のメモをクリア</translation>
     </message>
     <message>
-      <source>Remove rate names, descriptions and formulas</source>
-      <translation>率の名前、説明、式を削除</translation>
+      <source>Remove expression names, descriptions and formulas</source>
+      <translation>式の名前、説明、数式を削除</translation>
     </message>
     <message>
       <source>Annotations:</source>
       <translation>注釈：</translation>
     </message>
     <message>
-      <source>&lt;b&gt;Residual risk:&lt;/b&gt; the copy still contains the structure, element IDs, links, positions, costs and all numerical data. Those can identify a system even without names. Keep names, comments, annotations, rate descriptions, project metadata or Advisor notes only when you mean to share that prose. Remove confidential costs from the source before sharing.</source>
-      <translation>&lt;b&gt;残留リスク：&lt;/b&gt;コピーには構造、要素 ID、リンク、位置、コスト、すべての数値データが残ります。これらは名前がなくてもシステムを特定できる可能性があります。名前、コメント、注釈、率の説明、プロジェクトのメタデータ、Advisor のメモは、その文章を共有する意図がある場合にのみ保持してください。共有する前に、機密のコストを元のファイルから削除してください。</translation>
+      <source>&lt;b&gt;Residual risk:&lt;/b&gt; the copy still contains the structure, element IDs, links, positions, costs and all numerical data. Those can identify a system even without names. Keep names, comments, annotations, expression descriptions, project metadata or Advisor notes only when you mean to share that prose. Remove confidential costs from the source before sharing.</source>
+      <translation>&lt;b&gt;残留リスク：&lt;/b&gt;コピーには構造、要素 ID、リンク、位置、コスト、すべての数値データが残ります。これらは名前がなくてもシステムを特定できる可能性があります。名前、コメント、注釈、式の説明、プロジェクトのメタデータ、Advisor のメモは、その文章を共有する意図がある場合にのみ保持してください。共有する前に、機密のコストを元のファイルから削除してください。</translation>
     </message>
     <message>
       <source>Choose file…</source>
@@ -10471,20 +10471,20 @@ Continue?</source>
       <translation>「%2」の %1 項目。グラフには %3 を描画します。見出しをクリックすると並べ替えます。</translation>
     </message>
     <message>
-      <source>Rate — Details</source>
-      <translation>率 — 詳細</translation>
+      <source>Expression — Details</source>
+      <translation>式 — 詳細</translation>
     </message>
     <message>
       <source>0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr</source>
       <translation>0.00015 * 20000 / 8760  # 0.00015 故障/km、20000 km/年</translation>
     </message>
     <message>
-      <source>Expression:</source>
-      <translation>式：</translation>
+      <source>Formula:</source>
+      <translation>数式：</translation>
     </message>
     <message>
-      <source>What this rate represents, e.g. "Highway failure rate". Markdown is supported.</source>
-      <translation>この率が表す内容（例：「高速道路の故障率」）。Markdown に対応しています。</translation>
+      <source>What this expression represents, e.g. "Highway failure rate". Markdown is supported.</source>
+      <translation>この式が表す内容（例：「高速道路の故障率」）。Markdown に対応しています。</translation>
     </message>
     <message>
       <source>Description preview</source>
@@ -10503,12 +10503,12 @@ Continue?</source>
       <translation>使用箇所：</translation>
     </message>
     <message>
-      <source>Use this rate</source>
-      <translation>この率を使用</translation>
+      <source>Use this expression</source>
+      <translation>この式を使用</translation>
     </message>
     <message>
-      <source>Nothing links to this rate.</source>
-      <translation>この率にリンクしているものはありません。</translation>
+      <source>Nothing links to this expression.</source>
+      <translation>この式にリンクしているものはありません。</translation>
     </message>
     <message>
       <source>Opening a new window…</source>
@@ -11311,8 +11311,8 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>階層へ移動</translation>
     </message>
     <message>
-      <source>Rates library — named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block. Renaming a rate rewrites the links that recorded the old name</source>
-      <translation>率ライブラリ — 名前付きで再利用可能な値の式（例：km/年の使用量から導出した故障率）です。故障パラメータ／修復パラメータのフィールドからリンクでき、ブロックごとに同じ導出を再入力する必要がありません。率の名前を変更すると、古い名前を記録していたリンクが書き換えられます</translation>
+      <source>Expressions library — named, reusable values and formulas (e.g. a failure rate derived from km/yr usage) that fields can link to with @Name instead of repeating the same derivation on every block. Renaming an expression rewrites the links that recorded the old name</source>
+      <translation>式ライブラリ — 名前付きで再利用可能な値と数式（例：km/年の使用量から導出した故障率）です。フィールドから @名前 でリンクでき、ブロックごとに同じ導出を繰り返す必要がありません。式の名前を変更すると、古い名前を記録していたリンクが書き換えられます</translation>
     </message>
     <message>
       <source>Align or evenly distribute the selected elements and annotations (select 2+ to align, 3+ to distribute)</source>
@@ -14249,8 +14249,8 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>リソース…</translation>
     </message>
     <message>
-      <source>Rates…</source>
-      <translation>率…</translation>
+      <source>Expressions…</source>
+      <translation>式…</translation>
     </message>
     <message>
       <source>Triggers…</source>
@@ -14643,8 +14643,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>PM %1</translation>
     </message>
     <message>
-      <source>Use a saved rate or formula for %1</source>
-      <translation>%1 に保存済みの率または式を使用</translation>
+      <source>Use a saved expression or formula for %1</source>
+      <translation>%1 に保存済みの式または数式を使用</translation>
     </message>
     <message>
       <source>Unknown (%1)</source>
@@ -15253,6 +15253,14 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>%1 rates</source>
       <translation>%1 件の率</translation>
+    </message>
+    <message>
+      <source>%1 expression</source>
+      <translation>式 %1 件</translation>
+    </message>
+    <message>
+      <source>%1 expressions</source>
+      <translation>式 %1 件</translation>
     </message>
     <message>
       <source>%1 resource</source>
@@ -19445,8 +19453,8 @@ phase</source>
       <translation>コールドスタンバイ：商用電源の停電で起動する発電機</translation>
     </message>
     <message>
-      <source>Generators, UPS and PM; every figure from Rates</source>
-      <translation>発電機、UPS、PM。数値はすべて「率」から</translation>
+      <source>Generators, UPS and PM; every figure from Expressions</source>
+      <translation>発電機、UPS、PM。数値はすべて「式」から</translation>
     </message>
     <message>
       <source>Four stages, voting pumps, shared spare motors</source>
@@ -20337,8 +20345,8 @@ phase</source>
       <translation>答えに必要な試行数を求めます。指定した精度（可用性の場合は不稼働率）の信頼区間に入るまで、コピーを徐々に大きなバッチで実行し、次の実行の試行数を設定します。</translation>
     </message>
     <message>
-      <source>Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
-      <translation>1 つの数値の各値（故障または修復パラメータ、率、k-of-n ノードの k）ごとにモデルを 1 回実行し、結果を表とグラフで確認します。表の列を選択し、その列だけを CSV または XLSX としてエクスポートします。コアボックスのコアでフルスピード実行します。コピー上で実行するため、開いているモデルは変更されません。</translation>
+      <source>Run the model once per value of one number -- a failure or repair parameter, an expression, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
+      <translation>1 つの数値の各値（故障または修復パラメータ、式、k-of-n ノードの k）ごとにモデルを 1 回実行し、結果を表とグラフで確認します。表の列を選択し、その列だけを CSV または XLSX としてエクスポートします。コアボックスのコアでフルスピード実行します。コピー上で実行するため、開いているモデルは変更されません。</translation>
     </message>
     <message>
       <source>Run several models -- this one and others from disk -- with the same number of trials and compare their results, best in bold. Full speed, on the cores in the Cores box. Runs on copies: nothing is changed.</source>
@@ -22353,8 +22361,8 @@ Saved in the model; the simulation does not change.</source>
       <translation>フロー項目を編集</translation>
     </message>
     <message>
-      <source>Link copies to rates</source>
-      <translation>コピーを率にリンク</translation>
+      <source>Link copies to expressions</source>
+      <translation>コピーを式にリンク</translation>
     </message>
     <message>
       <source>Edit block cost</source>
@@ -24217,20 +24225,20 @@ The edit was reverted, so the parameters on screen stay the ones this run uses. 
       <translation>部品タイプ</translation>
     </message>
     <message>
-      <source>Edit rates</source>
-      <translation>レートを編集</translation>
+      <source>Edit expressions</source>
+      <translation>式を編集</translation>
     </message>
     <message>
-      <source>Rates — Use a Saved Rate</source>
-      <translation>率 — 保存済みの率を使用</translation>
+      <source>Expressions — Use a Saved Expression</source>
+      <translation>式 — 保存済みの式を使用</translation>
     </message>
     <message>
       <source>A plain number with no unit of its own: a field that links to it takes it as written.</source>
       <translation>単位を持たない単なる数値です。リンクした項目は、そのままの値を使用します。</translation>
     </message>
     <message>
-      <source>Delete Rate</source>
-      <translation>率を削除</translation>
+      <source>Delete Expression</source>
+      <translation>式を削除</translation>
     </message>
     <message>
       <source>Replace links with their current values</source>
@@ -26177,8 +26185,8 @@ Keep going with %2?</source>
       <translation>現在は %1。</translation>
     </message>
     <message>
-      <source>Rate  @%1</source>
-      <translation>率  @%1</translation>
+      <source>Expression  @%1</source>
+      <translation>式  @%1</translation>
     </message>
     <message>
       <source>Block  %1  (id %2)</source>
@@ -26213,8 +26221,8 @@ Keep going with %2?</source>
       <translation>このモデル — %1（未保存の編集を含む現在の状態）</translation>
     </message>
     <message>
-      <source>linked to @%1 — sweep the rate instead to move every block that uses it</source>
-      <translation>@%1 にリンクされています — これを使うすべてのブロックを変えるには、代わりに率をスイープしてください</translation>
+      <source>linked to @%1 — sweep the expression instead to move every block that uses it</source>
+      <translation>@%1 にリンクされています — これを使うすべてのブロックを変えるには、代わりに式をスイープしてください</translation>
     </message>
     <message>
       <source>Spare pool  %1</source>
@@ -26685,8 +26693,8 @@ Saved in the model; the simulation does not change.</source>
       <translation>このブロックの%3分布の%1パラメータ %2（単位はモデルの時間設定に従います）</translation>
     </message>
     <message>
-      <source>Linked: %1 gives %2. Type a number to unlink it, or @Rate to link it to another rate.</source>
-      <translation>リンク中: %1 の値は %2 です。数値を入力するとリンクを解除し、@率名 を入力すると別の率にリンクします。</translation>
+      <source>Linked: %1 gives %2. Type a number to unlink it, or @Name to link it to another expression.</source>
+      <translation>リンク中: %1 の値は %2 です。数値を入力するとリンクを解除し、@名前 を入力すると別の式にリンクします。</translation>
     </message>
     <message>
       <source>%1 match(es)</source>
@@ -26857,12 +26865,12 @@ Full text: %1</source>
       <translation>コピーされなかった要素への依存関係 %1 件を破棄しました</translation>
     </message>
     <message>
-      <source>added rate(s) %1 that the copied fields use</source>
-      <translation>コピーしたフィールドが使う率 %1 を追加しました</translation>
+      <source>added expression(s) %1 that the copied fields use</source>
+      <translation>コピーしたフィールドが使う式 %1 を追加しました</translation>
     </message>
     <message>
-      <source>rate(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
-      <translation>率 %1 はこのモデルにありません。コピーしたフィールドはリンクなしで数値を保持します</translation>
+      <source>expression(s) %1 are not in this model; the copied fields keep their numbers without the link</source>
+      <translation>式 %1 はこのモデルにありません。コピーしたフィールドはリンクなしで数値を保持します</translation>
     </message>
     <message>
       <source>Pasted %1; %2.</source>
@@ -27861,6 +27869,10 @@ Click to select it on the diagram</source>
       <translation>故障影響 — %1 は%2のため、操作は不要です (%3)</translation>
     </message>
     <message>
+      <source>Failure Effects — %1 is Idle until what it depends on works again</source>
+      <translation>故障影響 — %1 は、依存先が再び動作するまでアイドルのままです</translation>
+    </message>
+    <message>
       <source>Failure Effects — %1 is %2, so a click does not fail it</source>
       <translation>故障影響 — %1 は%2のため、クリックしても故障しません</translation>
     </message>
@@ -27955,18 +27967,18 @@ Click to select it on the diagram</source>
       <translation>添付されたライブラリファイル %1 個</translation>
     </message>
     <message>
-      <source>%1 field formula(s)/rate link(s)</source>
-      <translation>項目の数式・率リンク %1 件</translation>
+      <source>%1 field formula(s)/expression link(s)</source>
+      <translation>項目の数式・式リンク %1 件</translation>
     </message>
     <message>
-      <source>%1 saved rate(s)</source>
-      <translation>保存済みの率 %1 件</translation>
+      <source>%1 saved expression(s)</source>
+      <translation>保存済みの式 %1 件</translation>
     </message>
     <message>
-      <source>The .rbd format has no way to store %1 -- only the plain computed numbers they produced. Continuing will save those plain values and PERMANENTLY drop the formulas/rates themselves (this model's own copy is untouched; only the .rbd FILE loses them). Save as .rbds instead to keep them.
+      <source>The .rbd format has no way to store %1 -- only the plain computed numbers they produced. Continuing will save those plain values and PERMANENTLY drop the formulas/expressions themselves (this model's own copy is untouched; only the .rbd FILE loses them). Save as .rbds instead to keep them.
 
 Continue and save plain values only?</source>
-      <translation>.rbd 形式は%1を保存できません -- 保存できるのは計算結果の数値だけです。続けると、その数値が保存され、数式や率そのものは完全に失われます（このモデル自体は変わりません。失われるのは .rbd ファイル側だけです）。残すには .rbds で保存してください。
+      <translation>.rbd 形式は%1を保存できません -- 保存できるのは計算結果の数値だけです。続けると、その数値が保存され、数式や式そのものは完全に失われます（このモデル自体は変わりません。失われるのは .rbd ファイル側だけです）。残すには .rbds で保存してください。
 
 続けて数値だけを保存しますか？</translation>
     </message>
@@ -28111,8 +28123,8 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
       <translation>データを入力… (%1)</translation>
     </message>
     <message>
-      <source>Use a saved rate or formula for %1 %2</source>
-      <translation>%1 %2 に保存済みの率または数式を使用</translation>
+      <source>Use a saved expression or formula for %1 %2</source>
+      <translation>%1 %2 に保存済みの式または数式を使用</translation>
     </message>
     <message>
       <source>%1 characters — the .rbd file format truncates names to 20 on save (.rbds keeps the full name).</source>
@@ -28823,60 +28835,60 @@ Apply anyway?</source>
       <translation>%1 を繰り返し</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with its current value.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 link replaced with its current value.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with its current values.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 link replaced with its current values.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with their current value.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 link replaced with their current value.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 link replaced with their current values.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 link replaced with their current values.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with its current value.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 links replaced with its current value.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with its current values.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 links replaced with its current values.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with their current value.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 links replaced with their current value.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
-      <source>Deleted rate %1: %2 links replaced with their current values.</source>
-      <translation>率 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
+      <source>Deleted expression %1: %2 links replaced with their current values.</source>
+      <translation>式 %1 を削除しました：%2 件のリンクを現在の値に置き換えました。</translation>
     </message>
     <message>
       <source>A plain number with no unit of its own: a field that links to it takes it as written, so a time is in %1 (the model's time unit).</source>
       <translation>単位を持たない単なる数値です。リンクした項目はそのままの値を使用するため、時間は%1（モデルの時間単位）になります。</translation>
     </message>
     <message>
-      <source>A rate named %1 already exists.</source>
-      <translation>%1 という名前の率はすでに存在します。</translation>
+      <source>An expression named %1 already exists.</source>
+      <translation>%1 という名前の式はすでに存在します。</translation>
     </message>
     <message>
-      <source>Rate %1 is used by %2 link: %3.
+      <source>Expression %1 is used by %2 link: %3.
 
-Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow a rate.</source>
-      <translation>率 %1 は %2 件のリンクで使われています：%3。
+Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow an expression.</source>
+      <translation>式 %1 は %2 件のリンクで使われています：%3。
 
-削除すると各リンクは現在の値に置き換えられます。項目の数値は残りますが、率には従わなくなります。</translation>
+削除すると各リンクは現在の値に置き換えられます。項目の数値は残りますが、式には従わなくなります。</translation>
     </message>
     <message>
-      <source>Rate %1 is used by %2 links: %3.
+      <source>Expression %1 is used by %2 links: %3.
 
-Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow a rate.</source>
-      <translation>率 %1 は %2 件のリンクで使われています：%3。
+Deleting it replaces each link with its current value; the fields keep their numbers but no longer follow an expression.</source>
+      <translation>式 %1 は %2 件のリンクで使われています：%3。
 
-削除すると各リンクは現在の値に置き換えられます。項目の数値は残りますが、率には従わなくなります。</translation>
+削除すると各リンクは現在の値に置き換えられます。項目の数値は残りますが、式には従わなくなります。</translation>
     </message>
     <message>
       <source>Opened the example %1 as a new model — Save As to keep your changes</source>

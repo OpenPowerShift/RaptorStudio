@@ -208,7 +208,7 @@ In short:
 |Corrective repair duration, project lifetime and trial count |yes |yes
 |Failure events |not exported (AWB RBDs use blocks) |not applicable
 |Text annotations |yes (AWB labels) |yes (RAPTOR annotations)
-|Shape annotations, rates, formulas, triggers |not exported |not applicable
+|Shape annotations, expressions, formulas, triggers |not exported |not applicable
 |Mission phases |partial: durations and block cut/linked rules; stress and the mission flag are not exported |partial: durations and cut/linked rules; node/hierarchy and capacity/load rules are not imported
 |Out-of-service states |yes: applied to the AWB copy |yes: AWB global logic state becomes a RAPTOR cut/linked state
 |Block dependencies |not exported |partial: AWB state dependencies become 100 % idle dependencies

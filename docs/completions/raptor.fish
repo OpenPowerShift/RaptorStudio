@@ -81,6 +81,7 @@ complete -c raptor -n '__fish_seen_subcommand_from declassify' -l annotations
 complete -c raptor -n '__fish_seen_subcommand_from declassify' -l help
 complete -c raptor -n '__fish_seen_subcommand_from declassify' -l keep-advisor
 complete -c raptor -n '__fish_seen_subcommand_from declassify' -l keep-comments
+complete -c raptor -n '__fish_seen_subcommand_from declassify' -l keep-expressions
 complete -c raptor -n '__fish_seen_subcommand_from declassify' -l keep-metadata
 complete -c raptor -n '__fish_seen_subcommand_from declassify' -l keep-names
 complete -c raptor -n '__fish_seen_subcommand_from declassify' -l keep-rates

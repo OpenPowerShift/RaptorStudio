@@ -152,7 +152,7 @@ def rebuild(record) -> dict:
     for key, section in KEYED.items():
         doc[key] = [keyed(r, section) for r in rows_of(record, key)]
     for key in ("rates",):
-        doc[key] = [{"name": r["Rate"][1:], "expr": r["Formula"],
+        doc[key] = [{"name": r["Expression"][1:], "expr": r["Formula"],
                      "description": r["Description and source"],
                      **json.loads(r.get("Other") or "{}")}
                     for r in rows_of(record, key)]

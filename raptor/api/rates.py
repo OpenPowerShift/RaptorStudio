@@ -86,14 +86,14 @@ def rate_name_problem(name: Any) -> str | None:
     """
     text = str(name or "").strip()
     if not text:
-        return "rate name must be non-empty"
+        return "expression name must be non-empty"
     from raptor.api.limits import MAX_RATE_NAME
     if len(text) > MAX_RATE_NAME:
-        return (f"rate name is too long; the limit is {MAX_RATE_NAME} "
+        return (f"expression name is too long; the limit is {MAX_RATE_NAME} "
                 "characters")
     if RATE_NAME_RE.fullmatch(text) is None:
-        return (f"rate name {text!r} is not valid: use only letters, digits "
-                "and underscores (a rate is referenced as '@Name')")
+        return (f"expression name {text!r} is not valid: use only letters, digits "
+                "and underscores (an expression is referenced as '@Name')")
     return None
 
 
@@ -150,18 +150,18 @@ def make_rate_entry(
             raise BuildError(problem)
     else:
         if name is None or not str(name).strip():
-            raise BuildError("rate name must be non-empty")
+            raise BuildError("expression name must be non-empty")
         from raptor.api.limits import MAX_RATE_NAME
         if len(str(name).strip()) > MAX_RATE_NAME:
             raise BuildError(
-                f"rate name is too long; the limit is {MAX_RATE_NAME} "
+                f"expression name is too long; the limit is {MAX_RATE_NAME} "
                 "characters")
     from raptor.api.limits import MAX_RATE_DESCRIPTION
     if expr is None:
-        raise BuildError(f"rate {name!r} needs an expression")
+        raise BuildError(f"expression {name!r} needs a formula or a number")
     if len(str(description or "")) > MAX_RATE_DESCRIPTION:
         raise BuildError(
-            f"rate description is too long; the limit is "
+            f"expression description is too long; the limit is "
             f"{MAX_RATE_DESCRIPTION} characters")
     value = resolve_value(expr, existing)
     return {
@@ -199,10 +199,10 @@ def add_rate(
         rbd.rates = []
     from raptor.api.limits import MAX_RATES
     if len(rbd.rates) >= MAX_RATES:
-        raise BuildError(f"rate limit reached ({MAX_RATES})")
+        raise BuildError(f"expression limit reached ({MAX_RATES})")
 
     if find_rate(rbd.rates, name) is not None:
-        raise BuildError(f"Rate {name!r} already exists")
+        raise BuildError(f"Expression {name!r} already exists")
 
     desc = description if description is not None else comment
     entry = make_rate_entry(name, value, desc, rbd.rates)
@@ -224,11 +224,11 @@ def update_rate(
     handle = workspace.get(model_id)
     rbd = handle.rbd
     if not rbd.rates:
-        raise BuildError(f"No rates defined; cannot update {name!r}")
+        raise BuildError(f"No expressions defined; cannot update {name!r}")
 
     idx = find_rate(rbd.rates, name)
     if idx is None:
-        raise BuildError(f"Rate {name!r} not found")
+        raise BuildError(f"Expression {name!r} not found")
 
     others = [r for j, r in enumerate(rbd.rates) if j != idx]
     old = rbd.rates[idx]
@@ -248,7 +248,7 @@ def update_rate(
     if problem is not None:
         rbd.rates[idx] = old
         propagate_rates(rbd)
-        raise BuildError(f"rate {old['name']!r} cannot be {entry['value']:g}: {problem}")
+        raise BuildError(f"expression {old['name']!r} cannot be {entry['value']:g}: {problem}")
     workspace.save(model_id)
     return rbd.rates[idx]
 
@@ -357,7 +357,7 @@ def rate_users(rbd: Any, name: str,
         if rname.strip().lower() != target and \
                 _mentions_rate(r.get("expr"), name):
             users.append({"kind": "rate", "key": rname,
-                          "label": f"rate {rname}"})
+                          "label": f"expression {rname}"})
     return users
 
 
@@ -492,10 +492,10 @@ def rename_rate(workspace: Workspace, model_id: str, name: str,
     handle = workspace.get(model_id)
     rbd = handle.rbd
     if not rbd.rates:
-        raise BuildError(f"No rates defined; cannot rename {name!r}")
+        raise BuildError(f"No expressions defined; cannot rename {name!r}")
     idx = find_rate(rbd.rates, name)
     if idx is None:
-        raise BuildError(f"Rate {name!r} not found")
+        raise BuildError(f"Expression {name!r} not found")
     entry = rbd.rates[idx]
     old_name = str(entry.get("name", ""))
     target = str(new_name or "").strip()
@@ -508,7 +508,7 @@ def rename_rate(workspace: Workspace, model_id: str, name: str,
         raise BuildError(problem)
     clash = rate_name_conflict(rbd.rates, target, exclude=entry)
     if clash is not None:
-        raise BuildError(f"Rate {clash!r} already exists")
+        raise BuildError(f"Expression {clash!r} already exists")
 
     formulas, fields, rates = rename_rate_references(
         rbd.formulas, rbd.rates, old_name, target, exclude=entry)
@@ -533,16 +533,16 @@ def delete_rate(workspace: Workspace, model_id: str, name: str, *,
     handle = workspace.get(model_id)
     rbd = handle.rbd
     if not rbd.rates:
-        raise BuildError(f"No rates defined; cannot delete {name!r}")
+        raise BuildError(f"No expressions defined; cannot delete {name!r}")
 
     idx = find_rate(rbd.rates, name)
     if idx is None:
-        raise BuildError(f"Rate {name!r} not found")
+        raise BuildError(f"Expression {name!r} not found")
     stored = rbd.rates[idx]["name"]
     users = rate_users(rbd, stored)
     if users and not replace_links:
         raise BuildError(
-            f"rate {stored!r} is still used by {len(users)} link(s) "
+            f"expression {stored!r} is still used by {len(users)} link(s) "
             f"({describe_users(users)}); pass replace_links=true to replace "
             f"them with their current values, or relink them first")
     replaced: list[str] = []

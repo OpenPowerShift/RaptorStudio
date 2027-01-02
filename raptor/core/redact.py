@@ -92,7 +92,7 @@ class RedactReport:
         if self.advisor:
             parts.append("Advisor notes cleared")
         if self.rates:
-            parts.append(f"{self.rates} rate/formula record(s) removed")
+            parts.append(f"{self.rates} expression/formula record(s) removed")
         if self.debug:
             parts.append(f"{self.debug} breakpoint(s) and watch(es) removed")
         return "; ".join(parts) or "nothing removed"

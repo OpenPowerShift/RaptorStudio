@@ -17,7 +17,7 @@ FEV is a mode of the original in which the model is held in a state you change b
 | `StartFEVmode`, `RefreshAllFEV` | `FevSession._start_state` | Both reach the same state. Phase 1 start conditions in `_phase_1_start_conditions`
 | `FEVPhaseChange` | `FevSession._fev_phase_change` | Improve, stress and degrade groups in the Green/Yellow or the Red order; node changes share `_Cascade.phase_apply_node` with a run's phase change
 | `RefreshPhase` | `FevSession.refresh_phase` | The small eraser: clears hatching, repairs Repairing and PM blocks, restores failed events, keeps the phase
-| The click handler | `FevSession.click_block`, `click_event`, `_cycle_hatched` | A hatched block cycles its alternative outcomes in a fixed order
+| The click handler | `FevSession.click_block`, `click_event`, `_cycle_hatched` | A hatched block cycles its alternative outcomes in a fixed order. With no other outcome, the port repairs it (see below)
 | `BackFlowDependencies` FEV branch | `FevDependencyHooks` (`dependency.py`) implemented by `fev._FevDown` | Deterministic worst case, no draw
 | `CreateFMECAarray`, `WriteFMECAtoFile` | `fmeca.build_fmeca`, `fmeca_lists`, `format_fmeca_file_block` | Checked byte for byte against three real sessions
 |===
@@ -73,6 +73,7 @@ Capacity: real FEV draws the flow on the diagram (`Flow=1850` under the start no
 
 * `FevSession` builds its own engine context with `build_engine_ctx` and replaces each block's transition function, because the run's `BlockProcess` and event loop do not exist here.
 * A click on a hatched block performs the original's *two* `ChangeBlockState` calls (through Running) as two separate transitions; collapsing them would skip a node reconfigure and a back-flow.
+* `repair_block` repairs a hatched block whatever its percentages, and `click_block` does so when the dependency allows no other outcome (issue 899). The original ignores that click, although its own runs repair such a block while the master is still down. An Idle block waits for its master, as in a run.
 * The array in the original holds 200 lines; a model that would write more is refused rather than truncated (the original's behaviour past 200 is undefined).
 
 == Invariants

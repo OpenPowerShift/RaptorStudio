@@ -49,7 +49,7 @@ Every tool section is generated from the server's `tools/list` payload.  It repe
   - [`list_hierarchies`](#tool-list_hierarchies)
   - [`list_patterns`](#tool-list_patterns)
   - [`list_tags`](#tool-list_tags)
-  - [`manage_rates`](#tool-manage_rates)
+  - [`manage_expressions`](#tool-manage_expressions)
   - [`manage_resources`](#tool-manage_resources)
   - [`manage_spare_pools`](#tool-manage_spare_pools)
   - [`manage_triggers`](#tool-manage_triggers)
@@ -1890,7 +1890,7 @@ Say what is different between two models (their inputs, not their results).
 
 This compares *the models themselves*: elements added, removed, renamed or
 changed (distributions, sparing, maintenance, costs...), connections added
-or removed, hierarchy moves, k-of-n changes, system settings, rates, spare
+or removed, hierarchy moves, k-of-n changes, system settings, expressions, spare
 pools, resources, triggers, phases, tags and targets. It runs nothing. `compare_models`
 is the other one: it runs models and compares their *results*.
 
@@ -2344,26 +2344,26 @@ Parameter notes:
 }
 ```
 
-<a id="tool-manage_rates"></a>
+<a id="tool-manage_expressions"></a>
 
-#### `manage_rates`
+#### `manage_expressions`
 
 - **Kind:** writes
 - **Group:** [Build and edit](#tools-build-edit)
 
-Manage the model's named Rates library.
+Manage the model's named Expressions library: values and formulas that
+any numeric field can use as `@Name` (a life, a repair time, a flow).
 
 action: 'list', 'add', 'update', 'delete' or 'rename'.
-`expr` is an expression like "0.00015 * 20000 / 8760  # failure rate".
-Rates can then be referenced in any numeric field as `@RateName * k`,
-which keeps the derivation in the model's `formulas`.
-'rename' takes `name` (the existing rate) and `new_name`; every field
-and rate expression that recorded the old name is rewritten to the new
-one, so links keep following the rate.
-'delete' refuses a rate that fields or other rates still link to,
+`expr` is a number or a formula like "0.00015 * 20000 / 8760  # failure rate".
+Refer to it in a field as `@Name * k`, which keeps the derivation in the model's `formulas`.
+'rename' takes `name` (the existing one) and `new_name`; every field
+and expression that recorded the old name is rewritten to the new
+one, so the links stay.
+'delete' refuses one that fields or other expressions still link to,
 naming them; pass `replace_links=true` to delete it anyway, turning
 each link into its current value (listed in `replaced`).
-Returns {rates} for 'list', else the affected entry.
+Returns {expressions} for 'list', else the affected entry.
 
 **Parameters**
 
@@ -2379,10 +2379,10 @@ Returns {rates} for 'list', else the affected entry.
 
 Parameter notes:
 
-- `expr` — `expr` is an expression like "0.00015 * 20000 / 8760 # failure rate".
+- `expr` — `expr` is a number or a formula like "0.00015 * 20000 / 8760 # failure rate".
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
-- `name` — Rates can then be referenced in any numeric field as `@RateName * k`, which keeps the derivation in the model's `formulas`. 'rename' takes `name` (the existing rate) and `new_name`; every field and rate expression that recorded the old name is rewritten to the new one, so links keep following the r…
-- `new_name` — Rates can then be referenced in any numeric field as `@RateName * k`, which keeps the derivation in the model's `formulas`. 'rename' takes `name` (the existing rate) and `new_name`; every field and rate expression that recorded the old name is rewritten to the new one, so links keep following the r…
+- `name` — Refer to it in a field as `@Name * k`, which keeps the derivation in the model's `formulas`. 'rename' takes `name` (the existing one) and `new_name`; every field and expression that recorded the old name is rewritten to the new one, so the links stay. 'delete' refuses one that fields or other expre…
+- `new_name` — Refer to it in a field as `@Name * k`, which keeps the derivation in the model's `formulas`. 'rename' takes `name` (the existing one) and `new_name`; every field and expression that recorded the old name is rewritten to the new one, so the links stay. 'delete' refuses one that fields or other expre…
 
 **Returns**
 
@@ -2390,8 +2390,8 @@ Parameter notes:
 | --- | --- | --- |
 | `description` | string | no |
 | `expr` | string | no |
+| `expressions` | array<any> | no |
 | `name` | string | no |
-| `rates` | array<any> | no |
 | `value` | number | no |
 
 **Example**
@@ -2667,7 +2667,7 @@ after each, or units that feed the same node. They keep their own failure
 law, repair, spares and maintenance. Without `blocks`, new ones are made on
 `level` (a hierarchy id, 0 for the top level).
 
-`settings`, each a number, a saved rate (`"@Name"`) or a formula, in the
+`settings`, each a number, a saved expression (`"@Name"`) or a formula, in the
 model's own time and flow units:
 - both: `count`, `name` (new blocks, before their number), `upstream` (flow that reaches the
   pattern), `flows` (list, or one for all), `flow_as` (`flow` amounts or
@@ -2710,7 +2710,7 @@ Parameter notes:
 - `preview` — `preview` returns all this without changing the model.
 - `runs` — `runs` above 0 runs the pattern on its own that many times with its effect and as many without it.
 - `seed` — Non-negative seed that re-rolls the batch reproducibly.
-- `settings` — `settings`, each a number, a saved rate (`"@Name"`) or a formula, in the model's own time and flow units: - both: `count`, `name` (new blocks, before their number), `upstream` (flow that reaches the pattern), `flows` (list, or one for all), `flow_as` (`flow` amounts or `share` per cent of upstream)…
+- `settings` — `settings`, each a number, a saved expression (`"@Name"`) or a formula, in the model's own time and flow units: - both: `count`, `name` (new blocks, before their number), `upstream` (flow that reaches the pattern), `flows` (list, or one for all), `flow_as` (`flow` amounts or `share` per cent of ups…
 
 **Returns**
 
@@ -3072,7 +3072,7 @@ target's id; -1 = own node, -2 = whole system) and the effect split
 with `get_element`.
 
 Numeric fields may be numbers OR expression strings such as
-"50.0 + @Rate * 1.4  # basis"; expressions are resolved to a float and
+"50.0 + @Name * 1.4  # basis"; expressions are resolved to a float and
 their derivation is kept in the model's `formulas`.  Returns
 {changed, warnings, element} where `element` is a compact
 {id, name, kind} summary; pass full=true for every field of the element.
@@ -3708,7 +3708,11 @@ record it.
 Each call is an **independent scenario starting from the all-good
 state**: it does not accumulate failures across calls.  To test
 several simultaneous failures, name them all in one `fail` list; a
-`repair` can only undo a failure named in the same call.
+`repair` can only undo a failure of the same call: one named in `fail`,
+or a block that a dependency forced down because of it. A dependency
+only starts a failure or maintenance (it is edge-triggered), so a run
+also repairs that block while the element it depends on stays failed.
+A block that a dependency made Idle waits for that element.
 
 **Parameters**
 
@@ -3721,10 +3725,10 @@ several simultaneous failures, name them all in one `fail` list; a
 
 Parameter notes:
 
-- `fail` — To test several simultaneous failures, name them all in one `fail` list; a `repair` can only undo a failure named in the same call.
+- `fail` — To test several simultaneous failures, name them all in one `fail` list; a `repair` can only undo a failure of the same call: one named in `fail`, or a block that a dependency forced down because of it.
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
 - `phase` — A phased model starts in phase 1; `phase` moves it to another phase first.
-- `repair` — To test several simultaneous failures, name them all in one `fail` list; a `repair` can only undo a failure named in the same call.
+- `repair` — To test several simultaneous failures, name them all in one `fail` list; a `repair` can only undo a failure of the same call: one named in `fail`, or a block that a dependency forced down because of it.
 
 **Returns**
 
@@ -7135,10 +7139,10 @@ Report what is in a model and what a reviewer should fix or tidy.
 Counts of every element type, then the validator's findings (errors
 block a run; warnings are judgements), plus the project-level questions:
 unnamed elements, duplicate names, unused pools, annotations and
-comments, rate and formula prose. Nothing is run or changed.
+comments, expression and formula prose. Nothing is run or changed.
 
 The share-safe options on `share_safe_copy` line up with these counts:
-names, comments, annotations, metadata, Advisor notes and rate text.
+names, comments, annotations, metadata, Advisor notes and expression text.
 
 **Parameters**
 
@@ -7228,7 +7232,7 @@ shape and arrow), `text` (text and images, plus the captions of shapes
 and arrows; the shapes and arrows stay) or `keep`. `metadata` also
 clears the project title block, targets, display unit, currency and
 view settings; `advisor` clears Advisor ignore reasons; `rates` removes
-the rate library and field formula links (the numbers stay).
+the expressions library and field formula links (the numbers stay).
 
 The copy keeps element IDs, links, positions, distributions, costs and
 results inputs, so it still simulates the same system. What remains is
@@ -7254,13 +7258,13 @@ are never changed.
 
 Parameter notes:
 
-- `advisor` — `metadata` also clears the project title block, targets, display unit, currency and view settings; `advisor` clears Advisor ignore reasons; `rates` removes the rate library and field formula links (the numbers stay).
+- `advisor` — `metadata` also clears the project title block, targets, display unit, currency and view settings; `advisor` clears Advisor ignore reasons; `rates` removes the expressions library and field formula links (the numbers stay).
 - `annotations` — `annotations` is `all` (every canvas text, shape and arrow), `text` (text and images, plus the captions of shapes and arrows; the shapes and arrows stay) or `keep`.
-- `metadata` — `metadata` also clears the project title block, targets, display unit, currency and view settings; `advisor` clears Advisor ignore reasons; `rates` removes the rate library and field formula links (the numbers stay).
+- `metadata` — `metadata` also clears the project title block, targets, display unit, currency and view settings; `advisor` clears Advisor ignore reasons; `rates` removes the expressions library and field formula links (the numbers stay).
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
 - `names` — Tags are always renamed `tag_1`, `tag_2`... and lose their descriptions, also with `names` False.
 - `output` — `output` is a path inside the workspace; `.rbds` is appended when the name has no extension.
-- `rates` — `metadata` also clears the project title block, targets, display unit, currency and view settings; `advisor` clears Advisor ignore reasons; `rates` removes the rate library and field formula links (the numbers stay).
+- `rates` — `metadata` also clears the project title block, targets, display unit, currency and view settings; `advisor` clears Advisor ignore reasons; `rates` removes the expressions library and field formula links (the numbers stay).
 
 **Returns**
 

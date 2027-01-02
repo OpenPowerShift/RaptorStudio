@@ -1085,7 +1085,7 @@ def _diff_title(group: str) -> str:
     titles = {
         "elements": i18n.tr("Elements"), "links": i18n.tr("Connections"),
         "structure": i18n.tr("Structure"),
-        "system": i18n.tr("System settings"), "rates": i18n.tr("Rates"),
+        "system": i18n.tr("System settings"), "rates": i18n.tr("Expressions"),
         "spare_pools": i18n.tr("Spare pools"),
         "resources": i18n.tr("Resources"), "triggers": i18n.tr("Triggers"),
         "phases": i18n.tr("Phases"), "project": i18n.tr("Project")}
