@@ -5,6 +5,8 @@ the expression compiler resolves them, and the controller compares them.
 """
 from __future__ import annotations
 
+import difflib
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import Enum, StrEnum
 from typing import Any
@@ -153,6 +155,14 @@ _MISSION_ALIASES = {"mission": "Mission", "nonmission": "NonMission",
                     "non mission": "NonMission", "non-mission": "NonMission"}
 
 
+def did_you_mean(word: str, names: Iterable[str]) -> str:
+    """'; did you mean "Running"?' for a misspelt `word`, or ""."""
+    by_fold = {str(name).casefold(): str(name) for name in names}
+    near = difflib.get_close_matches(str(word).casefold(), by_fold, n=1,
+                                     cutoff=0.7)
+    return f'; did you mean "{by_fold[near[0]]}"?' if near else ""
+
+
 def canonical_state(kind: ElementKind, text: str) -> str:
     """Validate a user/state token and return the canonical enum value."""
     token = str(text or "").strip()
@@ -182,6 +192,8 @@ def canonical_state(kind: ElementKind, text: str) -> str:
         elif token.casefold() in ("mission", "nonmission"):
             hint = (f"; {token} is a mission state: compare "
                     "system.mission or phase.mission")
+        else:
+            hint = did_you_mean(token, [label for label, _token in pairs])
         raise ValueError(
             f"{token!r} is not {article} {kind.value} state ({choices})"
             f"{hint}")
@@ -200,7 +212,8 @@ def _canonical_named(token: str, choices: tuple[str, ...],
         value = by_value.get(raw.casefold())
     if value is None:
         raise ValueError(
-            f"{raw!r} is not a {family} ({', '.join(choices)})")
+            f"{raw!r} is not a {family} ({', '.join(choices)})"
+            f"{did_you_mean(raw, choices)}")
     return value
 
 

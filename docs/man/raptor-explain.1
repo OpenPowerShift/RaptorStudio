@@ -2,7 +2,7 @@
 .SH NAME
 raptor\-explain \- run a model and say what causes its downtime
 .SH SYNOPSIS
-\fBraptor explain\fR [\-h] [\-n N] [\-j N] [\-\-seed N|new] [\-\-timeout DURATION] [\-\-target EXPR] [\-\-analysis LIST] [\-\-importance MODE] [\-\-top N] [\-\-yearly] [\-\-year\-length T] [\-\-year\-offset T] [\-\-below A] [\-\-capacity\-rule {proportional,marginal,first_failed}] [\-\-report PATH] [\-\-report\-include LIST] [\-\-report\-attach\-model] [\-\-play PATH.html] [\-\-story] [\-\-chart NAME] [\-\-chart\-svg PATH] [\-\-chart\-page {screen,slide,a4,a3}] [\-\-chart\-min\-share S] [\-\-chart\-fold MODE] [\-\-sankey {hierarchy,cause}] [\-\-no\-delivered] [\-\-chart\-run N] [\-\-y\-floor F] [\-\-scope {all,mission,non\-mission}] [\-\-hierarchy NAME|ID] [\-\-hierarchies LIST] [\-\-compare\-to RUN\-ID] [\-\-workspace DIR] [\-\-depth N] [\-\-list\-charts] [\-\-progress {auto,bar,json,none}] [\-f {text,json}] [MODEL]
+\fBraptor explain\fR [\-h] [\-n N] [\-j N] [\-\-seed N|new] [\-\-timeout DURATION] [\-\-target EXPR] [\-\-analysis LIST] [\-\-importance MODE] [\-\-top N] [\-\-yearly] [\-\-year\-length T] [\-\-year\-offset T] [\-\-below A] [\-\-capacity\-rule {proportional,marginal,first_failed}] [\-\-report PATH] [\-\-report\-include LIST] [\-\-report\-attach\-model] [\-\-play PATH.html] [\-\-story] [\-\-chart NAME] [\-\-chart\-svg PATH] [\-\-chart\-page {screen,slide,a4,a3}] [\-\-chart\-min\-share S] [\-\-chart\-fold MODE] [\-\-sankey {hierarchy,cause}] [\-\-no\-delivered] [\-\-chart\-run N] [\-\-y\-floor F] [\-\-scope {all,mission,non\-mission}] [\-\-hierarchy NAME|ID] [\-\-hierarchies LIST] [\-\-compare\-to RUN\-ID] [\-\-workspace DIR] [\-\-depth N] [\-\-list\-charts] [\-\-progress {auto,bar,json,none}] [\-f {text,json}] [\-s PATH=VALUE] [\-\-set\-file FILE] [\-\-save\-model PATH] [MODEL]
 .SH DESCRIPTION
 Run MODEL and attribute every system outage to the element that started it and to a cause: hands\-on repair, waiting for a spare, waiting for people or equipment, logistics delay, planned maintenance, or being held by another element. Shows each element's share of system downtime (with its sampling error), of outages and of failures, and what typical outages look like. The engine's results are unchanged: this replays the event log.
 .SH OPTIONS
@@ -115,6 +115,16 @@ progress on stderr: set\-up, replications and the attribution replay (json: one 
 .TP
 \fB\-f\fR, \fB\-\-format\fR \fI{text|json}\fR
 output format (default text)
+.SS Changing parameters (a copy; the model file is untouched unless \-\-save\-model)
+.TP
+\fB\-s\fR, \fB\-\-set\fR \fIPATH=VALUE\fR
+change one field, repeatable; see 'raptor help set\-paths'
+.TP
+\fB\-\-set\-file\fR \fIFILE\fR
+many PATH=VALUE lines (or a TOML/JSON table)
+.TP
+\fB\-\-save\-model\fR \fIPATH\fR
+also write the changed model to PATH
 .SH EXAMPLES
 .PP
 Run the model and list what causes its downtime, by element and by cause.
@@ -142,6 +152,13 @@ What causes the downtime in the mission phases alone.
 .RS
 .nf
 \fBraptor explain solar.rbds \-\-scope mission\fR
+.fi
+.RE
+.PP
+What would still cause downtime with a second crew; the file is not changed.
+.RS
+.nf
+\fBraptor explain plant.rbds \-\-set resource:Crew.num_in=2\fR
 .fi
 .RE
 .PP

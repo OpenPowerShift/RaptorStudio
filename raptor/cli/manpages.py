@@ -59,6 +59,8 @@ EXAMPLES: dict[str, list[tuple[str, str]]] = {
          "Try a different failure distribution without editing the model."),
         ("raptor run pump.rbd -r all -o out/",
          "Also write every legacy-format text report into out/."),
+        ("raptor run farm.rbds --metrics Grand_Total,Cost:Crane",
+         "The total cost, and what the resource Crane adds to it."),
         ("raptor run pump.rbd --stop failures=10 -n 50",
          "Run until the 10th system failure, 50 times."),
     ],
@@ -87,6 +89,9 @@ EXAMPLES: dict[str, list[tuple[str, str]]] = {
          "year falls below 97 %."),
         ("raptor explain solar.rbds --scope mission",
          "What causes the downtime in the mission phases alone."),
+        ("raptor explain plant.rbds --set resource:Crew.num_in=2",
+         "What would still cause downtime with a second crew; the file is "
+         "not changed."),
         ("raptor explain plant.rbds -f json", "The full attribution, machine-readable."),
     ],
     "validate": [

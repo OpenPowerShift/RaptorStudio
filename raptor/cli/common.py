@@ -250,6 +250,19 @@ def resolve_metrics(metrics: list[str] | None, known_names: Iterable[str],
     return found
 
 
+def add_cost_lines(ws: Any, entries: list[dict[str, Any]],
+                   metrics: list[str] | None, option: str) -> None:
+    """Add the cost lines named in `metrics` (`Cost:Crane`) to the summaries
+    of `entries`; exit 2 for one that no run has."""
+    from raptor.api import cost_lines
+    try:
+        problems = cost_lines.add_to_summaries(ws, entries, metrics)
+    except ValueError as exc:
+        raise CliError(f"{option}: {exc}", USAGE) from exc
+    if problems and any("summary" in entry for entry in entries):
+        raise CliError(f"{option}: {problems[0]}", USAGE)
+
+
 def out(stream: TextIO | None = None) -> TextIO:
     return stream or sys.stdout
 
@@ -349,6 +362,11 @@ def add_run_options(p: Any) -> None:
     g.add_argument("--weak-type", metavar="TYPE",
                    choices=("availability", "dependability", "reliability"),
                    help="weak-link analysis type")
+    add_set_options(p)
+
+
+def add_set_options(p: Any) -> None:
+    """--set, --set-file and --save-model, which `apply_run_options` reads."""
     s = p.add_argument_group("changing parameters (a copy; the model file is "
                              "untouched unless --save-model)")
     s.add_argument("-s", "--set", action="append", default=[],

@@ -11,6 +11,7 @@ from raptor.core.debug.refs import (
     ELEMENT_KINDS,
     ElementKind,
     ElementRef,
+    did_you_mean,
 )
 
 _LINK_ATTRS = ("ColdPri", "AProb", "AutoTime", "ManTime", "CapPri",
@@ -409,7 +410,9 @@ class ModelIndex:
                 advice = f"use the id fallback {hints}"
             raise ValueError(
                 f'"{text}" matches more than one {kind.value}; {advice}')
-        raise ValueError(f'{kind.value} "{text}" is not in this model')
+        near = did_you_mean(text, [r.label() for r in candidates]
+                            + [r.name for r in candidates])
+        raise ValueError(f'{kind.value} "{text}" is not in this model{near}')
 
     def resolve_link(self, from_ref: ElementRef, to_ref: ElementRef,
                      ordinal: int) -> ElementRef:

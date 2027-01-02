@@ -86,7 +86,7 @@ also write a legacy\-format text report, repeatable: ao\-plot, capacity\-plot, c
 use the legacy report file names (rpt_events_<Model>.txt ...); the default
 .TP
 \fB\-\-metrics\fR \fILIST\fR
-limit the summary, e.g. Availability,MTBDE,MDT; with \-f ndjson, the measures on each trial's line. The \-\-json PATH file keeps every measure
+limit the summary, e.g. Availability,MTBDE,MDT; Cost:NAME adds the cost of one resource, spare pool, block, event or hierarchy (with cost analysis); with \-f ndjson, the measures on each trial's line. The \-\-json PATH file keeps every measure
 .TP
 \fB\-\-no\-runs\fR
 leave the list of trials out of the JSON (\-f json and \-\-json PATH): 'runs' is then empty
@@ -149,6 +149,13 @@ Also write every legacy\-format text report into out/.
 .RS
 .nf
 \fBraptor run pump.rbd \-r all \-o out/\fR
+.fi
+.RE
+.PP
+The total cost, and what the resource Crane adds to it.
+.RS
+.nf
+\fBraptor run farm.rbds \-\-metrics Grand_Total,Cost:Crane\fR
 .fi
 .RE
 .PP

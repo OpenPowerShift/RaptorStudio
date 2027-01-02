@@ -138,7 +138,7 @@ raptor sweep --vary SPEC [options] MODEL
 |Option |What it does
 
 |`--vary` `SPEC` |Required. PATH=START:STOP:STEP or PATH=v1,v2,...; repeat for a grid.
-|`--metric` `NAME` |Metric(s) to tabulate (default Availability); repeatable.
+|`--metric` `NAME` |Metric(s) to tabulate (default Availability); Cost:NAME is the cost of one resource, spare pool, block, event or hierarchy; repeatable.
 |`-f`, `--format` `text\|json\|csv` |Output format (default text).
 |===
 
@@ -181,7 +181,7 @@ raptor compare [options] MODEL...
 |===
 |Option |What it does
 
-|`--metric` `NAME` |Compare this metric (repeatable; default Availability).
+|`--metric` `NAME` |Compare this metric (repeatable; default Availability); Cost:NAME is the cost of one resource, spare pool, block, event or hierarchy.
 |`--by-hierarchy` |Also compare each top-level hierarchy's share of downtime (runs attribution, so it is slower).
 |`-f`, `--format` `text\|json\|csv` |Output format (default text).
 |===

@@ -29,7 +29,7 @@ raptor run [options] MODEL
 |`--json` `PATH` |Write the full structured results (schema raptor-results/1) to PATH ('-' = stdout).
 |`-r`, `--report` `NAME` |Also write a legacy-format text report, repeatable: ao-plot, capacity-plot, core-file, cumulative-by-time, cumulative-by-trial, diagnostics, domain-tree, down-times, end-of-run, end-times, events, failure-times, final, final-results, interim-cost, key-params, mission-file, sim-details, all.
 |`--legacy-names` |Use the legacy report file names (rpt_events_&lt;Model>.txt ...); the default.
-|`--metrics` `LIST` |Limit the summary, e.g. Availability,MTBDE,MDT; with `-f` ndjson, the measures on each trial's line. The `--json` PATH file keeps every measure.
+|`--metrics` `LIST` |Limit the summary, e.g. Availability,MTBDE,MDT; Cost:NAME adds the cost of one resource, spare pool, block, event or hierarchy (with cost analysis); with `-f` ndjson, the measures on each trial's line. The `--json` PATH file keeps every measure.
 |`--no-runs` |Leave the list of trials out of the JSON (`-f` json and `--json` PATH): 'runs' is then empty.
 |`--progress` `auto\|bar\|json\|none` |Progress on stderr: replications, and the model set-up that precedes them on a large model (json prints one object per line).
 |`--strict` |Treat model warnings as errors (exit 3).
@@ -60,7 +60,9 @@ The first uses the settings saved in the model. The second runs 500 trials on fo
 
 *Reading the result.* The summary gives the mean of each figure across the trials, with its standard error. The 95 % confidence interval of the mean is about two standard errors on each side. Report the interval, not the mean alone. It describes sampling error only: it says nothing about errors in the data or the model. See <<results>>.
 
-*Fewer results.* `--metrics` limits the summary in every format. With `-f json` it limits `summary`. With `-f ndjson` it limits the measures on each trial's line, where they have lower-case names, such as `mtbde`; a count starts with `num_`, such as `num_system_failures`. `--json PATH` ignores it, so you can print a short table and still save every measure. The JSON also has a record of each trial in `runs`, which is most of its size on a large model. `--no-runs` leaves that list empty.
+*The cost of one element.* With cost analysis on, `--metrics Cost:Crane` adds the total cost of the element _Crane_ to the summary: its _Total_ in the cost tables of the Final Results report. The element can be a resource, a spare pool, a block, an event or a hierarchy. If two kinds of element have the same name, give the kind: `Cost:resource:Crane`, `Cost:spare_pool:Crane`, `Cost:block:Crane`, `Cost:event:Crane` or `Cost:hierarchy:Crane`. `--metric` of `sweep` and `compare` takes the same names. A cost line has no figure for each trial, so `-f ndjson` refuses it.
+
+*Fewer results.* `--metrics` limits the summary in every format. With `-f json` it limits `summary`. With `-f ndjson` it limits the measures on each trial's line, where they have lower-case names, such as `mtbde`; a count starts with `num_`, such as `num_system_failures`. `--json PATH` still has every other measure, so you can print a short table and still save every measure. The JSON also has a record of each trial in `runs`, which is most of its size on a large model. `--no-runs` leaves that list empty.
 
 *Files.* `--output` writes the summary to a folder, and `--report` adds text reports in Raptor 7's format. `--json` writes one file that holds everything, and is the best choice for a script. `--workspace` keeps the run so that <<cli-report>> can read it later.
 

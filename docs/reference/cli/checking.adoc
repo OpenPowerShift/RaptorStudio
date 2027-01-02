@@ -222,6 +222,8 @@ raptor explain [options] [MODEL]
 |`--progress` `auto\|bar\|json\|none` |Progress on stderr: set-up, replications and the attribution replay (json: one object per line).
 |`-f`, `--format` `text\|json` |Output format (default text).
 |===
+
+It also takes these shared options: <<cli-changing-parameters,Options that change parameters>>.
 // END GENERATED explain
 
 [source,console]
@@ -229,11 +231,14 @@ raptor explain [options] [MODEL]
 raptor explain plant.rbds -n 500 -j 4 --top 5
 raptor explain plant.rbds --yearly --below 0.97
 raptor explain solar.rbds --scope mission
+raptor explain plant.rbds --set resource:Crew.num_in=2
 raptor explain plant.rbds --report plant.html
 raptor explain plant.rbds --chart downtime-pareto --chart-svg drivers.svg
 ----
 
 *Reading the result.* Each share of downtime has a standard error. If two elements' shares differ by less than about two standard errors, do not rank one above the other. A large share for *waiting for a spare* points to stock, not to a better component.
+
+*A change first.* `--set` changes a field before the run, as it does for `raptor run`, so you can see what would still cause downtime after a change. The model file is not changed.
 
 *The Story* is a short written summary of the run: whether it met the target, and what held it back. `--story` prints it, and `--target` gives it the requirement to judge.
 

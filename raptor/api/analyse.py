@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from raptor.api import cost_lines
 from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S, MAX_MODEL_NAME
 from raptor.api.run import (check_seed, model_num_runs, run, run_dir,
                             section_path, RunResult, RunNotFoundError,
@@ -649,6 +650,12 @@ def compare(
             # itself duplicate; include the position to stay unique.
             labels[i] = f"{label} ({models_or_runs[i]}) #{i + 1}"
 
+    for ref, r in zip(models_or_runs, results, strict=True):
+        # "Cost:Crane": one element's cost, looked up only when asked for
+        lines = cost_lines.read(workspace, r.run_id or ref) \
+            if cost_lines.wanted(metrics) else []
+        r.metrics.extend(m for name in cost_lines.wanted(metrics)
+                         if (m := cost_lines.find(lines, name)) is not None)
     names = sorted({m.name for r in results for m in r.metrics})
     unknown_metrics: list[str] = []
     if metrics:
@@ -724,7 +731,7 @@ def compare(
         # equal, is not a winner (matching the GUI's best_indices()).
         if len(candidates) < 2 or len({value for value, _ in candidates}) < 2:
             continue
-        higher = _HIGHER_IS_BETTER.get(name, True)
+        higher = _HIGHER_IS_BETTER.get(name, not cost_lines.is_cost_line(name))
         ranked = sorted(candidates, key=lambda c: -c[0] if higher else c[0])
         # the leaders rule the charts use: a lead under 2 combined standard
         # errors, or one the table prints the same, is no winner
@@ -813,6 +820,7 @@ def sweep(
         raise RunCancelledError("sweep was cancelled")
     short = cut_short(results, timeout_s)
     require_measured(short, any("summary" in r for r in results))
+    no_line = cost_lines.add_to_summaries(workspace, results, metrics)
     wanted = {m.lower() for m in metrics} if metrics else None
     rows: list[dict] = []
     for val, result in zip(values, results, strict=True):
@@ -834,7 +842,7 @@ def sweep(
             "parameter genuinely has no effect, or it was not applied. "
             "Check the per-row run_id and the field name."
         )
-    warnings.extend(note for note in (capped, short) if note)
+    warnings.extend(note for note in (capped, short, *no_line) if note)
     return {
         "selector": selector,
         "field": field,

@@ -100,6 +100,7 @@ _BLOCK_EXTRA: dict[str, Any] = {
     "growth_decay_limit": "GDLimit", "gd_limit": "GDLimit",
     # sparing
     "spare_pool": "SparePoolName", "spare_pool_name": "SparePoolName",
+    "pool": "SparePoolName",
     "sp_type": "SpType", "sparing_type": "SpType", "spare_type": "SpType",
     "rso": "RSO", "stock": "Stock",
     "new_spares": "NewSp", "new_sp": "NewSp", "newsp": "NewSp",

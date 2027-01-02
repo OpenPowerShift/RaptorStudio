@@ -24,6 +24,7 @@ from raptor.core.debug.refs import (
     ref_to_dict,
     state_matches,
     StateValue,
+    did_you_mean,
 )
 
 MAX_SOURCE = 4096
@@ -714,7 +715,8 @@ class _Compiler:
                 if node.name in ("block", "node", "event", "hier", "link"):
                     hint = f'; call it as {node.name}("Name")'
                 else:
-                    hint = self._element_name_hint(node.name)
+                    hint = (self._element_name_hint(node.name)
+                            or did_you_mean(node.name, [*CONTEXTS, *FUNCTIONS]))
                 raise self.err(f"unknown name {node.name!r}{hint}", node)
             return node.value_type
         if isinstance(node, ListExpr):
@@ -865,7 +867,8 @@ class _Compiler:
             return node.value_type
         if name in CONTEXTS:
             raise self.err(f"{name} is a value, not a function", node)
-        raise self.err(f"unknown function {name!r}", node)
+        raise self.err(
+            f"unknown function {name!r}{did_you_mean(name, FUNCTIONS)}", node)
 
     def _check_state_arg(self, args: list[Node], i: int,
                          kind: ElementKind) -> str:
@@ -986,8 +989,8 @@ class _Compiler:
                     return node.value_type
             valid = ", ".join(sorted(fields)) or "no attributes"
             raise self.err(
-                f"{kind.value} has no attribute .{attr} (available: {valid})",
-                node)
+                f"{kind.value} has no attribute .{attr} (available: {valid})"
+                f"{did_you_mean(attr, fields)}", node)
         if base.base == "context":
             ctx = base.context
             fields = CONTEXT_FIELDS.get(ctx, {})
@@ -996,8 +999,8 @@ class _Compiler:
             if attr not in fields:
                 valid = ", ".join(sorted(fields))
                 raise self.err(
-                    f"{ctx} has no attribute .{attr} (available: {valid})",
-                    node)
+                    f"{ctx} has no attribute .{attr} (available: {valid})"
+                    f"{did_you_mean(attr, fields)}", node)
             if ctx == "capacity" and not self.capacity_analysis:
                 raise self._capacity_error(node)
             node.attr_name = attr
@@ -1056,6 +1059,11 @@ class _Compiler:
                                node)
             node.value_type = ValueType("bool")
             return node.value_type
+        for side in (node.left, node.right):
+            if isinstance(side, Unary) and side.op == "-" \
+                    and isinstance(side.operand, Literal) \
+                    and side.operand.lit_type == "percent":
+                raise self.err("a percentage cannot be below 0%", side)
         percent = [side for side in (node.left, node.right)
                    if isinstance(side, Literal) and side.lit_type == "percent"]
         if percent:
@@ -1066,6 +1074,12 @@ class _Compiler:
                     "a percentage compares with a capacity value: "
                     "capacity.lost > 50% is true when more than half the "
                     "flow generated is lost", percent[0])
+            # capacity.capacity may be more than the flow generated
+            if float(percent[0].value) > 100 and isinstance(other, Attr) \
+                    and other.name in ("flow", "lost"):
+                raise self.err(
+                    f"capacity.{other.name} is never more than 100% of the "
+                    "flow generated", percent[0])
         if op in ("+", "-", "*", "/"):
             if lt.base != "number" or rt.base != "number":
                 raise self.err(f"'{op}' needs numbers on both sides", node)
@@ -1259,6 +1273,43 @@ def compile_expression(source: str, index: ModelIndex, *,
                               root_type=root)
 
 
+#: Functions whose second argument is a state, which may be a bare word.
+_STATE_ARG = ("entered", "left", "entered_any", "any_in", "all_in")
+
+
+def _checkable_parts(node: Node) -> list[Node]:
+    """The parts of `node` that can be checked without it. A bare word that
+    may be a state name ("Running") means nothing on its own, so it is left
+    out."""
+    if isinstance(node, Binary):
+        sides = [s for s in (node.left, node.right) if s is not None]
+        if all(isinstance(s, Name) for s in sides):
+            return sides
+        arithmetic = node.op in ("+", "-", "*", "/")
+        return [s for s in sides if arithmetic or not isinstance(s, Name)]
+    if isinstance(node, Call):
+        return list(node.args[:1] if node.name in _STATE_ARG else node.args)
+    if isinstance(node, Unary):
+        return [node.operand] if node.operand is not None else []
+    if isinstance(node, Attr):
+        return [node.obj] if node.obj is not None else []
+    return list(node.items) if isinstance(node, ListExpr) else []
+
+
+def _errors_in(node: Node, compiler: _Compiler) -> list[ExpressionError]:
+    """Every error in `node`: its own first one, and those of its parts."""
+    try:
+        compiler.compile(node)
+        return []
+    except ExpressionError as exc:
+        found = [exc]
+    for part in _checkable_parts(node):
+        found += [inner for inner in _errors_in(part, compiler)
+                  if not any(e.pos == inner.pos and e.end == inner.end
+                             for e in found)]
+    return found
+
+
 def expression_errors(source: str, index: ModelIndex, *,  # noqa: C901
                       capacity_analysis: bool | None = None,
                       limit: int = 20,
@@ -1266,8 +1317,8 @@ def expression_errors(source: str, index: ModelIndex, *,  # noqa: C901
     """Every error the editor can mark, not only the first.
 
     A syntax error stops the parse, so it is reported alone. When the
-    text parses, each condition joined by and / or / not is checked on
-    its own, so two misspelt names in two conditions are both reported.
+    text parses, every part of it is checked on its own, so two misspelt
+    names are both reported, in two conditions or in the same one.
     Empty when the expression compiles."""
     text = str(source or "").strip()
     whole = compile_value_expression if value else compile_expression
@@ -1300,12 +1351,12 @@ def expression_errors(source: str, index: ModelIndex, *,  # noqa: C901
     found: list[ExpressionError] = []
     for leaf in leaves:
         try:
-            _Compiler(index, capacity_analysis).compile(leaf)
-        except ExpressionError as exc:
-            if not any(e.pos == exc.pos and e.end == exc.end for e in found):
-                found.append(exc)
+            errors = _errors_in(leaf, _Compiler(index, capacity_analysis))
         except RecursionError:
             continue
+        for exc in errors:
+            if not any(e.pos == exc.pos and e.end == exc.end for e in found):
+                found.append(exc)
         if len(found) >= limit:
             break
     if not found:

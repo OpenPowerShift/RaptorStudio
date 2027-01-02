@@ -6,9 +6,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from raptor.api.cost_lines import wanted as cost_lines_in
 from raptor.api.limits import DEFAULT_STUDY_TIMEOUT_S
 from raptor.cli import exitcodes as X
 from raptor.cli.common import (
+    add_cost_lines,
     FORMATS, add_run_options, duration_text, eprint, emit_json, open_model,
     parse_duration, require_runnable, resolve_metrics, workspace_for,
     write_text,
@@ -97,6 +99,8 @@ def add_parser(sub: Any) -> None:
                         "(rpt_events_<Model>.txt ...); the default")
     o.add_argument("--metrics", metavar="LIST",
                    help="limit the summary, e.g. Availability,MTBDE,MDT; "
+                        "Cost:NAME adds the cost of one resource, spare pool, "
+                        "block, event or hierarchy (with cost analysis); "
                         "with -f ndjson, the measures on each trial's line. "
                         "The --json PATH file keeps every measure")
     o.add_argument("--no-runs", action="store_true", dest="no_runs",
@@ -588,6 +592,9 @@ def run_command(args: Any) -> int:
                        "which is one line per trial", X.USAGE)
     metrics = [m.strip() for m in args.metrics.split(",")] if args.metrics \
         else None
+    if args.format == "ndjson" and metrics and (named := cost_lines_in(metrics)):
+        raise CliError(f"--metrics {named[0]}: a cost line has no figure for "
+                       "each trial; use another -f format", X.USAGE)
     with workspace_for(args.workspace) as ws:
         model_id = open_model(ws, args.model)
         result, applied, warns = run_model(ws, model_id, args, wanted=wanted)
@@ -622,6 +629,8 @@ def run_command(args: Any) -> int:
             eprint(f"warning: nothing written to {args.output}: {why}")
         doc = results_document(result, ws, model_id, args.model, applied,
                                warns, files, args)
+        add_cost_lines(ws, [{"run_id": result.run_id, "summary": doc["summary"]}],
+                       metrics, "--metrics")
         metrics = resolve_metrics(metrics, doc["summary"], "--metrics")
         if summary_path is not None:
             write_text(summary_path, _summary(doc, metrics, args.format))
