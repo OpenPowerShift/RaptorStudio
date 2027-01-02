@@ -3257,6 +3257,10 @@
       <translation>无法比较：各模型的容量分析设置不同。</translation>
     </message>
     <message>
+      <source>The levels between</source>
+      <translation>中间的层级</translation>
+    </message>
+    <message>
       <source>Optional; empty shows the condition</source>
       <translation>可选；留空则显示条件</translation>
     </message>
@@ -5707,6 +5711,18 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>While a Debug session, an animated run, or Failure Effects View colours the elements, the state colour legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
       <translation>当调试会话、动画运行或故障影响视图为元素着色时，状态颜色图例沿画布底边排列，从左侧开始。当图例碰到小地图时，小地图上移以避开它。</translation>
+    </message>
+    <message>
+      <source>Show breadcrumbs on the canvas</source>
+      <translation>在画布上显示层级路径</translation>
+    </message>
+    <message>
+      <source>Canvas path:</source>
+      <translation>画布路径：</translation>
+    </message>
+    <message>
+      <source>Inside a hierarchy, the path from Home to the level on show is at the top left of the canvas. Click a level to go to it. It is not in printed pages or exported pictures.</source>
+      <translation>在层级内部，从主层级到当前层级的路径显示在画布左上角。单击某一层级即可转到该层级。打印页面和导出的图片中不包含该路径。</translation>
     </message>
     <message>
       <source>System language</source>
@@ -12059,6 +12075,22 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>无效的流 — 独立 1..110，系统 A..J（对偶流以负值存储）</translation>
     </message>
     <message>
+      <source>Down link</source>
+      <translation>停机连接</translation>
+    </message>
+    <message>
+      <source>Idle link</source>
+      <translation>空闲连接</translation>
+    </message>
+    <message>
+      <source>Standby link</source>
+      <translation>待机连接</translation>
+    </message>
+    <message>
+      <source>Link in maintenance</source>
+      <translation>维修中的连接</translation>
+    </message>
+    <message>
       <source>Good (hierarchy)</source>
       <translation>良好（层级）</translation>
     </message>
@@ -15373,6 +15405,30 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>%1 down nodes</source>
       <translation>%1 个停机节点</translation>
+    </message>
+    <message>
+      <source>%1 degraded node</source>
+      <translation>%1 个降级节点</translation>
+    </message>
+    <message>
+      <source>%1 degraded nodes</source>
+      <translation>%1 个降级节点</translation>
+    </message>
+    <message>
+      <source>%1 down subsystem</source>
+      <translation>%1 个停机子系统</translation>
+    </message>
+    <message>
+      <source>%1 down subsystems</source>
+      <translation>%1 个停机子系统</translation>
+    </message>
+    <message>
+      <source>%1 degraded subsystem</source>
+      <translation>%1 个降级子系统</translation>
+    </message>
+    <message>
+      <source>%1 degraded subsystems</source>
+      <translation>%1 个降级子系统</translation>
     </message>
     <message>
       <source>%1 lost</source>
@@ -22741,6 +22797,10 @@ Saved in the model; the simulation does not change.</source>
       <translation>此层级内的 Advisor 发现项</translation>
     </message>
     <message>
+      <source>The hierarchy itself is up. The path through it is down.</source>
+      <translation>该层级本身正常运行，但穿过它的路径已停机。</translation>
+    </message>
+    <message>
       <source>No flow recorded for what this link feeds: flow is recorded at capacity nodes.</source>
       <translation>未记录此连接下游对象的流量：流量在容量节点处记录。</translation>
     </message>
@@ -26281,6 +26341,18 @@ Keep going with %2?</source>
       <translation>画布正在显示阶段 %1</translation>
     </message>
     <message>
+      <source>Go to %1</source>
+      <translation>转到 %1</translation>
+    </message>
+    <message>
+      <source>Hierarchy path: %1</source>
+      <translation>层级路径：%1</translation>
+    </message>
+    <message>
+      <source>Hierarchy %1</source>
+      <translation>层级 %1</translation>
+    </message>
+    <message>
       <source>Entered in %1; saved in the model's native time unit</source>
       <translation>以%1输入；以模型自身的时间单位保存</translation>
     </message>
@@ -26635,10 +26707,6 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>%1 Showing the first %2 of %3 picked: this chart draws at most %4.</source>
       <translation>%1 仅显示所选 %3 项中的前 %2 项：此图表最多绘制 %4 项。</translation>
-    </message>
-    <message>
-      <source>Go to %1</source>
-      <translation>转到 %1</translation>
     </message>
     <message>
       <source>%1 of %2 must work: the group survives %3 failures at once.</source>
@@ -27071,10 +27139,6 @@ Delete anyway?</source>
     <message>
       <source>Node %1</source>
       <translation>节点 %1</translation>
-    </message>
-    <message>
-      <source>Hierarchy %1</source>
-      <translation>层级 %1</translation>
     </message>
     <message>
       <source>Event %1</source>

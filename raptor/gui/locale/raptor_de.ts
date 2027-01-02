@@ -3257,6 +3257,10 @@
       <translation>Nicht vergleichbar: Die Kapazitätsanalyse unterscheidet sich zwischen den Modellen.</translation>
     </message>
     <message>
+      <source>The levels between</source>
+      <translation>Die Ebenen dazwischen</translation>
+    </message>
+    <message>
       <source>Optional; empty shows the condition</source>
       <translation>Optional; leer zeigt die Bedingung</translation>
     </message>
@@ -5707,6 +5711,18 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
     <message>
       <source>While a Debug session, an animated run, or Failure Effects View colours the elements, the state colour legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
       <translation>Während eine Debugsitzung, ein animierter Lauf oder die Ausfallwirkungsansicht die Elemente einfärbt, verläuft die Legende der Zustandsfarben am unteren Rand der Zeichenfläche, links beginnend. Würde sie die Übersichtskarte erreichen, rückt diese nach oben.</translation>
+    </message>
+    <message>
+      <source>Show breadcrumbs on the canvas</source>
+      <translation>Navigationspfad auf der Zeichenfläche anzeigen</translation>
+    </message>
+    <message>
+      <source>Canvas path:</source>
+      <translation>Pfad auf der Zeichenfläche:</translation>
+    </message>
+    <message>
+      <source>Inside a hierarchy, the path from Home to the level on show is at the top left of the canvas. Click a level to go to it. It is not in printed pages or exported pictures.</source>
+      <translation>Innerhalb einer Hierarchie steht der Pfad von der obersten Ebene bis zur angezeigten Ebene oben links auf der Zeichenfläche. Klicken Sie auf eine Ebene, um zu ihr zu wechseln. Auf gedruckten Seiten und in exportierten Bildern erscheint er nicht.</translation>
     </message>
     <message>
       <source>System language</source>
@@ -12059,6 +12075,22 @@ Kosten werden simuliert, wenn „Kosten“ in der Gruppe „Zu berechnende Ergeb
       <translation>Ungültiger Zufallsstrom — unabhängig 1..110, System A..J (antithetische werden negativ gespeichert)</translation>
     </message>
     <message>
+      <source>Down link</source>
+      <translation>Ausgefallene Verbindung</translation>
+    </message>
+    <message>
+      <source>Idle link</source>
+      <translation>Verbindung im Leerlauf</translation>
+    </message>
+    <message>
+      <source>Standby link</source>
+      <translation>Verbindung in Standby</translation>
+    </message>
+    <message>
+      <source>Link in maintenance</source>
+      <translation>Verbindung in Instandhaltung</translation>
+    </message>
+    <message>
       <source>Good (hierarchy)</source>
       <translation>Gut (Hierarchie)</translation>
     </message>
@@ -15373,6 +15405,30 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
     <message>
       <source>%1 down nodes</source>
       <translation>%1 ausgefallene Knoten</translation>
+    </message>
+    <message>
+      <source>%1 degraded node</source>
+      <translation>%1 beeinträchtigter Knoten</translation>
+    </message>
+    <message>
+      <source>%1 degraded nodes</source>
+      <translation>%1 beeinträchtigte Knoten</translation>
+    </message>
+    <message>
+      <source>%1 down subsystem</source>
+      <translation>%1 ausgefallenes Teilsystem</translation>
+    </message>
+    <message>
+      <source>%1 down subsystems</source>
+      <translation>%1 ausgefallene Teilsysteme</translation>
+    </message>
+    <message>
+      <source>%1 degraded subsystem</source>
+      <translation>%1 beeinträchtigtes Teilsystem</translation>
+    </message>
+    <message>
+      <source>%1 degraded subsystems</source>
+      <translation>%1 beeinträchtigte Teilsysteme</translation>
     </message>
     <message>
       <source>%1 lost</source>
@@ -22741,6 +22797,10 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
       <translation>Advisor-Befunde in dieser Hierarchie</translation>
     </message>
     <message>
+      <source>The hierarchy itself is up. The path through it is down.</source>
+      <translation>Die Hierarchie selbst ist funktionsfähig. Der Pfad durch sie ist ausgefallen.</translation>
+    </message>
+    <message>
       <source>No flow recorded for what this link feeds: flow is recorded at capacity nodes.</source>
       <translation>Kein Fluss für das Ziel dieser Verbindung aufgezeichnet: Der Fluss wird an Kapazitätsknoten aufgezeichnet.</translation>
     </message>
@@ -26281,6 +26341,18 @@ Mit %2 weitermachen?</translation>
       <translation>Die Zeichenfläche zeigt Phase %1</translation>
     </message>
     <message>
+      <source>Go to %1</source>
+      <translation>Gehe zu %1</translation>
+    </message>
+    <message>
+      <source>Hierarchy path: %1</source>
+      <translation>Hierarchiepfad: %1</translation>
+    </message>
+    <message>
+      <source>Hierarchy %1</source>
+      <translation>Hierarchie %1</translation>
+    </message>
+    <message>
       <source>Entered in %1; saved in the model's native time unit</source>
       <translation>In %1 eingegeben; im Modell in seiner eigenen Zeiteinheit gespeichert</translation>
     </message>
@@ -26635,10 +26707,6 @@ Wird im Modell gespeichert; die Simulation ändert sich nicht.</translation>
     <message>
       <source>%1 Showing the first %2 of %3 picked: this chart draws at most %4.</source>
       <translation>%1 Gezeigt werden die ersten %2 von %3 gewählten: Dieses Diagramm zeichnet höchstens %4.</translation>
-    </message>
-    <message>
-      <source>Go to %1</source>
-      <translation>Gehe zu %1</translation>
     </message>
     <message>
       <source>%1 of %2 must work: the group survives %3 failures at once.</source>
@@ -27071,10 +27139,6 @@ Trotzdem löschen?</translation>
     <message>
       <source>Node %1</source>
       <translation>Knoten %1</translation>
-    </message>
-    <message>
-      <source>Hierarchy %1</source>
-      <translation>Hierarchie %1</translation>
     </message>
     <message>
       <source>Event %1</source>

@@ -472,7 +472,7 @@ COUNTED: tuple[str, ...] = (
     "formula", "rate", "expression", "resource", "spare", "system failure", "problem",
     "warning", "suggestion", "note", "step", "event",
     "component failure", "failed block", "induced failure", "failed event",
-    "down node",
+    "down node", "degraded node", "down subsystem", "degraded subsystem",
 )
 for _word in COUNTED:
     TEMPLATES[f"%1 {_word}"] = (100,)

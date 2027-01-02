@@ -3257,6 +3257,10 @@
       <translation>比較できません：モデル間で容量分析の設定が異なります。</translation>
     </message>
     <message>
+      <source>The levels between</source>
+      <translation>間にあるレベル</translation>
+    </message>
+    <message>
       <source>Optional; empty shows the condition</source>
       <translation>省略可。空の場合は条件を表示</translation>
     </message>
@@ -5707,6 +5711,18 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>While a Debug session, an animated run, or Failure Effects View colours the elements, the state colour legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
       <translation>デバッグセッション、アニメーション実行、または故障影響ビューが要素を色分けしている間、状態色の凡例がキャンバスの下端に沿って左から表示されます。凡例がミニマップに重なる位置にあるとき、ミニマップは上に移動して凡例を避けます。</translation>
+    </message>
+    <message>
+      <source>Show breadcrumbs on the canvas</source>
+      <translation>キャンバスに階層パスを表示する</translation>
+    </message>
+    <message>
+      <source>Canvas path:</source>
+      <translation>キャンバスのパス：</translation>
+    </message>
+    <message>
+      <source>Inside a hierarchy, the path from Home to the level on show is at the top left of the canvas. Click a level to go to it. It is not in printed pages or exported pictures.</source>
+      <translation>階層の中では、最上位から表示中のレベルまでのパスがキャンバスの左上に表示されます。レベルをクリックするとそこへ移動します。印刷ページや書き出した画像には含まれません。</translation>
     </message>
     <message>
       <source>System language</source>
@@ -12059,6 +12075,22 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>無効なストリーム — 独立 1..110、システム A..J（対称変量は負の値で保存）</translation>
     </message>
     <message>
+      <source>Down link</source>
+      <translation>ダウン中のリンク</translation>
+    </message>
+    <message>
+      <source>Idle link</source>
+      <translation>アイドル中のリンク</translation>
+    </message>
+    <message>
+      <source>Standby link</source>
+      <translation>待機中のリンク</translation>
+    </message>
+    <message>
+      <source>Link in maintenance</source>
+      <translation>予防保全中のリンク</translation>
+    </message>
+    <message>
       <source>Good (hierarchy)</source>
       <translation>正常（階層）</translation>
     </message>
@@ -15373,6 +15405,30 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>%1 down nodes</source>
       <translation>停止ノード %1 個</translation>
+    </message>
+    <message>
+      <source>%1 degraded node</source>
+      <translation>劣化したノード %1 個</translation>
+    </message>
+    <message>
+      <source>%1 degraded nodes</source>
+      <translation>劣化したノード %1 個</translation>
+    </message>
+    <message>
+      <source>%1 down subsystem</source>
+      <translation>ダウン中のサブシステム %1 個</translation>
+    </message>
+    <message>
+      <source>%1 down subsystems</source>
+      <translation>ダウン中のサブシステム %1 個</translation>
+    </message>
+    <message>
+      <source>%1 degraded subsystem</source>
+      <translation>劣化したサブシステム %1 個</translation>
+    </message>
+    <message>
+      <source>%1 degraded subsystems</source>
+      <translation>劣化したサブシステム %1 個</translation>
     </message>
     <message>
       <source>%1 lost</source>
@@ -22741,6 +22797,10 @@ Saved in the model; the simulation does not change.</source>
       <translation>この階層内の Advisor の指摘</translation>
     </message>
     <message>
+      <source>The hierarchy itself is up. The path through it is down.</source>
+      <translation>階層自体は稼働しています。階層を通る経路がダウンしています。</translation>
+    </message>
+    <message>
       <source>No flow recorded for what this link feeds: flow is recorded at capacity nodes.</source>
       <translation>このリンクの供給先のフローは記録されていません：フローは容量ノードで記録されます。</translation>
     </message>
@@ -26281,6 +26341,18 @@ Keep going with %2?</source>
       <translation>キャンバスにフェーズ %1 を表示しています</translation>
     </message>
     <message>
+      <source>Go to %1</source>
+      <translation>%1 へ移動</translation>
+    </message>
+    <message>
+      <source>Hierarchy path: %1</source>
+      <translation>階層パス: %1</translation>
+    </message>
+    <message>
+      <source>Hierarchy %1</source>
+      <translation>階層 %1</translation>
+    </message>
+    <message>
       <source>Entered in %1; saved in the model's native time unit</source>
       <translation>%1で入力、モデル本来の時間単位で保存</translation>
     </message>
@@ -26635,10 +26707,6 @@ Saved in the model; the simulation does not change.</source>
     <message>
       <source>%1 Showing the first %2 of %3 picked: this chart draws at most %4.</source>
       <translation>%1 選択した %3 件のうち最初の %2 件を表示しています：このグラフで描画できるのは最大 %4 件です。</translation>
-    </message>
-    <message>
-      <source>Go to %1</source>
-      <translation>%1 へ移動</translation>
     </message>
     <message>
       <source>%1 of %2 must work: the group survives %3 failures at once.</source>
@@ -27071,10 +27139,6 @@ Delete anyway?</source>
     <message>
       <source>Node %1</source>
       <translation>ノード %1</translation>
-    </message>
-    <message>
-      <source>Hierarchy %1</source>
-      <translation>階層 %1</translation>
     </message>
     <message>
       <source>Event %1</source>

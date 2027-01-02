@@ -7387,5 +7387,21 @@
   "%1 expression": "%1 个表达式",
   "%1 expressions": "%1 个表达式",
   "An expression named %1 already exists.": "名为 %1 的表达式已存在。",
-  "Expressions…": "表达式…"
+  "Expressions…": "表达式…",
+  "Canvas path:": "画布路径：",
+  "Show breadcrumbs on the canvas": "在画布上显示层级路径",
+  "Inside a hierarchy, the path from Home to the level on show is at the top left of the canvas. Click a level to go to it. It is not in printed pages or exported pictures.": "在层级内部，从主层级到当前层级的路径显示在画布左上角。单击某一层级即可转到该层级。打印页面和导出的图片中不包含该路径。",
+  "The levels between": "中间的层级",
+  "Hierarchy path: %1": "层级路径：%1",
+  "The hierarchy itself is up. The path through it is down.": "该层级本身正常运行，但穿过它的路径已停机。",
+  "Down link": "停机连接",
+  "Idle link": "空闲连接",
+  "Standby link": "待机连接",
+  "Link in maintenance": "维修中的连接",
+  "%1 degraded node": "%1 个降级节点",
+  "%1 degraded nodes": "%1 个降级节点",
+  "%1 down subsystem": "%1 个停机子系统",
+  "%1 down subsystems": "%1 个停机子系统",
+  "%1 degraded subsystem": "%1 个降级子系统",
+  "%1 degraded subsystems": "%1 个降级子系统"
 }

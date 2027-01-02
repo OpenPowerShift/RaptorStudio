@@ -189,6 +189,11 @@ a red X on its links at the boundary rather than a badge over its text. On a
 phased block, under- and over-stress add a small chevron outside the lower or
 upper edge.
 
+A link that is not up names its two ends, its state and the failures behind it
+when the pointer is on it. A hierarchy can be up while the link out of it is
+down, because a failure before it broke the path that goes through it. The
+tooltip of the link says so.
+
 The Failure Effects panel, a tab beside the Inspector, shows the same
 state as a table that updates on every click.
 

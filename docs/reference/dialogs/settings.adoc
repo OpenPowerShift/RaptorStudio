@@ -116,6 +116,7 @@ that do not match.
 |*Live figures* |tick box |*Roll the figures to their new values*, on by default. While a batch runs, the digits on the Results *Overview* cards roll up or down as the figures change. When it is off, or *Reduce motion* is on, each number changes at once.
 |*Highlight changes* |choice |*Off*, *Any visible change* (the default), *Changes over 1%* or *Changes over 5%*. While a batch runs, the numbers in the Results *Tables* that the last update changed are tinted for about a second. *Reduce motion* turns it off.
 |*Canvas legend* |tick box |*Show the state colour legend*, on by default. While a debug session, an animated run, or Failure Effects View colours the elements, the legend runs along the bottom edge of the canvas, starting at the left. It keys every live colour, including the under- and over-stress shades, and a striped swatch for phased elements. In Failure Effects View it lists only the states on the level, with a cross-hatched swatch for dependency-induced ones. When the legend would reach the minimap, the minimap moves up to stay clear of it.
+|*Canvas path* |tick box |*Show breadcrumbs on the canvas*, on by default. Inside a hierarchy, the path from *Home* to the level on show is at the top left of the canvas, and a click on a level goes to it (<<canvas-breadcrumbs>>). Applied when you press *OK*.
 |*Language* |choice |*System language* or a shipped translation. Takes effect when you restart RAPTOR Studio.
 |*Chart palette* |choice |*Muted (recommended)*, the default, *Raptor classic*, *Colour-blind (Okabe–Ito)* or *High contrast*. It changes cause fills on every chart, report and saved image. A note under the list describes the choice.
 |===
@@ -184,7 +185,7 @@ dialog, so those options are off again in the next session.
 |===
 
 Rows with a *Reset* button restore that setting's default without closing the
-dialog. *Reset* is offered for *Interface scale*; *Auto-save every*, *History steps*, *Unsaved changes before running*, *Open another model in*, *Cores for full-speed runs*, *Notifications*, *Results*, and *New blocks*; every *Advanced* choice; and every *Developer* row except *Event log: categories*. *Theme*, *Contrast*, *Motion*, *Canvas legend*, *Language*, *Chart palette*, *Auto-save*, *Confirmations*, and *Animate by default* have no *Reset*.
+dialog. *Reset* is offered for *Interface scale*; *Auto-save every*, *History steps*, *Unsaved changes before running*, *Open another model in*, *Cores for full-speed runs*, *Notifications*, *Results*, and *New blocks*; every *Advanced* choice; and every *Developer* row except *Event log: categories*. *Theme*, *Contrast*, *Motion*, *Canvas legend*, *Canvas path*, *Language*, *Chart palette*, *Auto-save*, *Confirmations*, and *Animate by default* have no *Reset*.
 
 *OK* saves every change. *Cancel* discards them. *?* opens this section.
 Most settings apply at once, but *Interface scale* and *Language* need a

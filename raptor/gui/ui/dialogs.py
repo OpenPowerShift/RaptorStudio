@@ -821,6 +821,14 @@ def show_preferences(win):
         "would reach the minimap, the minimap moves up to stay clear of "
         "it.", "app")
 
+    breadcrumbs = QCheckBox("Show breadcrumbs on the canvas")
+    breadcrumbs.setChecked(_settings.get_bool("appearance/breadcrumbs", True))
+    _pref_row(
+        app_form, "Canvas path:", breadcrumbs,
+        "Inside a hierarchy, the path from Home to the level on show is at "
+        "the top left of the canvas. Click a level to go to it. It is not in "
+        "printed pages or exported pictures.", "app")
+
     from raptor.gui import i18n as _i18n
     language = QComboBox()
     language.addItem("System language", "system")
@@ -1208,6 +1216,11 @@ def show_preferences(win):
         legend_action.setChecked(state_legend.isChecked())
     else:
         _settings.set_value("appearance/state_legend", state_legend.isChecked())
+    canvas = getattr(getattr(win, "_diagram_dock", None), "view", None)
+    if canvas is not None:              # shows or hides them at once
+        canvas.set_breadcrumbs_enabled(breadcrumbs.isChecked())
+    else:
+        _settings.set_value("appearance/breadcrumbs", breadcrumbs.isChecked())
     results_dock = getattr(win, "_results", None)
     if results_dock is not None and hasattr(results_dock, "_charts_page"):
         results_dock._charts_page.sync_motion_setting()

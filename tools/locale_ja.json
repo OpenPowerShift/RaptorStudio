@@ -7387,5 +7387,21 @@
   "%1 expression": "式 %1 件",
   "%1 expressions": "式 %1 件",
   "An expression named %1 already exists.": "%1 という名前の式はすでに存在します。",
-  "Expressions…": "式…"
+  "Expressions…": "式…",
+  "Canvas path:": "キャンバスのパス：",
+  "Show breadcrumbs on the canvas": "キャンバスに階層パスを表示する",
+  "Inside a hierarchy, the path from Home to the level on show is at the top left of the canvas. Click a level to go to it. It is not in printed pages or exported pictures.": "階層の中では、最上位から表示中のレベルまでのパスがキャンバスの左上に表示されます。レベルをクリックするとそこへ移動します。印刷ページや書き出した画像には含まれません。",
+  "The levels between": "間にあるレベル",
+  "Hierarchy path: %1": "階層パス: %1",
+  "The hierarchy itself is up. The path through it is down.": "階層自体は稼働しています。階層を通る経路がダウンしています。",
+  "Down link": "ダウン中のリンク",
+  "Idle link": "アイドル中のリンク",
+  "Standby link": "待機中のリンク",
+  "Link in maintenance": "予防保全中のリンク",
+  "%1 degraded node": "劣化したノード %1 個",
+  "%1 degraded nodes": "劣化したノード %1 個",
+  "%1 down subsystem": "ダウン中のサブシステム %1 個",
+  "%1 down subsystems": "ダウン中のサブシステム %1 個",
+  "%1 degraded subsystem": "劣化したサブシステム %1 個",
+  "%1 degraded subsystems": "劣化したサブシステム %1 個"
 }

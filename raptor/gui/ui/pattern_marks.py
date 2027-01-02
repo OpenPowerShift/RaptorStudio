@@ -107,7 +107,8 @@ class PatternBar(QPushButton):
 
     def _place(self) -> None:
         at = self._view.viewport().geometry().topLeft()
-        self.move(at.x() + 10, at.y() + 10)
+        # under the breadcrumbs, which have the corner
+        self.move(at.x() + 10, at.y() + 10 + self._view._crumb_strip())
         self.raise_()
 
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:   # noqa: N802

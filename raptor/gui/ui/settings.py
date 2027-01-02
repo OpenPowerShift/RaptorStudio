@@ -87,6 +87,9 @@ DEFAULTS: dict[str, Any] = {
     # View > State Legend: the colour key on the canvas during a Debug
     # session or animated run.
     "appearance/state_legend": True,
+    # Preferences: the path to the level on show, at the top left of the
+    # canvas inside a hierarchy.
+    "appearance/breadcrumbs": True,
     # Digits after the decimal point on Weak Link canvas labels.
     "appearance/weak_link_digits": 3,
     # The two lines under a block's name on the canvas: one of

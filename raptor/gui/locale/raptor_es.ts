@@ -3257,6 +3257,10 @@
       <translation>No comparable: el análisis de capacidad difiere entre los modelos.</translation>
     </message>
     <message>
+      <source>The levels between</source>
+      <translation>Los niveles intermedios</translation>
+    </message>
+    <message>
       <source>Optional; empty shows the condition</source>
       <translation>Opcional; vacío muestra la condición</translation>
     </message>
@@ -5707,6 +5711,18 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     <message>
       <source>While a Debug session, an animated run, or Failure Effects View colours the elements, the state colour legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
       <translation>Mientras una sesión de depuración, una ejecución animada o la vista de efectos de fallo colorea los elementos, la leyenda de colores de estado ocupa el borde inferior del lienzo, empezando por la izquierda. Si llega al minimapa, este sube para dejarle sitio.</translation>
+    </message>
+    <message>
+      <source>Show breadcrumbs on the canvas</source>
+      <translation>Mostrar la ruta de navegación en el lienzo</translation>
+    </message>
+    <message>
+      <source>Canvas path:</source>
+      <translation>Ruta en el lienzo:</translation>
+    </message>
+    <message>
+      <source>Inside a hierarchy, the path from Home to the level on show is at the top left of the canvas. Click a level to go to it. It is not in printed pages or exported pictures.</source>
+      <translation>Dentro de una jerarquía, la ruta desde Inicio hasta el nivel mostrado está en la parte superior izquierda del lienzo. Haga clic en un nivel para ir a él. No aparece en las páginas impresas ni en las imágenes exportadas.</translation>
     </message>
     <message>
       <source>System language</source>
@@ -12059,6 +12075,22 @@ El coste se simula cuando Coste está activado en el grupo «Resultados que calc
       <translation>Secuencia no válida — independiente 1..110, sistema A..J (las antitéticas se guardan como negativas)</translation>
     </message>
     <message>
+      <source>Down link</source>
+      <translation>Enlace inactivo</translation>
+    </message>
+    <message>
+      <source>Idle link</source>
+      <translation>Enlace ocioso</translation>
+    </message>
+    <message>
+      <source>Standby link</source>
+      <translation>Enlace en espera</translation>
+    </message>
+    <message>
+      <source>Link in maintenance</source>
+      <translation>Enlace en mantenimiento</translation>
+    </message>
+    <message>
       <source>Good (hierarchy)</source>
       <translation>Bueno (jerarquía)</translation>
     </message>
@@ -15373,6 +15405,30 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
     <message>
       <source>%1 down nodes</source>
       <translation>%1 nodos caídos</translation>
+    </message>
+    <message>
+      <source>%1 degraded node</source>
+      <translation>%1 nodo degradado</translation>
+    </message>
+    <message>
+      <source>%1 degraded nodes</source>
+      <translation>%1 nodos degradados</translation>
+    </message>
+    <message>
+      <source>%1 down subsystem</source>
+      <translation>%1 subsistema inactivo</translation>
+    </message>
+    <message>
+      <source>%1 down subsystems</source>
+      <translation>%1 subsistemas inactivos</translation>
+    </message>
+    <message>
+      <source>%1 degraded subsystem</source>
+      <translation>%1 subsistema degradado</translation>
+    </message>
+    <message>
+      <source>%1 degraded subsystems</source>
+      <translation>%1 subsistemas degradados</translation>
     </message>
     <message>
       <source>%1 lost</source>
@@ -22741,6 +22797,10 @@ Se guarda en el modelo; la simulación no cambia.</translation>
       <translation>Hallazgos del Advisor dentro de esta jerarquía</translation>
     </message>
     <message>
+      <source>The hierarchy itself is up. The path through it is down.</source>
+      <translation>La jerarquía en sí funciona. La ruta que la atraviesa está inactiva.</translation>
+    </message>
+    <message>
       <source>No flow recorded for what this link feeds: flow is recorded at capacity nodes.</source>
       <translation>No se registró flujo para lo que alimenta este enlace: el flujo se registra en los nodos de capacidad.</translation>
     </message>
@@ -26281,6 +26341,18 @@ Keep going with %2?</source>
       <translation>El lienzo muestra la fase %1</translation>
     </message>
     <message>
+      <source>Go to %1</source>
+      <translation>Ir a %1</translation>
+    </message>
+    <message>
+      <source>Hierarchy path: %1</source>
+      <translation>Ruta de la jerarquía: %1</translation>
+    </message>
+    <message>
+      <source>Hierarchy %1</source>
+      <translation>Jerarquía %1</translation>
+    </message>
+    <message>
       <source>Entered in %1; saved in the model's native time unit</source>
       <translation>Introducido en %1; guardado en la unidad de tiempo propia del modelo</translation>
     </message>
@@ -26635,10 +26707,6 @@ Se guarda en el modelo; la simulación no cambia.</translation>
     <message>
       <source>%1 Showing the first %2 of %3 picked: this chart draws at most %4.</source>
       <translation>%1 Se muestran los primeros %2 de los %3 elegidos: este gráfico dibuja como máximo %4.</translation>
-    </message>
-    <message>
-      <source>Go to %1</source>
-      <translation>Ir a %1</translation>
     </message>
     <message>
       <source>%1 of %2 must work: the group survives %3 failures at once.</source>
@@ -27071,10 +27139,6 @@ SE RESTABLECERÁ A INDEPENDIENTE al eliminar.
     <message>
       <source>Node %1</source>
       <translation>Nodo %1</translation>
-    </message>
-    <message>
-      <source>Hierarchy %1</source>
-      <translation>Jerarquía %1</translation>
     </message>
     <message>
       <source>Event %1</source>
