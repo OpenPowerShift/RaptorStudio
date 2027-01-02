@@ -76,7 +76,7 @@ def _metric_kind(name: str) -> str:
     key = _metric_key(name)
     if key in _TIME_METRICS:
         return "time"
-    if key in _COST_METRICS:
+    if key in _COST_METRICS or key.startswith("cost:"):
         return "cost"
     if key in _COUNT_METRICS:
         return "count"

@@ -1132,6 +1132,8 @@ def run(
     per_run_path = runs_dir / "per_run.json"
     starts: list[int] = []
     ends: list[int] = []
+    from raptor.api.cost_lines import Collector
+    cost_totals = Collector()
     with open(per_run_path, "wb") as out:
         out.write(b"[")
         for i, rd in enumerate(report_data):
@@ -1140,7 +1142,9 @@ def run(
             starts.append(out.tell())
             out.write(json.dumps(_rd_to_dict(rd)).encode("utf-8"))
             ends.append(out.tell())
+            cost_totals.add(rd.cost)
         out.write(b"]")
+    cost_totals.write(runs_dir)
     per_run = PerRunRows(per_run_path, starts, ends)
     from raptor.api.results import node_flows
     flows = node_flows(report_data)

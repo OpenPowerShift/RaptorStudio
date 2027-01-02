@@ -8,7 +8,7 @@ from typing import Any
 
 from raptor.cli import exitcodes as X
 from raptor.cli.common import (
-    add_run_options, eprint, emit_json, open_model, parse_duration,
+    add_cost_lines, add_run_options, eprint, emit_json, open_model, parse_duration,
     job_count, positive_int, refuse_precision, require_runnable,
     resolve_metrics, save_model_back, seed_arg, staged_output, warn_cut_short,
     workspace_for, write_bytes, write_text,
@@ -35,7 +35,8 @@ def add_parser(sub: Any) -> None:
                         "a grid")
     s.add_argument("--metric", action="append", metavar="NAME",
                    help="metric(s) to tabulate (default Availability); "
-                        "repeatable")
+                        "Cost:NAME is the cost of one resource, spare pool, "
+                        "block, event or hierarchy; repeatable")
     s.add_argument("-f", "--format", choices=("text", "json", "csv"),
                    default="text")
     add_run_options(s)
@@ -47,7 +48,9 @@ def add_parser(sub: Any) -> None:
                     "metric by metric.")
     c.add_argument("models", nargs="+", metavar="MODEL")
     c.add_argument("--metric", action="append", metavar="NAME",
-                   help="compare this metric (repeatable; default Availability)")
+                   help="compare this metric (repeatable; default Availability); "
+                        "Cost:NAME is the cost of one resource, spare pool, "
+                        "block, event or hierarchy")
     c.add_argument("--by-hierarchy", action="store_true",
                    help="also compare each top-level hierarchy's share of "
                         "downtime (runs attribution, so it is slower)")
@@ -364,6 +367,7 @@ def sweep_command(args: Any) -> int:
             ws, mid, variants, num_runs=None, workers=args.jobs,
             timeout_s=parse_duration(args.timeout), seed=args.seed,
             progress=_progress("sweep"), validated=True)
+        add_cost_lines(ws, res, metrics, "--metric")
     metrics = _known_metrics(metrics, res)
     names = [p for p, _ in varies]
     rows: list[dict[str, Any]] = []
@@ -477,6 +481,7 @@ def compare_command(args: Any) -> int:  # noqa: PLR0912
                     values.append(float((row or {}).get("dtci", {}).get("mean") or 0.0))
                 hierarchy_rows.append({"hierarchy": path, "values": values,
                                        "delta": [v - values[0] for v in values]})
+        add_cost_lines(ws, entries, metrics, "--metric")
     metrics = _known_metrics(metrics, entries)
     base = entries[0]
     rows: list[dict[str, Any]] = []

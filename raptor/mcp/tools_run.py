@@ -1052,6 +1052,11 @@ async def compare_models(
     `no_clear_best` with the entries it cannot separate, and `warnings`
     says so.  `warnings` also notes entries made from different numbers of
     runs.
+
+    `metrics` limits the table to these names. `Cost:<name>` is the total
+    cost of one resource, spare pool, block, event or hierarchy, for example
+    `Cost:Crane` (`Cost:resource:Crane` when several kinds share the name);
+    it needs cost analysis and is left out unless you name it.
     """
     ws = context.workspace()
     from raptor.api.analyse import compare
@@ -1110,7 +1115,8 @@ async def sweep_parameter(
     `warnings` says so.  `monotonic` looks at the first swept metric and
     treats a flat or single-row series as monotonic; `all_rows_identical`
     needs at least two rows.  Concurrent sweeps are serialised, so two in
-    one batch both succeed.
+    one batch both succeed.  `metrics` takes `Cost:<name>` too, as
+    `compare_models` does.
     """
     ws = context.workspace()
     from raptor.api.analyse import sweep

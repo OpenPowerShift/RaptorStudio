@@ -1320,7 +1320,8 @@ Configure sparing for a block.
 
 mode: 'infinite' (default), 'custom', or 'pool'. `spare_pool` is
 required for mode='pool' and must name an existing pool (create one
-with `manage_spare_pools`).
+with `manage_spare_pools`). `spare_pool` is the name the model file
+uses; `pool` is accepted for it too.
 stock: initial spare count; restock_every: restock interval (hours);
 emergency: emergency shipping time (hours); slo: stock level order.
 With mode='pool' the POOL's stock and restock interval govern; the
@@ -1335,6 +1336,7 @@ Returns {applied, warnings}.
 | `level` | integer \| null | no | `null` | — |
 | `mode` | string | no | `infinite` | `infinite`, `custom`, `pool` |
 | `model_id` | string | yes | — | — |
+| `pool` | string \| null | no | `null` | — |
 | `quantity` | integer \| null | no | `null` | — |
 | `restock_every` | number \| null | no | `null` | — |
 | `selector` | string | yes | — | — |
@@ -1346,8 +1348,9 @@ Returns {applied, warnings}.
 Parameter notes:
 
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
+- `pool` — `spare_pool` is the name the model file uses; `pool` is accepted for it too. stock: initial spare count; restock_every: restock interval (hours); emergency: emergency shipping time (hours); slo: stock level order.
 - `selector` — One element: its name, or Kind:id such as Block:3, Node:2, Event:1, Hier:4 or Link:7.
-- `spare_pool` — `spare_pool` is required for mode='pool' and must name an existing pool (create one with `manage_spare_pools`). stock: initial spare count; restock_every: restock interval (hours); emergency: emergency shipping time (hours); slo: stock level order.
+- `spare_pool` — `spare_pool` is required for mode='pool' and must name an existing pool (create one with `manage_spare_pools`).
 - `stock` — With mode='pool' the POOL's stock and restock interval govern; the block's own `stock` only applies to mode='custom'.
 
 **Returns**
@@ -2917,7 +2920,7 @@ model already had (a file written elsewhere) does not block other edits.
 Parameter notes:
 
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
-- `patch` — Field -> value. Friendly names by element kind (the .rbd file's column names and indexed forms such as repair_params[0] also work) -- Block: add_done, amount_exhausted, amt_exhausted, arrive, arrive_every, def_dep_state_idle, dep_fail, dep_idle, dep_nothing, dep_num, dep_pm, dep_pm_thresh, dep_type, dependency_num, dependency_type, done_fixed, done_per_time, duty, duty_cycle, emer_ship_cost, emer_shipping, emer_time, emergency, emertime, eso, fail_dist, fail_params, fail_stream, fdist, fparams, fstream, gd_limit, gd_rate, gd_type, growth_decay_limit, growth_decay_rate, growth_decay_type, id, idle, idle_cost, initial, initial_cost, level, name, new_sp, new_spares, newsp, num_res, num_resources, parent, per_spare, per_spare_cost, pm_cost, pm_dist, pm_duration_dist, pm_fail_reset, pm_fixed_cost, pm_freq, pm_hold_cost, pm_mis_defer, pm_params, pm_refresh, pm_req_defer, pm_resources_needed, pm_spare, pm_stagger_time, pm_trig, pm_trigger, pm_triggered, pmfreq, post_dist, post_ldt_dist, post_ldt_params, post_params, pre_dist, pre_ldt_dist, pre_ldt_params, pre_params, quan, quantity, rdist, rep_fixed, rep_fixed_cost, rep_hold, rep_hold_cost, rep_per_time, rep_per_time_cost, repair_dist, repair_params, repair_resources_needed, repair_stream, res1_pm_rep, res1_rep, resource1_name, resource_name, restock_every, restoration_factor, restoration_type, restore_factor, restore_type, rparams, rso, rstream, running, running_cost, sb_stress, sim_start, simstart, slo, slo_time, slotime, sp_type, spare_pool, spare_pool_name, spare_type, sparing_type, standby, standby_cost, standby_stress, start_age, stock, uses_phasing, uses_pm, usespm, x, y; Node: autos, check_autos_first, cold, cold_standby, dep_num, dep_type, div_flow, full_flow, id, k, k_star, kstar, n, name, ntype, out, parent, phases, pr, priority_return, rep_cap, rep_na, report_capacity, report_node_anal, type, uses_phasing, x, y; Event: dist, distro, fail_dist, fail_stream, id, init_cost, name, op_cost, parent, phasing, prob, rep_cost, uses_phasing, x, y; Hier: id, in_id, level, name, out_id, parent, phs, uses_phasing, x, y; Link: a_prob, aprob, auto, auto_time, cap_pri, cappri, cold_pri, coldpri, from_type, id, man, man_time, max_flow, maxflow, nom_flow, nomflow, parent, probability, to_type; System: capacity, capacity_analysis, cost, cost_analysis, flowGenerated, flow_generated, flowgenerated, graphics, gy_threshold, lost_cost, node_anal_type, num_runs, red_cost, run_length, start_stats, sys_streams, system_streams, term, term_condition, term_type, termination, termination_type, units, weak_analysis, weak_link, yr_threshold
+- `patch` — Field -> value. Friendly names by element kind (the .rbd file's column names and indexed forms such as repair_params[0] also work) -- Block: add_done, amount_exhausted, amt_exhausted, arrive, arrive_every, def_dep_state_idle, dep_fail, dep_idle, dep_nothing, dep_num, dep_pm, dep_pm_thresh, dep_type, dependency_num, dependency_type, done_fixed, done_per_time, duty, duty_cycle, emer_ship_cost, emer_shipping, emer_time, emergency, emertime, eso, fail_dist, fail_params, fail_stream, fdist, fparams, fstream, gd_limit, gd_rate, gd_type, growth_decay_limit, growth_decay_rate, growth_decay_type, id, idle, idle_cost, initial, initial_cost, level, name, new_sp, new_spares, newsp, num_res, num_resources, parent, per_spare, per_spare_cost, pm_cost, pm_dist, pm_duration_dist, pm_fail_reset, pm_fixed_cost, pm_freq, pm_hold_cost, pm_mis_defer, pm_params, pm_refresh, pm_req_defer, pm_resources_needed, pm_spare, pm_stagger_time, pm_trig, pm_trigger, pm_triggered, pmfreq, pool, post_dist, post_ldt_dist, post_ldt_params, post_params, pre_dist, pre_ldt_dist, pre_ldt_params, pre_params, quan, quantity, rdist, rep_fixed, rep_fixed_cost, rep_hold, rep_hold_cost, rep_per_time, rep_per_time_cost, repair_dist, repair_params, repair_resources_needed, repair_stream, res1_pm_rep, res1_rep, resource1_name, resource_name, restock_every, restoration_factor, restoration_type, restore_factor, restore_type, rparams, rso, rstream, running, running_cost, sb_stress, sim_start, simstart, slo, slo_time, slotime, sp_type, spare_pool, spare_pool_name, spare_type, sparing_type, standby, standby_cost, standby_stress, start_age, stock, uses_phasing, uses_pm, usespm, x, y; Node: autos, check_autos_first, cold, cold_standby, dep_num, dep_type, div_flow, full_flow, id, k, k_star, kstar, n, name, ntype, out, parent, phases, pr, priority_return, rep_cap, rep_na, report_capacity, report_node_anal, type, uses_phasing, x, y; Event: dist, distro, fail_dist, fail_stream, id, init_cost, name, op_cost, parent, phasing, prob, rep_cost, uses_phasing, x, y; Hier: id, in_id, level, name, out_id, parent, phs, uses_phasing, x, y; Link: a_prob, aprob, auto, auto_time, cap_pri, cappri, cold_pri, coldpri, from_type, id, man, man_time, max_flow, maxflow, nom_flow, nomflow, parent, probability, to_type; System: capacity, capacity_analysis, cost, cost_analysis, flowGenerated, flow_generated, flowgenerated, graphics, gy_threshold, lost_cost, node_anal_type, num_runs, red_cost, run_length, start_stats, sys_streams, system_streams, term, term_condition, term_type, termination, termination_type, units, weak_analysis, weak_link, yr_threshold
 - `selector` — `selector` is an element name, 'Block:N' / 'Node:N' / 'Event:N', a link ('Link:N', which carries capacity: `nom_flow`, `max_flow`, `cap_pri`), or an auxiliary row by name ('Pool:RackSpares', 'Resource:Crew', 'Trigger:Storm', 'Phase:Summer' -- the bare name works too).
 
 **Returns**
@@ -4478,6 +4481,11 @@ and the two print differently; otherwise it is listed in
 says so.  `warnings` also notes entries made from different numbers of
 runs.
 
+`metrics` limits the table to these names. `Cost:<name>` is the total
+cost of one resource, spare pool, block, event or hierarchy, for example
+`Cost:Crane` (`Cost:resource:Crane` when several kinds share the name);
+it needs cost analysis and is left out unless you name it.
+
 **Parameters**
 
 | Parameter | Type | Required | Schema default | Enum / allowed values |
@@ -5462,7 +5470,8 @@ carries the `run_id` and the `runs` count that produced it.  Returns
 `warnings` says so.  `monotonic` looks at the first swept metric and
 treats a flat or single-row series as monotonic; `all_rows_identical`
 needs at least two rows.  Concurrent sweeps are serialised, so two in
-one batch both succeed.
+one batch both succeed.  `metrics` takes `Cost:<name>` too, as
+`compare_models` does.
 
 **Parameters**
 
@@ -5481,6 +5490,7 @@ one batch both succeed.
 Parameter notes:
 
 - `field` — `field` may be a friendly field or an indexed form like `repair_params[0]`.
+- `metrics` — `metrics` takes `Cost:<name>` too, as `compare_models` does.
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
 - `num_runs` — `num_runs` is the runs per value; left out, the model's own number of runs is used, lowered to the server's `--max-runs` when that is less (`warnings` says so).
 - `seed` — `seed`, `workers` (default 1) and `timeout_s` (for the whole sweep; a value it left no time for has `runs` 0 and no metrics) are as for `simulate`, except that every value is run with one seed, and a model saved with "New each run" keeps the engine's fixed seeds here.

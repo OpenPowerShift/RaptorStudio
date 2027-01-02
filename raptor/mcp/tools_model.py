@@ -1935,6 +1935,7 @@ def configure_sparing(
     selector: str,
     mode: Literal["infinite", "custom", "pool"] = "infinite",
     spare_pool: str | None = None,
+    pool: str | None = None,
     stock: int | None = None,
     restock_every: float | None = None,
     emergency: float | None = None,
@@ -1947,7 +1948,8 @@ def configure_sparing(
 
     mode: 'infinite' (default), 'custom', or 'pool'. `spare_pool` is
     required for mode='pool' and must name an existing pool (create one
-    with `manage_spare_pools`).
+    with `manage_spare_pools`). `spare_pool` is the name the model file
+    uses; `pool` is accepted for it too.
     stock: initial spare count; restock_every: restock interval (hours);
     emergency: emergency shipping time (hours); slo: stock level order.
     With mode='pool' the POOL's stock and restock interval govern; the
@@ -1956,6 +1958,12 @@ def configure_sparing(
     """
     context.require_write()
     ws = context.workspace()
+    if pool is not None:
+        if spare_pool not in (None, pool):
+            raise ValueError(
+                f"spare_pool={spare_pool!r} and pool={pool!r} are two names "
+                "for one setting; give one of them")
+        spare_pool = pool
     if mode == "pool":
         if not spare_pool:
             raise ValueError("mode='pool' requires spare_pool")

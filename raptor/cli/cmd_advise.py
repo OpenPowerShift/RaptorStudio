@@ -7,7 +7,7 @@ from typing import Any
 
 from raptor.cli import exitcodes as X
 from raptor.cli.common import (
-    RUN_TIMEOUT, check_play_path, emit_json, eprint, job_count, open_model,
+    RUN_TIMEOUT, add_set_options, check_play_path, emit_json, eprint, job_count, open_model,
     seed_arg, staged_output, workspace_for)
 from raptor.cli.exitcodes import CliError
 from raptor.core.run_experiment import IMPORTANCE_MODES
@@ -194,6 +194,7 @@ def add_parser(sub: Any) -> None:  # noqa: PLR0915 - one flag per statement
                    help="progress on stderr: set-up, replications and the "
                         "attribution replay (json: one object per line)")
     e.add_argument("-f", "--format", choices=("text", "json"), default="text")
+    add_set_options(e)
     e.set_defaults(func=explain_command)
 
 
@@ -384,9 +385,9 @@ def explain_command(args: Any) -> int:  # noqa: C901, PLR0912, PLR0915 - one com
                        "holds the run", X.USAGE)
     with workspace_for(args.workspace) as ws:
         mid = open_model(ws, args.model)
-        _check_scope(ws.get(mid).rbd, args.scope, chart_name)
         from raptor.cli.runopts import apply_run_options
         apply_run_options(ws, mid, args)
+        _check_scope(ws.get(mid).rbd, args.scope, chart_name)
         if not targets:
             # the target the Charts tab saved in the model, as the window uses
             saved = (getattr(ws.get(mid).rbd, "targets", None) or {}).get("availability")

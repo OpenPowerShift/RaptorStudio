@@ -286,6 +286,7 @@
    "level",
    "mode",
    "model_id",
+   "pool",
    "quantity",
    "restock_every",
    "selector",
