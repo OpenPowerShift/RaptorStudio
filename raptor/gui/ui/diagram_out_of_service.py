@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QGraphicsItem, QGraphicsPathItem,
                                QGraphicsPolygonItem, QGraphicsSimpleTextItem)
 
 from raptor.core.fileio import out_of_service as oos
+from raptor.gui.widgets.wrapped_tip import wrap_tooltips
 
 COLOURS = {"cut": "#c62828", "linked": "#00897b"}
 TIPS = {"cut": "Out of service: CUT — down for the whole run, its path is broken. "
@@ -143,6 +144,7 @@ def add_submenu(view: Any, menu: Any, targets: list[tuple[str, int]]) -> None:
     current = {oos.states(rbd).get(oos.key(k, o)) for k, o in targets} if rbd else {None}
     sub = menu.addMenu("Out of Service")
     sub.setToolTipsVisible(True)
+    wrap_tooltips(sub)
     for label, state in STATE_LABELS:
         act = sub.addAction(label)
         act.setCheckable(True)

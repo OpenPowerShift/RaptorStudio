@@ -21,6 +21,7 @@ from PySide6.QtWidgets import QMenu
 
 from raptor.gui.i18n import tr, translate_source
 from raptor.gui.resources.design_tokens import active_colour
+from raptor.gui.widgets.wrapped_tip import wrap_tooltips
 
 
 class DockMenu(QMenu):
@@ -32,6 +33,7 @@ class DockMenu(QMenu):
         self.edge = edge
         self.setObjectName("DockMenu")
         self.setToolTipsVisible(True)
+        wrap_tooltips(self)
         self._rows: dict[Any, QAction] = {}
         #: The other side, for a side dock.
         self._target = {"left": "right", "right": "left"}.get(edge, "")

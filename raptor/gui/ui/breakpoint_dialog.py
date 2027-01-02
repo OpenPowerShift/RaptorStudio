@@ -38,6 +38,7 @@ from raptor.gui.ui.expr_editor import ExpressionEdit, state_swatch_icon
 from raptor.gui.ui.modality import fit_dialog
 from raptor.gui.ui.element_picker import searchable
 from raptor.gui.widgets.hierarchy_picker import HierarchyTreePicker
+from raptor.gui.widgets.wrapped_tip import wrap_tooltips
 
 
 def _kind_label(kind: ElementKind) -> str:
@@ -1797,6 +1798,7 @@ class BreakpointDialog(QDialog):
                         else f"{label} ({canonical})"
                     add_state_action(family, canonical, text)
             menu.setToolTipsVisible(True)
+            wrap_tooltips(menu)
             if multi:
                 menu.addSeparator()
                 apply = menu.addAction(tr("Apply"))

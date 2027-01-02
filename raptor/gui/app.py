@@ -97,20 +97,22 @@ def _configure_debug_tracing() -> None:
 def _enable_crash_backtrace() -> None:
     """Turn on `faulthandler` for the normal (non-`--debug`) launch.
 
-    It writes to stderr, but a windowless launch has none (`sys.stderr` is
-    None) and `faulthandler.enable()` then raises "RuntimeError: sys.stderr is
-    None" -- which stopped `raptor-studio.exe` from starting at all. There the
-    backtrace goes to the debug log file instead, and a failure to set it up
-    is never fatal: a crash backtrace is a nicety, not a reason to not start.
+    The backtrace goes to a file of this session (`raptor.gui.crash_log`),
+    because a start from a desktop icon has no terminal. Where that file
+    cannot be made it goes to stderr, if there is one: a windowless launch
+    has none (`sys.stderr` is None). A failure to set it up is never fatal:
+    a crash backtrace is a nicety, not a reason to not start.
     """
     if faulthandler.is_enabled():
         return
+    from raptor.gui import crash_log
     try:
-        if sys.stderr is not None:
+        try:
+            crash_log.start()
+        except OSError:
+            if sys.stderr is None:
+                raise
             faulthandler.enable(all_threads=True)
-        else:
-            fault_fd = open(_debug_log_path(), "a")  # noqa: SIM115 -- faulthandler keeps writing to it until exit
-            faulthandler.enable(file=fault_fd, all_threads=True)
     except (RuntimeError, OSError, ValueError):
         logging.getLogger("raptor.gui").warning(
             "crash backtraces are not available", exc_info=True)
@@ -492,9 +494,9 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
     from raptor.gui.ui import settings as _settings
     _palette.set_active(str(_settings.get("appearance/chart_palette", _palette.DEFAULT)))
     _install_excepthook()
-    # A native crash (segfault) prints the Python stack of every thread
-    # to the terminal, always -- not only under --debug -- so a report of
-    # "core dumped" comes with where it happened.
+    # A native crash (segfault) writes the Python stack of every thread to
+    # a file, always -- not only under --debug -- so a report of "core
+    # dumped" comes with where it happened.
     _enable_crash_backtrace()
 
     interrupt_pump = _start_interrupt_pump()  # noqa: F841 -- lives until the loop ends

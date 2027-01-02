@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from raptor.gui import i18n
 from raptor.gui.ui.qtcompat import req
+from raptor.gui.widgets.wrapped_tip import wrap_tooltips_in
 
 import os
 from typing import Any, cast
@@ -539,6 +540,7 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         finally:
             self._populating = was
         self._translate_ui(self._tabs.widget(index))
+        wrap_tooltips_in(req(self._tabs.widget(index)))
         self._apply_read_only()
         from raptor.gui.ui.inspector_common import explain_spin_refusals
         explain_spin_refusals(req(self._tabs.widget(index)), self.validation_failed.emit)
@@ -622,6 +624,7 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         # A block builds only the shown page (in `_run_deferred`); every
         # other kind has built all of them by now.
         self._translate_ui(None if self._tab_kind == "block" else self._tabs)
+        wrap_tooltips_in(self._tabs)
         # Pages were just rebuilt for this selection: re-apply the
         # read-only lock to the new fields (tab strip itself stays
         # clickable -- see set_read_only).

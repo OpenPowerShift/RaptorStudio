@@ -80,7 +80,9 @@ def add_help_button(
     looks the same, is in the same corner and opens the page F1 opens.
     """
     from raptor.gui.ui.context_help_qt import ensure_context_help_shortcut
+    from raptor.gui.widgets.wrapped_tip import keep_tooltips_wrapped
     ensure_context_help_shortcut(dlg)
+    keep_tooltips_wrapped(dlg)
     button = HelpButton(dlg)
     if isinstance(row, QBoxLayout):
         row.insertWidget(0, button, 0, Qt.AlignmentFlag.AlignVCenter)

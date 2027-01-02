@@ -125,8 +125,10 @@ WARNING: Loss of data, or private information that you cannot take back.
 === Reading with assistive technology
 
 The text can be selected, searched and enlarged, and the bookmarks follow the
-headings. Colour never carries a meaning alone. The PDF is not tagged, so a
-screen reader may not announce tables and figures well. The
+headings. The document says that it is in English, so a screen reader can
+choose the right voice. Colour never carries a meaning alone. The PDF is not
+tagged, because the program that makes it cannot write tags, so a screen
+reader may not announce tables and figures well. The
 link:{manual-site-url}[documentation site] has the same content with full
 headings, tables and descriptions of the figures, and is the better choice with
 a screen reader.

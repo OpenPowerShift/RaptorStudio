@@ -3,7 +3,8 @@
 
 Asciidoctor's ``--strict`` build finds broken links and missing images.  This
 looks at the finished pages instead: is there a contents list, does the cover
-say which version it is, did any markup get printed, is a page nearly empty.
+say which version it is, did any markup get printed, is a page nearly empty,
+does the document declare its language.
 
 Usage::
 
@@ -53,6 +54,16 @@ def pages_with_images(pdf: Path) -> set[int]:
     return {int(row.split()[0]) for row in rows if row.strip()}
 
 
+def document_language(pdf: Path) -> str | None:
+    """The language that the PDF's catalog declares (`/Lang (en)`)."""
+    for body in re.findall(rb"\bobj\b(.*?)\bendobj\b", pdf.read_bytes(),
+                           re.DOTALL):
+        if re.search(rb"/Type\s*/Catalog\b", body):
+            found = re.search(rb"/Lang\s*\(([\w-]+)\)", body)
+            return found[1].decode("ascii") if found else None
+    return None
+
+
 def body_words(page: str) -> int:
     """Words on the page apart from the running header and footer."""
     lines = [line for line in page.splitlines() if line.strip()]
@@ -91,6 +102,8 @@ def main() -> int:
     args = parser.parse_args()
     pages = page_texts(args.pdf)
     faults = find_faults(pages, pages_with_images(args.pdf), args.version)
+    if document_language(args.pdf) is None:
+        faults.append("the document does not declare its language")
     for fault in faults:
         print(fault)
     print(f"{len(pages)} pages, {len(faults)} faults")

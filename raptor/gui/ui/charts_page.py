@@ -63,6 +63,7 @@ from raptor.gui.ui.flow_layout import FlowLayout
 from raptor.gui.ui.hierarchy_tree_popup import HierarchyTreePopup
 from raptor.gui.ui.partial_results import PARTIAL_REFRESH
 from raptor.gui.ui.preview_note import PreviewNote
+from raptor.gui.widgets.wrapped_tip import wrap_tooltips
 
 _KEY = Qt.ItemDataRole.UserRole
 _GROUP = Qt.ItemDataRole.UserRole + 1
@@ -599,6 +600,7 @@ class ChartsPage(QWidget):
         self.export_menu.addSeparator()
         self.page_menu = self.export_menu.addMenu("Page size")
         self.page_menu.setToolTipsVisible(True)
+        wrap_tooltips(self.page_menu)
         group = QActionGroup(self.page_menu)
         self.page_actions: dict[str, QAction] = {}
         for key, text in chart_export.PAGE_CHOICES:

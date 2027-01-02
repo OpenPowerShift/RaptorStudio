@@ -58,7 +58,14 @@ module RaptorStudioManual
       @destination_pages = {}
       super
       ink_page_references
+      declare_language doc
       nil
+    end
+
+    # Asciidoctor PDF reads `:lang:` for its own words only.  A screen reader
+    # takes the language to read in from the catalog.
+    def declare_language doc
+      state.store.root.data[:Lang] = ::PDF::Core::LiteralString.new (doc.attr 'lang', 'en')
     end
 
     # -- openers ----------------------------------------------------------

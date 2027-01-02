@@ -16,6 +16,7 @@
         "raptor/gui/ui/live_frames.py",
         "raptor/gui/taskbar.py",
         "raptor/gui/recovery.py",
+        "raptor/gui/crash_log.py",
         "raptor/gui/out_of_service_text.py",
         "raptor/gui/ui/export_files.py",
         "raptor/gui/ui/report_job.py",
