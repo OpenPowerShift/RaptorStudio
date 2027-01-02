@@ -89,16 +89,20 @@ def start() -> Path:
     where = folder()
     tidy(where)
     now = datetime.datetime.now()
-    path = where / f"crash-{now:%Y%m%d-%H%M%S}-{os.getpid()}.log"
+    # Joined, not f-strings: those are collected for translation, and neither
+    # the name nor the heading is text of the interface.
+    path = where / "-".join(
+        ("crash", now.strftime("%Y%m%d-%H%M%S"), str(os.getpid()) + ".log"))
     handle = open(path, "x", encoding="utf-8")  # noqa: SIM115 - faulthandler writes to it until exit
     try:
         _hold(handle)
     except OSError:
         pass                    # no locks on this file system
-    handle.write(f"RAPTOR Studio {__version__}\n"
-                 f"Python {platform.python_version()}, {platform.platform()}\n"
-                 f"Started {now.isoformat(timespec='seconds')}\n"
-                 + _END_OF_HEADING)
+    handle.writelines((
+        "RAPTOR Studio ", __version__, "\n",
+        "Python ", platform.python_version(), ", ", platform.platform(), "\n",
+        "Started ", now.isoformat(timespec="seconds"), "\n",
+        _END_OF_HEADING))
     handle.flush()
     faulthandler.enable(file=handle, all_threads=True)
     atexit.register(finish, path, handle, os.getpid())
