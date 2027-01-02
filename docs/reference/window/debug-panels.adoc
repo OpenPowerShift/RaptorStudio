@@ -175,13 +175,16 @@ refer to it.
 
 Failure Effects View is a mode, not a run: the model is shown all-operating,
 with no samples drawn. Click a block to fail it, click it again to put it back.
+
 An element a dependency has forced to fail, idle or into maintenance is drawn
 hatched. Clicking a hatched block cycles through the outcomes its dependency
 allows, and repairs it if there is no other. *Repair* in its right-click menu
 repairs it at once, and the element it depends on stays failed: a dependency
 starts a failure or maintenance, but does not hold it
 (<<inspector-dependency>>). Only an Idle block waits for the element it
-depends on. A Linked element gets a teal outer frame around it; a Cut element shows
+depends on.
+
+A Linked element gets a teal outer frame around it; a Cut element shows
 a red X on its links at the boundary rather than a badge over its text. On a
 phased block, under- and over-stress add a small chevron outside the lower or
 upper edge.

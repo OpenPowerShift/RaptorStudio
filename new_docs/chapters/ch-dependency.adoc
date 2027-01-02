@@ -224,7 +224,7 @@ until its master works again. A failure is only _started_ by the master, at
 the moment when the master goes down. The dependent block then has its own
 repair, and can work again while its master is still down. *PM %* works in the
 same way as *Failure %*. Such a dependency is called *edge-triggered*.
-<<sec-switching-time>> uses it.
+<<ch-capacity>> uses it.
 ====
 
 *Going further* shows the steps to make a dependency yourself. Now test
