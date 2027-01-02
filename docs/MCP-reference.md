@@ -1394,6 +1394,10 @@ use them when no target is passed.  They never change the simulation.
 `currency` ("$", "€", "AUD"; at most 8 characters, "" resets to the
 default "$") is printed in front of money in the cost charts, the Story
 and the report; it never changes a cost.
+`fixed_costs` ({"Insurance": 40000}) are amounts paid each year whatever
+fails; the whole object is replaced, and {} clears it. They need no new
+run. The Grand total leaves them out: read `get_table(
+"results.fixed_costs")` for the total with them.
 Returns {applied, previous}.
 
 **Parameters**
@@ -1406,6 +1410,7 @@ Returns {applied, previous}.
 | `cost` | boolean \| null | no | `null` | — |
 | `currency` | string \| null | no | `null` | — |
 | `display_unit` | string \| null | no | `null` | — |
+| `fixed_costs` | object<string, number> \| null | no | `null` | — |
 | `flow_generated` | number \| null | no | `null` | — |
 | `gy_threshold` | number \| null | no | `null` | — |
 | `model_id` | string | yes | — | — |
@@ -1423,6 +1428,7 @@ Parameter notes:
 - `availability_target` — `availability_target` and `capacity_target` (fractions, e.g. 0.995; 0 clears) are the result targets the Charts tab saves in the model: `run_chart` and `run_story` use them when no target is passed.
 - `capacity_target` — `availability_target` and `capacity_target` (fractions, e.g. 0.995; 0 clears) are the result targets the Charts tab saves in the model: `run_chart` and `run_story` use them when no target is passed.
 - `currency` — `currency` ("$", "€", "AUD"; at most 8 characters, "" resets to the default "$") is printed in front of money in the cost charts, the Story and the report; it never changes a cost.
+- `fixed_costs` — `fixed_costs` ({"Insurance": 40000}) are amounts paid each year whatever fails; the whole object is replaced, and {} clears it.
 - `flow_generated` — Configure system-level simulation settings. termination: what ends a run: 'TimeSim' (a time), 'FailSim' (a number of system failures) or 'CycleSim' (a number of cycles). run_length: the time (hours unless `units` says otherwise), failures or cycles that `termination` counts. display_unit overrides…
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
 - `num_runs` — Replications (trials). Leave out to use the model's own setting.

@@ -354,6 +354,13 @@ def build_schema() -> dict[str, Any]:
                                      "maximum": 1},
                     "capacity": {"type": "number", "exclusiveMinimum": 0,
                                  "maximum": 1}}},
+            "fixed_costs": {
+                "type": "object",
+                "description": "Costs paid each year whatever fails, as "
+                               "amounts a year by name. For reporting: the "
+                               "simulation and the Grand total leave them "
+                               "out.",
+                "additionalProperties": {"type": "number"}},
             "out_of_service": {
                 "type": "object",
                 "description": "Elements taken out of service for a what-if, "

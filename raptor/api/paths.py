@@ -191,13 +191,18 @@ def parse_path(text: str) -> ParsedPath:  # noqa: C901
         if not rest:
             raise PathError(f"{kind}: needs a name")
         return ParsedPath("rate", rest, "")
+    if kind == "fixed-cost":
+        if not rest.strip():
+            raise PathError("fixed-cost: needs a name")
+        return ParsedPath(kind, rest.strip(), "")
     if kind in _AUX_KINDS:
         return _parse_aux(kind, rest, text)
     if kind not in _ELEMENT_KINDS:
         raise PathError(
             f"unknown kind {kind!r} in {text!r}; use one of "
             f"{', '.join(sorted(_ELEMENT_KINDS))}, "
-            f"{', '.join(sorted(_AUX_KINDS))}, system or expression")
+            f"{', '.join(sorted(_AUX_KINDS))}, system, fixed-cost or "
+            f"expression")
     if "." not in rest:
         raise PathError(
             f"path {text!r} needs a field after the element, "
@@ -289,6 +294,13 @@ def apply_assignment(workspace: Workspace, model_id: str, text: str) -> dict:
         res = rates.update_rate(workspace, model_id, p.selector,
                                 str(value_text))
         return {"path": path_text, "value": value_text, "applied": ["rate"]}
+
+    if p.kind == "fixed-cost":
+        costs = dict(getattr(workspace.get(model_id).rbd, "fixed_costs", None)
+                     or {})
+        build.configure_system(workspace, model_id,
+                               fixed_costs={**costs, p.selector: value})
+        return {"path": path_text, "value": value, "applied": ["fixed_costs"]}
 
     if p.kind in _AUX_KINDS:
         return _apply_aux(workspace, model_id, p, value, path_text)
@@ -522,6 +534,11 @@ def get_value(workspace: Workspace, model_id: str,  # noqa: C901, PLR0912
         if idx is None:
             raise PathError(f"no expression named {p.selector!r}")
         return rbd.rates[idx]
+    if p.kind == "fixed-cost":
+        costs = getattr(rbd, "fixed_costs", None) or {}
+        if p.selector not in costs:
+            raise PathError(f"no fixed cost named {p.selector!r}")
+        return costs[p.selector]
     if p.kind in _AUX_KINDS:
         section = _AUX_KINDS[p.kind][0]
         column = aux_column(p.kind, p.field)
@@ -599,7 +616,7 @@ def help_text() -> str:
         "  kind:selector.field=value",
         "",
         "  kinds     " + ", ".join(sorted([*_ELEMENT_KINDS, *_AUX_KINDS]))
-        + ", system, expression",
+        + ", system, fixed-cost, expression",
         "  selector  an element name (spaces and dots allowed) or a numeric id",
         "  field     the friendly .rbds name or the .rbd column name; the text "
         "after the last dot",
@@ -611,6 +628,7 @@ def help_text() -> str:
         "  --set node:N3.k=2",
         "  --set system.runs=200 --set system.length=8760",
         "  --set expression:MTBF=1200",
+        "  --set 'fixed-cost:Land lease=90000'   (a year; 0 removes it)",
         "",
         "system FIELDS",
         "  " + ", ".join(sorted(SYSTEM_FIELDS)),
@@ -654,6 +672,11 @@ def planned_changes(rbd: Any, texts: list[str]) -> dict[str, Any]:
     import tempfile
 
     from raptor.api import build
+
+    for text in texts:
+        if parse_path(split_assignment(text)[0]).kind == "fixed-cost":
+            raise PathError("a fixed cost does not change a run; set it with "
+                            "Fixed yearly costs in the Run panel")
 
     with tempfile.TemporaryDirectory(prefix="raptor-cells-") as scratch:
         workspace = Workspace(scratch)

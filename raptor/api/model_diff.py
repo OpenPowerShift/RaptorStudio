@@ -766,6 +766,9 @@ class _Diff:
         ta, tb = (getattr(m, "targets", None) or {} for m in (a, b))
         pairs += [(f"targets.{k}", "project", ta.get(k), tb.get(k))
                   for k in sorted(set(ta) | set(tb))]
+        fa, fb = (getattr(m, "fixed_costs", None) or {} for m in (a, b))
+        pairs += [(f"fixed_costs.{k}", "project", fa.get(k), fb.get(k))
+                  for k in sorted(set(fa) | set(fb))]
         pairs += _tag_pairs(a, b)
         changes = [{"field": f, "label": _label(f), "category": c,
                     "a": _show(x), "b": _show(y)}

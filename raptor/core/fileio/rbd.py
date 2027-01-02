@@ -295,6 +295,11 @@ class RbdFile:
     #: they do not change the model or the simulation. Legacy .rbd has no
     #: representation.
     targets: dict = field(default_factory=dict)
+    #: .rbds-only costs paid each year whatever fails, `{name: amount}`
+    #: (salaries, insurance). For reporting, like the currency: they never
+    #: change the simulation or the Grand total. Legacy .rbd has no
+    #: representation.
+    fixed_costs: dict = field(default_factory=dict)
     #: .rbds-only CURRENCY the cost charts, the Story and the report print
     #: in front of money ("$", "€", "AUD"). A presentation setting like
     #: `display_unit`: it never changes a cost or the simulation, and the

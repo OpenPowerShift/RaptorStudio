@@ -7291,5 +7291,22 @@
   "Expressions…": "Ausdrücke…",
   "Each year": "Jährlich",
   "Record at the end of each year, for the Yearly costs table: a cash flow for a net present value.": "Zeichnet am Ende jedes Jahres auf, für die Tabelle „Jährliche Kosten“: eine Zahlungsreihe für einen Kapitalwert.",
-  "Record interim cost at each year end": "Zwischenkosten am Ende jedes Jahres aufzeichnen"
+  "Record interim cost at each year end": "Zwischenkosten am Ende jedes Jahres aufzeichnen",
+  "Fixed yearly costs not supported in the .rbd format": "Feste jährliche Kosten werden im .rbd-Format nicht unterstützt",
+  "The fixed yearly costs cannot be stored in the .rbd format and will be DROPPED when the file is reopened. The Grand total is unaffected. Save as .rbds to keep them.": "Die festen jährlichen Kosten können im .rbd-Format nicht gespeichert werden und GEHEN VERLOREN, wenn die Datei erneut geöffnet wird. Die Gesamtsumme ist nicht betroffen. Speichern Sie als .rbds, um sie zu behalten.",
+  "Fixed Yearly Costs": "Feste jährliche Kosten",
+  "Costs paid each year whatever fails, such as salaries, insurance or a land lease. The results show them beside the Grand total, which leaves them out. A change needs no new run.": "Kosten, die jedes Jahr anfallen, egal was ausfällt, zum Beispiel Gehälter, Versicherung oder Pacht. Die Ergebnisse zeigen sie neben der Gesamtsumme, die sie nicht enthält. Eine Änderung braucht keinen neuen Lauf.",
+  "Amount a year": "Betrag pro Jahr",
+  "Fixed yearly costs": "Feste jährliche Kosten",
+  "Add Cost": "Kosten hinzufügen",
+  "Insurance": "Versicherung",
+  "Name of the cost": "Name der Kosten",
+  "Give each cost a name.": "Geben Sie allen Kosten einen Namen.",
+  "Total a year: %1": "Summe pro Jahr: %1",
+  "Two costs have the same name.": "Zwei Kosten haben denselben Namen.",
+  "Costs paid each year whatever fails: salaries, insurance, a lease. The results show them beside the Grand total.": "Kosten, die jedes Jahr anfallen, egal was ausfällt: Gehälter, Versicherung, Pacht. Die Ergebnisse zeigen sie neben der Gesamtsumme.",
+  "%1 a year": "%1 pro Jahr",
+  "Edit the fixed yearly costs": "Feste jährliche Kosten bearbeiten",
+  "Fixed yearly costs:": "Feste jährliche Kosten:",
+  "Fixed costs: %1 (%2 a year)   ·   Total with fixed costs: %3": "Feste Kosten: %1 (%2 pro Jahr)   ·   Summe mit festen Kosten: %3"
 }

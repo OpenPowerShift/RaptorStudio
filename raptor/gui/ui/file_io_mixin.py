@@ -1010,6 +1010,12 @@ class FileIoMixin(_Base):
                 "in the .rbd format and will be DROPPED; the dashed target "
                 "lines disappear when the file is reopened. The model and "
                 "its results are unaffected. Save as .rbds to keep them.")
+        if getattr(self._rbd, "fixed_costs", None):
+            msgbox.warning(
+                self, "Fixed yearly costs not supported in the .rbd format",
+                "The fixed yearly costs cannot be stored in the .rbd format "
+                "and will be DROPPED when the file is reopened. The Grand "
+                "total is unaffected. Save as .rbds to keep them.")
         if getattr(self._rbd, "currency", "$") not in ("", "$"):
             msgbox.warning(
                 self, "Currency not supported in the .rbd format",

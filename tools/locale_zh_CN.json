@@ -7390,5 +7390,22 @@
   "Expressions…": "表达式…",
   "Each year": "每年",
   "Record at the end of each year, for the Yearly costs table: a cash flow for a net present value.": "在每年年末记录，用于“年度成本”表：计算净现值所用的现金流。",
-  "Record interim cost at each year end": "在每年年末记录中间成本"
+  "Record interim cost at each year end": "在每年年末记录中间成本",
+  "Fixed yearly costs not supported in the .rbd format": ".rbd 格式不支持年度固定成本",
+  "The fixed yearly costs cannot be stored in the .rbd format and will be DROPPED when the file is reopened. The Grand total is unaffected. Save as .rbds to keep them.": "年度固定成本无法保存在 .rbd 格式中，重新打开文件后将丢失。总计不受影响。请另存为 .rbds 以保留。",
+  "Fixed Yearly Costs": "年度固定成本",
+  "Costs paid each year whatever fails, such as salaries, insurance or a land lease. The results show them beside the Grand total, which leaves them out. A change needs no new run.": "无论什么发生故障，每年都要支付的成本，例如工资、保险或土地租金。结果将其显示在总计旁边，总计不包含这些成本。更改后无需重新运行。",
+  "Amount a year": "年度金额",
+  "Fixed yearly costs": "年度固定成本",
+  "Add Cost": "添加成本",
+  "Insurance": "保险",
+  "Name of the cost": "成本名称",
+  "Give each cost a name.": "请为每项成本命名。",
+  "Total a year: %1": "年度合计：%1",
+  "Two costs have the same name.": "有两项成本名称相同。",
+  "Costs paid each year whatever fails: salaries, insurance, a lease. The results show them beside the Grand total.": "无论什么发生故障，每年都要支付的成本：工资、保险、租金。结果将其显示在总计旁边。",
+  "%1 a year": "每年 %1",
+  "Edit the fixed yearly costs": "编辑年度固定成本",
+  "Fixed yearly costs:": "年度固定成本：",
+  "Fixed costs: %1 (%2 a year)   ·   Total with fixed costs: %3": "固定成本：%1（每年 %2）   ·   含固定成本的合计：%3"
 }

@@ -7297,6 +7297,14 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>可用性と容量の目標は .rbd 形式に保存できないため、破棄されます。ファイルを再度開くと、破線の目標線は消えます。モデルとその結果には影響しません。保持するには .rbds で保存してください。</translation>
     </message>
     <message>
+      <source>Fixed yearly costs not supported in the .rbd format</source>
+      <translation>.rbd 形式は年間固定費に対応していません</translation>
+    </message>
+    <message>
+      <source>The fixed yearly costs cannot be stored in the .rbd format and will be DROPPED when the file is reopened. The Grand total is unaffected. Save as .rbds to keep them.</source>
+      <translation>年間固定費は .rbd 形式に保存できず、ファイルを開き直すと失われます。総計には影響しません。残すには .rbds で保存してください。</translation>
+    </message>
+    <message>
       <source>Currency not supported in the .rbd format</source>
       <translation>.rbd 形式では通貨はサポートされません</translation>
     </message>
@@ -7567,6 +7575,46 @@ Element values stay as they are, but linked elements stop following their part t
     <message>
       <source>Zoom set to %1%</source>
       <translation>ズームを %1% に設定しました</translation>
+    </message>
+    <message>
+      <source>Fixed Yearly Costs</source>
+      <translation>年間固定費</translation>
+    </message>
+    <message>
+      <source>Costs paid each year whatever fails, such as salaries, insurance or a land lease. The results show them beside the Grand total, which leaves them out. A change needs no new run.</source>
+      <translation>給与、保険、土地の賃借料など、何が故障しても毎年かかる費用です。結果では総計の横に表示され、総計には含まれません。変更しても再実行は不要です。</translation>
+    </message>
+    <message>
+      <source>Amount a year</source>
+      <translation>年額</translation>
+    </message>
+    <message>
+      <source>Fixed yearly costs</source>
+      <translation>年間固定費</translation>
+    </message>
+    <message>
+      <source>Add Cost</source>
+      <translation>費用を追加</translation>
+    </message>
+    <message>
+      <source>Insurance</source>
+      <translation>保険</translation>
+    </message>
+    <message>
+      <source>Name of the cost</source>
+      <translation>費用の名前</translation>
+    </message>
+    <message>
+      <source>Give each cost a name.</source>
+      <translation>すべての費用に名前を付けてください。</translation>
+    </message>
+    <message>
+      <source>Total a year: %1</source>
+      <translation>年間合計：%1</translation>
+    </message>
+    <message>
+      <source>Two costs have the same name.</source>
+      <translation>同じ名前の費用が 2 つあります。</translation>
     </message>
     <message>
       <source>Animating at Max — Esc pauses</source>
@@ -11815,6 +11863,10 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>時間単位ごとに Start ノードに与えられる需要。容量分析がこれをネットワーク全体に配分します。</translation>
     </message>
     <message>
+      <source>Costs paid each year whatever fails: salaries, insurance, a lease. The results show them beside the Grand total.</source>
+      <translation>何が故障しても毎年かかる費用です（給与、保険、賃借料）。結果では総計の横に表示されます。</translation>
+    </message>
+    <message>
       <source>Recording</source>
       <translation>記録</translation>
     </message>
@@ -11861,6 +11913,10 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
     <message>
       <source>Experiment — one hierarchy, isolated</source>
       <translation>実験 — 1 つの階層を分離</translation>
+    </message>
+    <message>
+      <source>%1 a year</source>
+      <translation>年間 %1</translation>
     </message>
     <message>
       <source>Preparing importance measures…</source>
@@ -13045,6 +13101,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>中間コストのサンプリング間隔</translation>
     </message>
     <message>
+      <source>Edit the fixed yearly costs</source>
+      <translation>年間固定費を編集</translation>
+    </message>
+    <message>
       <source>Record interim cost at each year end</source>
       <translation>各年の終わりに中間コストを記録</translation>
     </message>
@@ -13079,6 +13139,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>System red cost:</source>
       <translation>システムダウン時コスト：</translation>
+    </message>
+    <message>
+      <source>Fixed yearly costs:</source>
+      <translation>年間固定費：</translation>
     </message>
     <message>
       <source>Flow generated:</source>
@@ -29085,6 +29149,10 @@ Based on only %2 of the runs — the rest never had a downing event, so their sa
     <message>
       <source> (isolated hierarchy: %1)</source>
       <translation> （単独の階層：%1）</translation>
+    </message>
+    <message>
+      <source>Fixed costs: %1 (%2 a year)   ·   Total with fixed costs: %3</source>
+      <translation>固定費：%1（年間 %2）   ·   固定費を含む合計：%3</translation>
     </message>
     <message>
       <source>Blocks (%1)%2</source>

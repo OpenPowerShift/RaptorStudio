@@ -2078,6 +2078,7 @@ def configure_system(
     availability_target: float | None = None,
     capacity_target: float | None = None,
     currency: str | None = None,
+    fixed_costs: dict[str, float] | None = None,
 ) -> CallToolResult:
     """Configure system-level simulation settings.
 
@@ -2094,6 +2095,10 @@ def configure_system(
     `currency` ("$", "€", "AUD"; at most 8 characters, "" resets to the
     default "$") is printed in front of money in the cost charts, the Story
     and the report; it never changes a cost.
+    `fixed_costs` ({"Insurance": 40000}) are amounts paid each year whatever
+    fails; the whole object is replaced, and {} clears it. They need no new
+    run. The Grand total leaves them out: read `get_table(
+    "results.fixed_costs")` for the total with them.
     Returns {applied, previous}.
     """
     context.require_write()
@@ -2108,7 +2113,7 @@ def configure_system(
         display_unit=display_unit, flow_generated=flow_generated,
         availability_target=availability_target,
         capacity_target=capacity_target,
-        currency=currency,
+        currency=currency, fixed_costs=fixed_costs,
     )
     applied = result.get("applied", {})
     md = "Updated system settings" + (

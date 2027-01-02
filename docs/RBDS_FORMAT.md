@@ -918,6 +918,20 @@ presentation and reporting setting: the simulation never reads them, and a
 file without the key has no targets. Legacy `.rbd` has no representation and
 drops them with a warning.
 
+## Fixed yearly costs (.rbds only)
+
+`fixed_costs` holds what the system costs each year whatever fails, as
+amounts a year by name:
+
+```json
+"fixed_costs": {"Insurance": 40000, "Land lease": 90000}
+```
+
+They are a reporting setting: the simulation never reads them and the Grand
+total leaves them out. The results show them beside it, for the years that
+the run counted. A file without the key has none. Legacy `.rbd` has no
+representation and drops them with a warning.
+
 ## Currency (.rbds only)
 
 `currency` is the symbol or code printed with money everywhere the

@@ -69,6 +69,8 @@ class ResultsPagesMixin(_Base):
         _cap_table: Any
         _cost_blocks_label: Any  # really PySide6.QtWidgets.QLabel | None
         _cost_blocks_title: str
+        def _compact_report_rows(self) -> list[Any]: ...
+        _manifest: Any  # really dict | None
         _cost_tables: list[PySide6.QtWidgets.QTableWidget]
         _detail_tables: dict[str, PySide6.QtWidgets.QTableWidget]
         _details_tabs: PySide6.QtWidgets.QTabWidget
@@ -1046,6 +1048,17 @@ class ResultsPagesMixin(_Base):
         sv.clicked.connect(_save_this)
         return label
 
+    def _fixed_costs(self, grand_total: float) -> Any:
+        """The model's fixed yearly costs over the runs on screen, or None."""
+        from raptor.api.fixed_costs import fixed_costs_of, for_runs
+        from raptor.core.run_manifest import stats_start
+        return for_runs(
+            fixed_costs_of(getattr(self, "_rbd", None)),
+            getattr(self, "_units", ""),
+            [getattr(row, "ending_sim_time", None)
+             for row in self._compact_report_rows()],
+            [grand_total], stats_start(getattr(self, "_manifest", None)))
+
     def _build_cost_page(self) -> QWidget:  # noqa: C901 - one page, top to bottom
         """Cost analysis view: per-run `CostRunReport`s
         averaged across runs -- blocks' life-cycle quintuple, spare/
@@ -1106,7 +1119,15 @@ class ResultsPagesMixin(_Base):
         head.setObjectName("SummarySentence")
         head.setWordWrap(True)
         v.addWidget(head)
-
+        fixed = self._fixed_costs(total)
+        if fixed is not None:
+            line = QLabel(
+                f"Fixed costs: {money(fixed.total)} "
+                f"({money(fixed.a_year)} a year)   \u00b7   "
+                f"Total with fixed costs: {money(fixed.with_grand_total)}")
+            line.setObjectName("SummarySentence")
+            line.setWordWrap(True)
+            v.addWidget(line)
 
         self._cost_tables = []
         self._cost_blocks_label = None

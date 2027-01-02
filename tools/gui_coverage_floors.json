@@ -35,6 +35,7 @@
         "raptor/gui/ui/expr_style.py",
         "raptor/gui/ui/expression_help.py",
         "raptor/gui/ui/group_dialog.py",
+        "raptor/gui/ui/fixed_costs_dialog.py",
         "raptor/gui/ui/pattern_cards.py",
         "raptor/gui/ui/pattern_diagram.py",
         "raptor/gui/ui/pattern_laws.py",

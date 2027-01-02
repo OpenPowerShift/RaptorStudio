@@ -90,6 +90,8 @@ class RunPanel(QWidget):
     #: SYSTEM_DATA columns, not experiment fields, even though the panel
     #: is where they are now edited.
     system_config_changed = Signal(dict)
+    #: The user asked for the Fixed Yearly Costs dialog.
+    fixed_costs_requested = Signal()
     #: Emitted when a dependent plot is requested without its analysis.
     dependency_blocked = Signal(str, str)   # (plot key, analysis label)
     #: The Cores field changed. Not part of the experiment: how many cores
@@ -818,6 +820,13 @@ class RunPanel(QWidget):
             self._on_lost_flow_cost,
             "Price per unit of demand the capacity analysis cannot "
             "deliver. Needs Capacity and Cost.")
+        self._fixed_costs_sum = 0.0
+        self._currency = "$"
+        self._fixed_costs_button = QPushButton("None")
+        self._fixed_costs_button.setToolTip(
+            "Costs paid each year whatever fails: salaries, insurance, a "
+            "lease. The results show them beside the Grand total.")
+        self._fixed_costs_button.clicked.connect(self.fixed_costs_requested)
         self._system_rows: dict[str, QWidget] = {}
         row = 0
         for key, label in (("weak", "Weak Link"), ("cost", "Cost"),
@@ -832,7 +841,9 @@ class RunPanel(QWidget):
             self._analysis_checks[key] = cb
             row += 1
             values = {"cost": (("red", "System red cost:",
-                                self._system_red_cost_field),),
+                                self._system_red_cost_field),
+                               ("fixed", "Fixed yearly costs:",
+                                self._fixed_costs_button)),
                       "capacity": (("flow", "Flow generated:", self._flow_gen),
                                    ("lost", "Cost of lost flow:",
                                     self._lost_flow_cost_field))}.get(key, ())
@@ -889,7 +900,9 @@ class RunPanel(QWidget):
         label = QLabel(text)
         label.setBuddy(field)
         lay.addWidget(label)
-        lay.addWidget(self._cap(field, 140))
+        # A button's text can be longer than a number.
+        lay.addWidget(self._cap(
+            field, 240 if isinstance(field, QPushButton) else 140))
         if beside is not None:
             lay.addWidget(beside)
         lay.addStretch(1)
@@ -1181,6 +1194,7 @@ class RunPanel(QWidget):
             (self._scope_button, "Isolation options"),
             (self._ao_interval, "Availability plot sample interval"),
             (self._cost_interval, "Interim cost sample interval"),
+            (self._fixed_costs_button, "Edit the fixed yearly costs"),
             (self._cost_yearly, "Record interim cost at each year end"),
             (self._event_log_all,
              "Keep the event log for every run"),
@@ -1262,6 +1276,17 @@ class RunPanel(QWidget):
         from raptor.api.money import prefix
         for field in (self._system_red_cost_field, self._lost_flow_cost_field):
             field.setPrefix(prefix(currency))
+        self._currency = currency
+        self.set_fixed_costs(self._fixed_costs_sum)
+
+    def set_fixed_costs(self, total: float) -> None:
+        """Show what the model's fixed yearly costs add up to."""
+        from raptor.api.money import amount
+        from raptor.gui.i18n import tr
+        self._fixed_costs_sum = total
+        shown = (tr("%1 a year").replace("%1", amount(total, self._currency))
+                 if total else tr("None"))
+        self._fixed_costs_button.setText(shown + "\u2026")
 
     def set_system_config(self, cfg: SystemConfig | None) -> None:
         """Show the model's system values without emitting edits back.
@@ -1875,16 +1900,18 @@ class RunPanel(QWidget):
         visible = (bool(experiment["recording"].get("event_log")),
                    bool(experiment["recording"].get("ao_plot")),
                    bool(experiment["recording"].get("cost_plot")),
-                   flow_on, cost_on, flow_on and cost_on)
+                   flow_on, cost_on, flow_on and cost_on,
+                   cost_on and not self._cost_yearly.isHidden())
         if visible != self._system_rows_visible:
             self._system_rows_visible = visible
-            log, ao, cost_plot, flow, red, lost = visible
+            log, ao, cost_plot, flow, red, lost, fixed = visible
             self._interval_holders["event_log"].setVisible(log)
             self._interval_holders["ao_plot"].setVisible(ao)
             self._interval_holders["cost_plot"].setVisible(cost_plot)
             self._system_rows["flow"].setVisible(flow)
             self._system_rows["red"].setVisible(red)
             self._system_rows["lost"].setVisible(lost)
+            self._system_rows["fixed"].setVisible(fixed)
             # Hiding a row changes the panel's preferred height, and the
             # dock caps itself to that height.
             self.size_changed.emit()

@@ -7297,6 +7297,14 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>可用性和容量目标无法存储在 .rbd 格式中，将会被丢弃；重新打开文件时，虚线目标线会消失。模型及其结果不受影响。另存为 .rbds 以保留它们。</translation>
     </message>
     <message>
+      <source>Fixed yearly costs not supported in the .rbd format</source>
+      <translation>.rbd 格式不支持年度固定成本</translation>
+    </message>
+    <message>
+      <source>The fixed yearly costs cannot be stored in the .rbd format and will be DROPPED when the file is reopened. The Grand total is unaffected. Save as .rbds to keep them.</source>
+      <translation>年度固定成本无法保存在 .rbd 格式中，重新打开文件后将丢失。总计不受影响。请另存为 .rbds 以保留。</translation>
+    </message>
+    <message>
       <source>Currency not supported in the .rbd format</source>
       <translation>.rbd 格式不支持货币</translation>
     </message>
@@ -7567,6 +7575,46 @@ Element values stay as they are, but linked elements stop following their part t
     <message>
       <source>Zoom set to %1%</source>
       <translation>缩放已设为 %1%</translation>
+    </message>
+    <message>
+      <source>Fixed Yearly Costs</source>
+      <translation>年度固定成本</translation>
+    </message>
+    <message>
+      <source>Costs paid each year whatever fails, such as salaries, insurance or a land lease. The results show them beside the Grand total, which leaves them out. A change needs no new run.</source>
+      <translation>无论什么发生故障，每年都要支付的成本，例如工资、保险或土地租金。结果将其显示在总计旁边，总计不包含这些成本。更改后无需重新运行。</translation>
+    </message>
+    <message>
+      <source>Amount a year</source>
+      <translation>年度金额</translation>
+    </message>
+    <message>
+      <source>Fixed yearly costs</source>
+      <translation>年度固定成本</translation>
+    </message>
+    <message>
+      <source>Add Cost</source>
+      <translation>添加成本</translation>
+    </message>
+    <message>
+      <source>Insurance</source>
+      <translation>保险</translation>
+    </message>
+    <message>
+      <source>Name of the cost</source>
+      <translation>成本名称</translation>
+    </message>
+    <message>
+      <source>Give each cost a name.</source>
+      <translation>请为每项成本命名。</translation>
+    </message>
+    <message>
+      <source>Total a year: %1</source>
+      <translation>年度合计：%1</translation>
+    </message>
+    <message>
+      <source>Two costs have the same name.</source>
+      <translation>有两项成本名称相同。</translation>
     </message>
     <message>
       <source>Animating at Max — Esc pauses</source>
@@ -11815,6 +11863,10 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
       <translation>每个时间单位在 Start 节点提供的需求；容量分析会将其分配到整个网络。</translation>
     </message>
     <message>
+      <source>Costs paid each year whatever fails: salaries, insurance, a lease. The results show them beside the Grand total.</source>
+      <translation>无论什么发生故障，每年都要支付的成本：工资、保险、租金。结果将其显示在总计旁边。</translation>
+    </message>
+    <message>
       <source>Recording</source>
       <translation>记录</translation>
     </message>
@@ -11861,6 +11913,10 @@ Cost is simulated when Cost is enabled in the Run panel's Results to calculate g
     <message>
       <source>Experiment — one hierarchy, isolated</source>
       <translation>实验 — 单个层级，已隔离</translation>
+    </message>
+    <message>
+      <source>%1 a year</source>
+      <translation>每年 %1</translation>
     </message>
     <message>
       <source>Preparing importance measures…</source>
@@ -13045,6 +13101,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>中间成本采样间隔</translation>
     </message>
     <message>
+      <source>Edit the fixed yearly costs</source>
+      <translation>编辑年度固定成本</translation>
+    </message>
+    <message>
       <source>Record interim cost at each year end</source>
       <translation>在每年年末记录中间成本</translation>
     </message>
@@ -13079,6 +13139,10 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
     <message>
       <source>System red cost:</source>
       <translation>系统停机成本：</translation>
+    </message>
+    <message>
+      <source>Fixed yearly costs:</source>
+      <translation>年度固定成本：</translation>
     </message>
     <message>
       <source>Flow generated:</source>
@@ -29085,6 +29149,10 @@ Based on only %2 of the runs — the rest never had a downing event, so their sa
     <message>
       <source> (isolated hierarchy: %1)</source>
       <translation> （独立层级：%1）</translation>
+    </message>
+    <message>
+      <source>Fixed costs: %1 (%2 a year)   ·   Total with fixed costs: %3</source>
+      <translation>固定成本：%1（每年 %2）   ·   含固定成本的合计：%3</translation>
     </message>
     <message>
       <source>Blocks (%1)%2</source>

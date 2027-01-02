@@ -1537,6 +1537,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._results.stop_when_changed.connect(self._set_stop_when)
         self._results.use_trials.connect(self._use_trials)
         self._init_own_streams_toggle()
+        self._run_panel.fixed_costs_requested.connect(self._edit_fixed_costs)
         self._run_panel.system_config_changed.connect(
             self._on_system_config_changed)
         self._run_panel.dependency_blocked.connect(self._on_panel_dependency)
@@ -3301,6 +3302,20 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                                     "annotation", "multi"):
             self._inspector.clear_selection()
             self._inspector._refresh_empty_text()
+
+    def _edit_fixed_costs(self) -> None:
+        from raptor.gui.ui.fixed_costs_dialog import edit_fixed_costs
+        edit_fixed_costs(self)
+
+    def _apply_fixed_costs(self, *, changed: bool = False) -> None:
+        """Show the model's fixed yearly costs on the Run panel and, when
+        they were just `changed`, on the Cost page of the results."""
+        from raptor.api.fixed_costs import fixed_costs_of
+        self._run_panel.set_fixed_costs(
+            sum(fixed_costs_of(self._rbd).values()))
+        results = getattr(self, "_results", None)
+        if changed and results is not None:
+            results._populate_details(getattr(results, "_final_lines", []) or [])
 
     def _apply_currency(self, *, changed: bool = False) -> None:
         """Show money in the model's currency everywhere: the Run panel's
