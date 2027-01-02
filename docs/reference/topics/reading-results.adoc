@@ -362,6 +362,38 @@ The interim report samples at its interval and never exactly at the end of a run
 Each run is therefore closed with its End of Run costs: the last part-year is
 counted, and the category totals equal those of the End of Run report.
 
+[[yearly-costs]]
+=== Yearly costs, for a net present value
+
+The table *Yearly costs* is a cash flow: a row for each year and a column for each
+category. *Yearly costs by run* has the same columns for each year of each run.
+Use them for an economic study in a spreadsheet, such as a net present value (NPV).
+RAPTOR Studio does not discount.
+
+. Tick *Cost* and, under *Recording*, *Interim cost*.
+. Click *Each year*, beside *Record every*. Each year then ends on a record.
+. Run the model.
+. Select *File ▸ Print and Export ▸ Export Tables…* and tick the two tables.
+
+* *Year 0* is what was bought before the first year: purchases, and the first stock
+  of spares and resources.
+* *Year 1* starts at *Statistics from*. If that is not 0, the first purchases are
+  not counted, as in the Grand total.
+* A *Length* under 1 is a part-year at the end of the run.
+* *Total P10* and *Total P90* show how much that year's cost differs between runs.
+  They do not add up over the years. For the spread of an NPV, work out one NPV for
+  each run from the second table.
+* The years of a run add up to its Grand total.
+
+With another recording interval, a year can end between two records. Its cost is
+then an estimate, and the table says so.
+
+The model must count time: a model in miles or cycles has no years, so it has
+neither the button nor the tables.
+
+From a terminal, use `raptor tables MODEL --run --yearly-costs`. Over MCP, use
+`simulate(interim_cost="yearly")`, then `get_table` or `export_tables`.
+
 [[charts-hierarchy]]
 === By hierarchy
 

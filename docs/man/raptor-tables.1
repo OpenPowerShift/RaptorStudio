@@ -2,7 +2,7 @@
 .SH NAME
 raptor\-tables \- export input and result tables
 .SH SYNOPSIS
-\fBraptor tables\fR [\-h] [\-\-run] [\-\-drivers] [\-\-capacity\-rule {proportional,marginal,first_failed}] [\-\-table KEY] [\-\-include LIST] [\-\-list] [\-\-format {csv,txt,report,xlsx,ods}] [\-o DIR] [\-\-find TEXT] [\-\-replace TEXT] [\-\-column COLUMN] [\-\-whole] [\-\-case\-sensitive] [\-\-in\-place] [\-n N] [\-t T] [\-\-stop KIND[=VALUE]] [\-\-stats\-start T] [\-\-seed N|new] [\-\-block\-streams {model,separate}] [\-j N] [\-\-timeout DURATION] [\-\-analysis LIST] [\-\-precision P] [\-\-precision\-metric NAME] [\-\-min\-trials N] [\-\-max\-trials N] [\-\-precision\-batch N] [\-\-precision\-confidence C] [\-\-importance MODE] [\-\-weak\-type TYPE] [\-s PATH=VALUE] [\-\-set\-file FILE] [\-\-save\-model PATH] MODEL
+\fBraptor tables\fR [\-h] [\-\-run] [\-\-drivers] [\-\-capacity\-rule {proportional,marginal,first_failed}] [\-\-yearly\-costs] [\-\-table KEY] [\-\-include LIST] [\-\-list] [\-\-format {csv,txt,report,xlsx,ods}] [\-o DIR] [\-\-find TEXT] [\-\-replace TEXT] [\-\-column COLUMN] [\-\-whole] [\-\-case\-sensitive] [\-\-in\-place] [\-n N] [\-t T] [\-\-stop KIND[=VALUE]] [\-\-stats\-start T] [\-\-seed N|new] [\-\-block\-streams {model,separate}] [\-j N] [\-\-timeout DURATION] [\-\-analysis LIST] [\-\-precision P] [\-\-precision\-metric NAME] [\-\-min\-trials N] [\-\-max\-trials N] [\-\-precision\-batch N] [\-\-precision\-confidence C] [\-\-importance MODE] [\-\-weak\-type TYPE] [\-s PATH=VALUE] [\-\-set\-file FILE] [\-\-save\-model PATH] MODEL
 .SH DESCRIPTION
 Write the model's input tables (and, with \-\-run, the result tables of a fresh run) as CSV, text or a spreadsheet.
 .SH OPTIONS
@@ -16,6 +16,9 @@ with \-\-run: also work out what caused each outage and who lost the capacity, a
 .TP
 \fB\-\-capacity\-rule\fR \fI{proportional|marginal|first_failed}\fR
 with \-\-drivers: how lost flow is shared among the elements down at once (default proportional, which sums to the engine's own lost flow)
+.TP
+\fB\-\-yearly\-costs\fR
+with \-\-run: also record the cost of each year, adding the yearly cost tables (a cash flow, for a net present value; needs cost analysis)
 .TP
 \fB\-\-table\fR \fIKEY\fR
 a table key (see \-\-list); repeatable

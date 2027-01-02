@@ -418,6 +418,7 @@ complete -c raptor -n '__fish_seen_subcommand_from tables' -l table
 complete -c raptor -n '__fish_seen_subcommand_from tables' -l timeout
 complete -c raptor -n '__fish_seen_subcommand_from tables' -l weak-type
 complete -c raptor -n '__fish_seen_subcommand_from tables' -l whole
+complete -c raptor -n '__fish_seen_subcommand_from tables' -l yearly-costs
 complete -c raptor -n '__fish_use_subcommand' -a tags
 complete -c raptor -n '__fish_seen_subcommand_from tags' -l help
 complete -c raptor -n '__fish_use_subcommand' -a validate

@@ -5,6 +5,7 @@ values on the Debug tab."""
 from __future__ import annotations
 
 import pytest
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from raptor.core import run_experiment as rx
@@ -185,6 +186,10 @@ def test_run_is_last_in_the_tab_order(panel):
     widget = panel._cost_interval.nextInFocusChain()
     while panel._cost_interval.isAncestorOf(widget):
         widget = widget.nextInFocusChain()
+    assert widget is panel._cost_yearly
+    widget = widget.nextInFocusChain()
+    while not widget.focusPolicy() & Qt.FocusPolicy.TabFocus:
+        widget = widget.nextInFocusChain()          # a label: Tab passes it
     assert widget is panel._run_button
 
 

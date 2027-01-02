@@ -11827,6 +11827,14 @@ El coste se simula cuando Coste está activado en el grupo «Resultados que calc
       <translation>Cada cuánto se graban los totales de coste intermedio, en las unidades de tiempo del modelo.</translation>
     </message>
     <message>
+      <source>Each year</source>
+      <translation>Cada año</translation>
+    </message>
+    <message>
+      <source>Record at the end of each year, for the Yearly costs table: a cash flow for a net present value.</source>
+      <translation>Graba al final de cada año, para la tabla Costes anuales: un flujo de caja para un valor actual neto.</translation>
+    </message>
+    <message>
       <source>When 'All runs' is off, store the full event log for this many runs only (0 = none). Every run still drives the downtime analysis; later runs' log text is not kept.</source>
       <translation>Cuando «Todas las ejecuciones» está desactivado, guardar el registro de eventos completo solo de este número de ejecuciones (0 = ninguna). Todas las ejecuciones siguen alimentando el análisis de inactividad; no se conserva el texto del registro de las posteriores.</translation>
     </message>
@@ -13035,6 +13043,10 @@ Verde = totalmente operativo · Amarillo = degradado · Rojo = totalmente inacti
     <message>
       <source>Interim cost sample interval</source>
       <translation>Intervalo de muestreo del coste intermedio</translation>
+    </message>
+    <message>
+      <source>Record interim cost at each year end</source>
+      <translation>Grabar el coste intermedio al final de cada año</translation>
     </message>
     <message>
       <source>Keep the event log for every run</source>

@@ -269,7 +269,7 @@ async def simulate(  # noqa: PLR0912, PLR0915
     treatments: dict | None = None,
     importance: Literal["none", "improvement", "risk", "both"] | None = None,
     availability_plot: bool | None = None,
-    interim_cost: bool | None = None,
+    interim_cost: bool | Literal["yearly"] | None = None,
     attribution: bool = False,
     capacity_rule: Literal["proportional", "marginal", "first_failed"] = "proportional",
     precision: dict | None = None,
@@ -294,6 +294,9 @@ async def simulate(  # noqa: PLR0912, PLR0915
     cost report for this run. Left out, the model's own Recording settings
     decide, as in the GUI; they are off in a new model, because each one is
     a sampling timer inside the simulation that costs run time.
+    `interim_cost="yearly"` samples the cost at each year end, for the tables
+    `results.yearly_costs` and `results.yearly_costs_runs` (`get_table`,
+    `export_tables`): the cash flow for a net present value.
 
     `hierarchy` (a name or id) runs just that hierarchy on its own, its input
     always available -- useful for checking part of a model. This is a port
@@ -562,7 +565,7 @@ def start_run(
     event_log_runs: int | None = None,
     seed: int | None = None,
     availability_plot: bool | None = None,
-    interim_cost: bool | None = None,
+    interim_cost: bool | Literal["yearly"] | None = None,
     attribution: bool = False,
     capacity_rule: Literal["proportional", "marginal", "first_failed"] = "proportional",
     block_streams: Literal["model", "separate"] | None = None,

@@ -19,7 +19,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from collections.abc import Callable, Iterable, Sequence
 
 from raptor.api.limits import DEFAULT_RUN_TIMEOUT_S
@@ -639,7 +639,7 @@ def run(
     setup_progress: Callable[[str, int, int], None] | None = None,
     worker_limit: Callable[[], int] | None = None,
     availability_plot: bool | None = None,
-    interim_cost: bool | None = None,
+    interim_cost: bool | Literal["yearly"] | None = None,
     attribution: bool = False,
     capacity_rule: str = "proportional",
     insight_progress: Any = None,
@@ -795,6 +795,8 @@ def run(
                else bool(availability_plot))
     want_cost = (bool(record.get("cost_plot")) if interim_cost is None
                  else bool(interim_cost))
+    if interim_cost == "yearly":
+        cost_interval = _yearly_interval(sim_rbd)
 
     effective_runs = num_runs if num_runs is not None else model_num_runs(sim_rbd)
     importance_mode = (str(experiment.get("importance", "none"))
@@ -2032,6 +2034,23 @@ def streams_note(summary: dict) -> str:
     return ("Random streams: sequential, as Raptor 7 draws them (repeat with "
             f"`raptor run -j 1{salt}`, MCP workers=1{mcp_salt}, or Cores "
             f"1{gui_salt} in the GUI).")
+
+
+def _yearly_interval(rbd: Any) -> float:
+    """The sampling interval that gives exact yearly costs, or ValueError
+    when this model cannot have them."""
+    from raptor.api.insight.cash_flow import interval
+    from raptor.api.insight.periods import year_length
+    from raptor.core import run_experiment as _rx
+    units = str(model_units(rbd))
+    year = year_length(units)
+    if year is None:
+        raise ValueError("yearly costs need a model that counts time; this "
+                         f"model counts {units or 'something else'}")
+    if "cost" not in _rx.normalise(getattr(rbd, "experiment", None) or {})["analyses"]:
+        raise ValueError("yearly costs need cost analysis, which is off in "
+                         "this model")
+    return interval(year, _summary_start_stats(rbd))
 
 
 def _summary_start_stats(rbd: Any) -> float:

@@ -54,7 +54,9 @@ def _snapshot(sim_time: float) -> dict[str, Any]:
             "standby": 0.0, "done": 0.0, "block_spares": 0.0,
             "disposal": 0.0, "pool_spares": 0.0, "resources": 0.0,
             "events": 0.0, "system_down": 0.0, "lost_flow": 0.0,
-            "grand": 0.0}
+            "grand": 0.0,
+            # the part of the spares and resources that was there at the start
+            "block_first": 0.0, "pool_first": 0.0, "resource_first": 0.0}
 
 
 def _add(dst: dict[str, list[float]], row: dict[str, Any]) -> None:
@@ -81,12 +83,15 @@ def _set_life_cycle(snap: dict[str, Any], values: list[float]) -> None:
 _TOTAL_ROWS: dict[str, tuple[str, int, Any]] = {
     "Operating": ("Totals", 8, _set_operating),
     "Sparing": ("Totals", 3,
-                lambda snap, values: snap.update(block_spares=sum(values[:3]))),
+                lambda snap, values: snap.update(
+                    block_spares=sum(values[:3]), block_first=values[0])),
     "Life_cycle_cost": ("Block_Totals", 5, _set_life_cycle),
     "SparePools": ("SparePool_Totals", 4,
-                   lambda snap, values: snap.update(pool_spares=values[3])),
+                   lambda snap, values: snap.update(
+                       pool_spares=values[3], pool_first=values[0])),
     "Resources": ("Resource_Totals", 4,
-                  lambda snap, values: snap.update(resources=values[3])),
+                  lambda snap, values: snap.update(
+                      resources=values[3], resource_first=values[0])),
 }
 #: Cost_Summary rows: prefix -> snapshot key (the last number on the row).
 _SUMMARY_ROWS = (("Events", "events"), ("SystemDownCost", "system_down"),

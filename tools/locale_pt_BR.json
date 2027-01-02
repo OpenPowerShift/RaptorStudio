@@ -7669,5 +7669,8 @@
   "%1 expression": "%1 expressão",
   "%1 expressions": "%1 expressões",
   "An expression named %1 already exists.": "Já existe uma expressão chamada %1.",
-  "Expressions…": "Expressões…"
+  "Expressions…": "Expressões…",
+  "Each year": "A cada ano",
+  "Record at the end of each year, for the Yearly costs table: a cash flow for a net present value.": "Registra no fim de cada ano, para a tabela Custos anuais: um fluxo de caixa para um valor presente líquido.",
+  "Record interim cost at each year end": "Registrar o custo intermediário no fim de cada ano"
 }
