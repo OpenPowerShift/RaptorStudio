@@ -2709,11 +2709,6 @@
       },
       {
        "kind": "action",
-       "large": true,
-       "text": "Patterns\u2026"
-      },
-      {
-       "kind": "action",
        "large": false,
        "text": "Quick Add"
       },
@@ -2786,6 +2781,11 @@
        "kind": "action",
        "large": false,
        "text": "Extract Hierarchy\u2026"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Patterns\u2026"
       },
       {
        "kind": "action",

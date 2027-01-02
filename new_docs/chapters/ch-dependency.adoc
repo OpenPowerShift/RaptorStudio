@@ -123,7 +123,7 @@ You can model both:
   that the event stops. For a beta factor, the cause block has the rate
   β/θ, and each similar part keeps the rate (1 − β)/θ.
 
-*Model ▸ Build ▸ Patterns…* builds a cause block for you. Select the
+*Model ▸ Hierarchy ▸ Patterns…* builds a cause block for you. Select the
 redundant blocks first, choose *Common cause*, and click a unit or the
 cause to see what each stops. It also has rules for a beta factor on parts
 that are not alike (see xref:reference-topics:patterns.adoc#beta-factor[The beta factor]).

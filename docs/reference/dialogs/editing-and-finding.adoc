@@ -247,7 +247,7 @@ NOTE: Warnings do not stop a run. Only the problem entries do, and the status-ba
 [[dialog-patterns]]
 == Patterns
 
-*Model ▸ Build ▸ Patterns…* opens this dialog. Its title is *Edit Pattern* when
+*Model ▸ Hierarchy ▸ Patterns…* opens this dialog. Its title is *Edit Pattern* when
 you open it for a pattern that the model already has. What each pattern places
 is in <<patterns-what>>.
 

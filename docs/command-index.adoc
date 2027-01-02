@@ -123,7 +123,7 @@ Studio, press *Ctrl+Shift+P* to search for a command by name and run it.
 |<<cmd-view-library-toggle,Part Library>> |*View ▸ Panels ▸ Left* |Shows or hides the <<panel-part-library,Part Library>>: part types and groups of elements that you can reuse.
 |<<cmd-home-paste,Paste>> |*Model ▸ Clipboard* |Inserts what was last copied: elements, the links between them, and annotations.
 |<<cmd-home-paste-data,Paste Special…>> |The canvas right-click menu, *Paste Special* |Copies chosen parts of a copied element onto the elements you select next: its failure law, repair law, logistics delays, spares, repair crews, preventive maintenance, costs, dependency, phasing, tags or comment.
-|<<cmd-model-patterns,Patterns…>> |*Model ▸ Build* |Builds a common arrangement from ordinary blocks: a line where a fault stops everything until it is isolated, or units that one common cause can stop together.
+|<<cmd-model-patterns,Patterns…>> |*Model ▸ Hierarchy* |Builds a common arrangement from ordinary blocks: a line where a fault stops everything until it is isolated, or units that one common cause can stop together.
 |<<cmd-sim-pause,Pause>> |*Simulate ▸ Control* |Pauses the run, and frees the processor.
 |<<cmd-sim-step-pause,Pause>> |*Debug ▸ Step* |Pauses *Continue* or *Continue Runs* once everything due at the current moment is done.
 |<<cmd-help-pdf,PDF Manual>> |*Help ▸ Documentation* |Opens the User Guide, this Reference Manual and the formulas as one PDF file, for printing or reading away from the program.

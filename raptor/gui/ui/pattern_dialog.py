@@ -315,8 +315,8 @@ class PatternDialog(QDialog):
         left = self._scroll(answers)
         # the fields never slide out of sight sideways, whatever the language
         left.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        left.setMinimumWidth(max(px(362), answers.minimumSizeHint().width())
-                             + left.verticalScrollBar().sizeHint().width())
+        self._left, self._answers_box = left, answers
+        self._fit_left()
         row.addWidget(left, 3)
         row.addWidget(self._scroll(view), 6)
         lay.addLayout(row, 1)
@@ -467,11 +467,8 @@ class PatternDialog(QDialog):
             i18n.tr("Block"), i18n.tr("Fails every"), i18n.tr("Repair time"), i18n.tr("Flow")])
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-        # every heading in full: the panel grows with the language
-        self.table.setMinimumWidth(
-            sum(header.sectionSizeHint(n) for n in range(4))
-            + self.table.verticalScrollBar().sizeHint().width() + px(8))
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -762,8 +759,29 @@ class PatternDialog(QDialog):
                     item.setText(text)
                     item.setToolTip(text)
         self.of_count.setText(i18n.tr("of {count}").format(count=len(self.answers.members)))
+        self._fit_left()
         if not keep:
             self._fill_form()
+
+    def _fit_left(self) -> None:
+        """Every heading in full, beside the values of the widest row: the
+        left side grows with the language and the font. A long block name does
+        not widen it without end; its tooltip has the whole name."""
+        header = self.table.horizontalHeader()
+        widths = [max(header.sectionSizeHint(n), self.table.sizeHintForColumn(n))
+                  for n in range(4)]
+        name = max(header.sectionSizeHint(0), min(widths[0], px(150)))
+        header.resizeSection(0, name)
+        bar = self.table.verticalScrollBar().sizeHint().width()
+        self.table.setMinimumWidth(
+            name + header.sectionSizeHint(1) + sum(widths[2:]) + bar + px(8))
+        self._left.setMinimumWidth(
+            max(px(362), self._answers_box.minimumSizeHint().width()) + bar)
+
+    def showEvent(self, event: Any) -> None:              # noqa: N802
+        super().showEvent(event)
+        if self.answers is not None:                     # its real font is known now
+            self._fit_left()
 
     def _row_picked(self) -> None:
         rows = self._rows()

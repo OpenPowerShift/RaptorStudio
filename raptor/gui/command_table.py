@@ -1889,7 +1889,6 @@ LAYOUT: tuple[Page, ...] = (
                        Btn("model.add_node", True),
                        Btn("model.add_event", True),
                        Btn("model.add_hier", True),
-                       Btn("model.patterns", True),
                        # one column of three small buttons; alone between
                        # the large ones Quick Add left a gap
                        Btn("model.quick_add"),
@@ -1907,6 +1906,9 @@ LAYOUT: tuple[Page, ...] = (
                           Btn("arrange.anno_image")), priority=3),
        Group("Hierarchy", (Btn("model.import_rbd"),
                            Btn("sim.extract_hierarchy"),
+                           # a large button in Build shrank this group at
+                           # 1600 px; here it fills a free place
+                           Btn("model.patterns"),
                            Btn("model.hier_up"), Btn("model.hier_home"),
                            Custom("_build_goto_combo")), priority=2)),
     _p("Arrange", "_arrange_page_index",

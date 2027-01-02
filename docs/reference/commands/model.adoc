@@ -259,7 +259,7 @@ Hierarchies can nest at most eight levels deep. Below that, the command is unava
 === Patterns…
 
 [horizontal,labelwidth=18,itemwidth=82]
-Where:: *Model ▸ Build*
+Where:: *Model ▸ Hierarchy*
 Available:: When a model is open and no run is in progress.
 Undo:: One undo step for everything that it places or changes.
 Terminal:: `raptor pattern MODEL fault-isolation`, `raptor pattern MODEL common-cause`
