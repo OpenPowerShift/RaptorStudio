@@ -1057,7 +1057,7 @@ class ResultsPagesMixin(_Base):
             getattr(self, "_units", ""),
             [getattr(row, "ending_sim_time", None)
              for row in self._compact_report_rows()],
-            [grand_total], stats_start(self._manifest))
+            [grand_total], stats_start(getattr(self, "_manifest", None)))
 
     def _build_cost_page(self) -> QWidget:  # noqa: C901 - one page, top to bottom
         """Cost analysis view: per-run `CostRunReport`s

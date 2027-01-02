@@ -84,6 +84,7 @@ DIALOG_TITLES: dict[str, Target] = {
     "Zoom Percent": (help_targets.DIALOG_EDITING, "dialog-zoom"),
     "Find and Replace": (help_targets.DIALOG_EDITING, "dialog-find-replace"),
     "Single Point Failure File": (help_targets.DIALOG_EXPORT, "dialog-single-point-failures"),
+    "Fixed Yearly Costs": (help_targets.PANEL_RUN, "fixed-costs"),
     "Issues": (help_targets.DIALOG_EDITING, "dialog-issues"),
     "Print": (help_targets.DIALOG_EXPORT, "dialog-print"),
     "Details": (help_targets.DIALOG_PRECISION, "dialog-chart-details"),

@@ -1844,7 +1844,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         from raptor.api.tables import ResultsBundle
         from raptor.core.run_manifest import stats_start
         return ResultsBundle(
-            start_stats=stats_start(self._manifest),
+            start_stats=stats_start(getattr(self, "_manifest", None)),
             fixed_costs=fixed_costs_of(getattr(self, "_rbd", None)),
             cost_runs=(self._charts_page.cost_runs()
                        if hasattr(self, "_charts_page") else ()),
